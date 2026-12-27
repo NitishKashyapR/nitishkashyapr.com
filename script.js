@@ -47,9 +47,21 @@ if ("serviceWorker" in navigator) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const reducedMotionQuery = window.matchMedia
+      ? window.matchMedia("(prefers-reduced-motion: reduce)")
+      : null;
+    let isReducedMotion = Boolean(reducedMotionQuery && reducedMotionQuery.matches);
+
     let particles = [];
     let animId = null;
+    let resizeRafId = null;
     let isRunning = false;
+
+    // Cached offscreen radial gradient for cursor glow (zero per-frame allocations)
+    const glowCanvas = document.createElement("canvas");
+    glowCanvas.width = 128;
+    glowCanvas.height = 128;
+    const glowCtx = glowCanvas.getContext("2d");
 
     const mouse = {
       x: -9999,
@@ -77,19 +89,30 @@ if ("serviceWorker" in navigator) {
 
     const THEME_PARTICLE_PALETTES = {
       dark:     { dot: "rgba(165, 180, 252, 0.78)", line: "rgba(129, 140, 248, 0.22)", poly: "rgba(167, 139, 250, 0.035)", ray: "165, 180, 252" },
-      light:    { dot: "rgba(99, 102, 241, 0.50)",   line: "rgba(99, 102, 241, 0.15)",  poly: "rgba(99, 102, 241, 0.020)", ray: "99, 102, 241" },
+      light:    { dot: "rgba(99, 102, 241, 0.50)",  line: "rgba(99, 102, 241, 0.15)",  poly: "rgba(99, 102, 241, 0.020)",  ray: "99, 102, 241" },
       ocean:    { dot: "rgba(125, 211, 252, 0.78)", line: "rgba(56, 189, 248, 0.22)",  poly: "rgba(129, 140, 248, 0.035)", ray: "125, 211, 252" },
       sunrise:  { dot: "rgba(234, 88, 12, 0.55)",   line: "rgba(249, 115, 22, 0.16)",  poly: "rgba(234, 179, 8, 0.020)",   ray: "234, 88, 12" },
       dune:     { dot: "rgba(194, 65, 12, 0.55)",   line: "rgba(217, 119, 6, 0.16)",   poly: "rgba(234, 88, 12, 0.020)",   ray: "194, 65, 12" },
-      lavender: { dot: "rgba(124, 58, 237, 0.55)",  line: "rgba(147, 51, 234, 0.16)",  poly: "rgba(168, 85, 247, 0.020)", ray: "124, 58, 237" },
+      lavender: { dot: "rgba(124, 58, 237, 0.55)",  line: "rgba(147, 51, 234, 0.16)",  poly: "rgba(168, 85, 247, 0.020)",  ray: "124, 58, 237" },
       platinum: { dot: "rgba(71, 85, 105, 0.55)",   line: "rgba(100, 116, 139, 0.16)", poly: "rgba(148, 163, 184, 0.020)", ray: "71, 85, 105" },
       bloom:    { dot: "rgba(219, 39, 119, 0.55)",  line: "rgba(236, 72, 153, 0.16)",  poly: "rgba(244, 114, 182, 0.020)", ray: "219, 39, 119" },
       forge:    { dot: "rgba(221, 214, 254, 0.78)", line: "rgba(167, 139, 250, 0.22)", poly: "rgba(244, 114, 182, 0.035)", ray: "221, 214, 254" },
-      breeze:   { dot: "rgba(2, 132, 199, 0.55)",   line: "rgba(14, 165, 233, 0.16)",  poly: "rgba(56, 189, 248, 0.020)", ray: "2, 132, 199" },
+      breeze:   { dot: "rgba(2, 132, 199, 0.55)",   line: "rgba(14, 165, 233, 0.16)",  poly: "rgba(56, 189, 248, 0.020)",  ray: "2, 132, 199" },
       sage:     { dot: "rgba(46, 111, 64, 0.55)",   line: "rgba(74, 124, 89, 0.16)",   poly: "rgba(113, 142, 110, 0.020)", ray: "46, 111, 64" },
       slate:    { dot: "rgba(226, 232, 240, 0.75)", line: "rgba(148, 163, 184, 0.20)", poly: "rgba(148, 163, 184, 0.030)", ray: "226, 232, 240" },
-      meadow:   { dot: "rgba(22, 163, 74, 0.55)",   line: "rgba(34, 197, 94, 0.16)",   poly: "rgba(13, 148, 136, 0.020)", ray: "22, 163, 74" }
+      meadow:   { dot: "rgba(22, 163, 74, 0.55)",   line: "rgba(34, 197, 94, 0.16)",   poly: "rgba(13, 148, 136, 0.020)",  ray: "22, 163, 74" }
     };
+
+    function rebuildGlowSprite() {
+      if (!glowCtx) return;
+      const half = glowCanvas.width / 2;
+      glowCtx.clearRect(0, 0, glowCanvas.width, glowCanvas.height);
+      const grad = glowCtx.createRadialGradient(half, half, 0, half, half, half);
+      grad.addColorStop(0, `rgba(${config.rayRgb}, 0.35)`);
+      grad.addColorStop(1, `rgba(${config.rayRgb}, 0)`);
+      glowCtx.fillStyle = grad;
+      glowCtx.fillRect(0, 0, glowCanvas.width, glowCanvas.height);
+    }
 
     function updateThemeColors() {
       const theme = document.documentElement.getAttribute("data-theme") || "dark";
@@ -98,18 +121,17 @@ if ("serviceWorker" in navigator) {
       config.lineColor = palette.line;
       config.polyColor = palette.poly;
       config.rayRgb = palette.ray;
+      rebuildGlowSprite();
     }
 
     const scaleConfigForViewport = () => {
       const w = window.innerWidth;
-      const isMobile = w < 768;
-      const isTablet = w >= 768 && w < 1024;
-      if (isMobile) {
+      if (w < 768) {
         config.particleCount = 52;
         config.lineLength = 125;
         config.particleSpeed = 0.45;
         mouse.radius = 150;
-      } else if (isTablet) {
+      } else if (w < 1024) {
         config.particleCount = 95;
         config.lineLength = 155;
         config.particleSpeed = 0.55;
@@ -132,9 +154,9 @@ if ("serviceWorker" in navigator) {
         this.vy = Math.sin(angle) * speed;
         this.radius = Math.random() * (config.particleMaxRadius - config.particleMinRadius) + config.particleMinRadius;
       }
-      update(w, h, speedFactor = 1.0) {
-        this.x += this.vx * speedFactor;
-        this.y += this.vy * speedFactor;
+      update(w, h) {
+        this.x += this.vx;
+        this.y += this.vy;
         if (this.x < 0) this.x += w;
         if (this.x > w) this.x -= w;
         if (this.y < 0) this.y += h;
@@ -156,86 +178,98 @@ if ("serviceWorker" in navigator) {
     }, { passive: true });
 
     window.addEventListener("wheel", (e) => {
+      if (isReducedMotion) return;
       wheelImpulse += e.deltaY * 0.035;
       wheelImpulse = Math.max(-25, Math.min(25, wheelImpulse));
     }, { passive: true });
 
-    function renderNetwork() {
+    function renderNetwork(staticFrame = false) {
       const displayWidth = window.innerWidth;
       const displayHeight = window.innerHeight;
       if (displayWidth <= 0 || displayHeight <= 0) return;
 
-      // Adaptive scroll speed tracking + mouse wheel impulse
-      const scrollDiff = targetScrollY - currentScrollY;
-      const absDiff = Math.abs(scrollDiff);
-      const adaptiveLerp = Math.min(0.28, Math.max(0.10, absDiff * 0.0006 + 0.14));
-      currentScrollY += scrollDiff * adaptiveLerp;
+      let yOffset = 0;
+      let speedDrift = 0;
 
-      wheelImpulse *= 0.92;
-      const speedDrift = Math.max(-18, Math.min(18, (scrollDiff * 0.015) + wheelImpulse));
+      if (!staticFrame) {
+        const scrollDiff = targetScrollY - currentScrollY;
+        const absDiff = Math.abs(scrollDiff);
+        const adaptiveLerp = Math.min(0.28, Math.max(0.10, absDiff * 0.0006 + 0.14));
+        currentScrollY += scrollDiff * adaptiveLerp;
 
-      // Page-bound scroll movement so the background moves along with the website both up and down
-      const yOffset = ((currentScrollY * 0.85) % displayHeight + displayHeight) % displayHeight;
+        wheelImpulse *= 0.92;
+        speedDrift = Math.max(-18, Math.min(18, (scrollDiff * 0.015) + wheelImpulse));
+        yOffset = ((currentScrollY * 0.85) % displayHeight + displayHeight) % displayHeight;
+      }
 
-      // Check if user has reduced-motion preference (reduce speed organically, never freeze)
-      const isReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const speedFactor = isReduced ? 0.45 : 1.0;
-
-      // Calculate screen positions for all particles
       const screenNodes = new Array(particles.length);
       for (let i = 0; i < particles.length; i++) {
-        particles[i].update(displayWidth, displayHeight, speedFactor);
+        if (!staticFrame) particles[i].update(displayWidth, displayHeight);
         screenNodes[i] = particles[i].getScreenPos(yOffset, displayHeight, speedDrift);
       }
 
-      // Smooth pointer / touch tracking and interaction
-      if (mouse.active) {
-        mouse.opacity = Math.min(1, mouse.opacity + 0.14);
-      } else {
-        mouse.opacity = Math.max(0, mouse.opacity - 0.03);
-      }
+      // Smooth pointer / touch tracking and batched ray drawing
+      if (!staticFrame) {
+        if (mouse.active) {
+          mouse.opacity = Math.min(1, mouse.opacity + 0.14);
+        } else {
+          mouse.opacity = Math.max(0, mouse.opacity - 0.03);
+        }
 
-      if (mouse.opacity > 0.01) {
-        mouse.x += (mouse.targetX - mouse.x) * 0.35;
-        mouse.y += (mouse.targetY - mouse.y) * 0.35;
+        if (mouse.opacity > 0.01) {
+          mouse.x += (mouse.targetX - mouse.x) * 0.35;
+          mouse.y += (mouse.targetY - mouse.y) * 0.35;
 
-        const rays = [];
-        const mRadius = mouse.radius;
-        for (let i = 0; i < screenNodes.length; i++) {
-          const node = screenNodes[i];
-          const dx = mouse.x - node.x;
-          const dy = mouse.y - node.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < mRadius && dist > 0) {
-            const force = ((mRadius - dist) / mRadius) * mouse.opacity;
-            // Draw interactive luminous rays from cursor/finger to particle
-            rays.push({ x: node.x, y: node.y, alpha: force * 0.85 });
-            // Smooth physical deflection
-            node.x -= (dx / dist) * force * 28;
-            node.y -= (dy / dist) * force * 28;
+          const innerRays = [];
+          const outerRays = [];
+          const mRadius = mouse.radius;
+          const mRadius2 = mRadius * mRadius;
+
+          for (let i = 0; i < screenNodes.length; i++) {
+            const node = screenNodes[i];
+            const dx = mouse.x - node.x;
+            const dy = mouse.y - node.y;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < mRadius2 && d2 > 0) {
+              const dist = Math.sqrt(d2);
+              const force = ((mRadius - dist) / mRadius) * mouse.opacity;
+              node.x -= (dx / dist) * force * 28;
+              node.y -= (dy / dist) * force * 28;
+              if (force > 0.45 * mouse.opacity) {
+                innerRays.push(node);
+              } else {
+                outerRays.push(node);
+              }
+            }
           }
-        }
 
-        // Draw interactive cursor/finger rays
-        for (let r = 0; r < rays.length; r++) {
-          const ray = rays[r];
-          ctx.beginPath();
-          ctx.moveTo(mouse.x, mouse.y);
-          ctx.lineTo(ray.x, ray.y);
-          ctx.strokeStyle = `rgba(${config.rayRgb}, ${ray.alpha})`;
           ctx.lineWidth = config.rayLineWidth;
-          ctx.stroke();
-        }
+          if (outerRays.length) {
+            ctx.beginPath();
+            for (let r = 0; r < outerRays.length; r++) {
+              ctx.moveTo(mouse.x, mouse.y);
+              ctx.lineTo(outerRays[r].x, outerRays[r].y);
+            }
+            ctx.strokeStyle = `rgba(${config.rayRgb}, ${(0.28 * mouse.opacity).toFixed(3)})`;
+            ctx.stroke();
+          }
+          if (innerRays.length) {
+            ctx.beginPath();
+            for (let r = 0; r < innerRays.length; r++) {
+              ctx.moveTo(mouse.x, mouse.y);
+              ctx.lineTo(innerRays[r].x, innerRays[r].y);
+            }
+            ctx.strokeStyle = `rgba(${config.rayRgb}, ${(0.62 * mouse.opacity).toFixed(3)})`;
+            ctx.stroke();
+          }
 
-        // Draw soft cursor glowing nexus aura
-        const glowRadius = Math.min(32, 14 + mouse.opacity * 18);
-        const grad = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, glowRadius);
-        grad.addColorStop(0, `rgba(${config.rayRgb}, ${0.35 * mouse.opacity})`);
-        grad.addColorStop(1, `rgba(${config.rayRgb}, 0)`);
-        ctx.beginPath();
-        ctx.arc(mouse.x, mouse.y, glowRadius, 0, Math.PI * 2);
-        ctx.fillStyle = grad;
-        ctx.fill();
+          // Blit cached offscreen radial glow sprite (no per-frame gradient allocation)
+          const glowRadius = Math.min(32, 14 + mouse.opacity * 18);
+          ctx.save();
+          ctx.globalAlpha = mouse.opacity;
+          ctx.drawImage(glowCanvas, mouse.x - glowRadius, mouse.y - glowRadius, glowRadius * 2, glowRadius * 2);
+          ctx.restore();
+        }
       }
 
       // 1. Batch draw particle dots (Single draw call)
@@ -268,8 +302,7 @@ if ("serviceWorker" in navigator) {
       ctx.stroke();
 
       // 3. Batch draw delicate polygon triangles (Single draw call, capped for 60fps)
-      const isMobile = displayWidth < 768;
-      const maxTriangles = isMobile ? 24 : 45;
+      const maxTriangles = displayWidth < 768 ? 24 : 45;
       let triCount = 0;
       ctx.beginPath();
       for (let i = 0; i < screenNodes.length && triCount < maxTriangles; i++) {
@@ -317,7 +350,7 @@ if ("serviceWorker" in navigator) {
       const certFull = document.getElementById("certificationsFullView");
       const projFull = document.getElementById("projectsFullView");
       const modal = document.getElementById("modalBackdrop");
-      return (
+      return Boolean(
         (certFull && certFull.classList.contains("active")) ||
         (projFull && projFull.classList.contains("active")) ||
         (modal && modal.classList.contains("active")) ||
@@ -325,24 +358,34 @@ if ("serviceWorker" in navigator) {
       );
     }
 
+    function shouldLoop() {
+      return !isReducedMotion && !document.hidden && !isModalOrFullscreenActive();
+    }
+
+    function drawStaticFrame() {
+      const displayWidth = window.innerWidth;
+      const displayHeight = window.innerHeight;
+      ctx.clearRect(0, 0, displayWidth, displayHeight);
+      renderNetwork(true);
+    }
+
     function animate() {
-      if (!isRunning) return;
-      if (document.hidden) {
-        animId = requestAnimationFrame(animate);
-        return;
-      }
-      if (isModalOrFullscreenActive()) {
-        animId = requestAnimationFrame(animate);
+      if (!isRunning || !shouldLoop()) {
+        stopAnimation();
         return;
       }
       const displayWidth = window.innerWidth;
       const displayHeight = window.innerHeight;
       ctx.clearRect(0, 0, displayWidth, displayHeight);
-      renderNetwork();
+      renderNetwork(false);
       animId = requestAnimationFrame(animate);
     }
 
     function startAnimation() {
+      if (!shouldLoop()) {
+        if (isReducedMotion) drawStaticFrame();
+        return;
+      }
       if (isRunning) return;
       isRunning = true;
       animId = requestAnimationFrame(animate);
@@ -371,7 +414,6 @@ if ("serviceWorker" in navigator) {
       canvas.style.height = displayHeight + "px";
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Avoid reallocating particles on minor mobile address-bar height adjustments (<120px)
       const widthChanged = Math.abs(displayWidth - lastWidth) > 8;
       const heightChanged = Math.abs(displayHeight - lastHeight) > 120;
       if (widthChanged || heightChanged || particles.length === 0) {
@@ -382,12 +424,17 @@ if ("serviceWorker" in navigator) {
         init();
       }
 
-      // Guarantee immediate render so canvas is never left blank
-      ctx.clearRect(0, 0, displayWidth, displayHeight);
-      renderNetwork();
+      drawStaticFrame();
     }
 
-    // Unified cursor and touch tracking with pointer events
+    const scheduleResize = () => {
+      if (resizeRafId) return;
+      resizeRafId = requestAnimationFrame(() => {
+        resizeRafId = null;
+        resize();
+      });
+    };
+
     const updatePointer = (clientX, clientY) => {
       mouse.targetX = clientX;
       mouse.targetY = clientY;
@@ -399,36 +446,29 @@ if ("serviceWorker" in navigator) {
     };
 
     window.addEventListener("mousemove", (e) => {
-      updatePointer(e.clientX, e.clientY);
+      if (!isReducedMotion) updatePointer(e.clientX, e.clientY);
     }, { passive: true });
 
     document.addEventListener("mouseleave", (e) => {
-      if (!e.relatedTarget && !e.toElement) {
-        mouse.active = false;
-      }
+      if (!e.relatedTarget && !e.toElement) mouse.active = false;
     });
 
     window.addEventListener("touchstart", (e) => {
-      if (e.touches && e.touches.length > 0) {
+      if (!isReducedMotion && e.touches && e.touches.length > 0) {
         updatePointer(e.touches[0].clientX, e.touches[0].clientY);
       }
     }, { passive: true });
 
     window.addEventListener("touchmove", (e) => {
-      if (e.touches && e.touches.length > 0) {
+      if (!isReducedMotion && e.touches && e.touches.length > 0) {
         updatePointer(e.touches[0].clientX, e.touches[0].clientY);
       }
     }, { passive: true });
 
-    window.addEventListener("touchend", () => {
-      mouse.active = false;
-    }, { passive: true });
+    window.addEventListener("touchend", () => { mouse.active = false; }, { passive: true });
+    window.addEventListener("touchcancel", () => { mouse.active = false; }, { passive: true });
 
-    window.addEventListener("touchcancel", () => {
-      mouse.active = false;
-    }, { passive: true });
-
-    window.addEventListener("resize", resize);
+    window.addEventListener("resize", scheduleResize, { passive: true });
 
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) {
@@ -438,10 +478,41 @@ if ("serviceWorker" in navigator) {
       }
     });
 
-    const observer = new MutationObserver(() => {
+    if (reducedMotionQuery) {
+      const onMotionChange = (e) => {
+        isReducedMotion = e.matches;
+        if (isReducedMotion) {
+          stopAnimation();
+          drawStaticFrame();
+        } else {
+          startAnimation();
+        }
+      };
+      if (reducedMotionQuery.addEventListener) {
+        reducedMotionQuery.addEventListener("change", onMotionChange);
+      } else if (reducedMotionQuery.addListener) {
+        reducedMotionQuery.addListener(onMotionChange);
+      }
+    }
+
+    const themeObserver = new MutationObserver(() => {
       updateThemeColors();
+      if (isReducedMotion || !isRunning) drawStaticFrame();
     });
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+    // Pause rAF completely while any modal/fullscreen overlay is open
+    const modalObserver = new MutationObserver(() => {
+      if (isModalOrFullscreenActive()) {
+        stopAnimation();
+      } else {
+        startAnimation();
+      }
+    });
+    modalObserver.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+    window.plexusPause = stopAnimation;
+    window.plexusResume = startAnimation;
 
     scaleConfigForViewport();
     updateThemeColors();
@@ -454,6 +525,281 @@ if ("serviceWorker" in navigator) {
   } else {
     initEngine();
   }
+})();
+
+// ============================================================
+// TIER 3 LAZY WEBGL1 DOMAIN-WARPED fBM AURORA SHADER BACKDROP
+// Runs at 0.5x DPR ONLY on desktop fine-pointer devices when
+// reduced-motion, reduced-transparency, and saveData are off.
+// Smoothly lerps active theme colors (--p1/--p2/--p3/--background)
+// and pauses on document.hidden, modal-open, and context loss.
+// ============================================================
+(function auroraShaderEngine() {
+  const canRun = () => {
+    if (!window.matchMedia) return false;
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reducedTransparency = window.matchMedia("(prefers-reduced-transparency: reduce)").matches;
+    const saveData = Boolean(navigator.connection && navigator.connection.saveData);
+    return finePointer && !reducedMotion && !reducedTransparency && !saveData;
+  };
+
+  const parseColorToVec3 = (str) => {
+    const clean = (str || "").trim();
+    if (!clean) return [0.5, 0.55, 0.95];
+    if (clean[0] === "#") {
+      let hex = clean.slice(1);
+      if (hex.length === 3) hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+      const n = parseInt(hex.slice(0, 6), 16);
+      if (!isNaN(n)) return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+    }
+    const rgb = clean.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i);
+    if (rgb) return [Number(rgb[1]) / 255, Number(rgb[2]) / 255, Number(rgb[3]) / 255];
+    return [0.5, 0.55, 0.95];
+  };
+
+  const startAurora = () => {
+    const canvas = document.getElementById("auroraShaderCanvas");
+    if (!canvas || !canRun()) return;
+
+    const gl = canvas.getContext("webgl", { alpha: true, antialias: false, depth: false, stencil: false, powerPreference: "low-power" });
+    if (!gl) return;
+
+    const vertSrc = `
+      attribute vec2 a_pos;
+      void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }
+    `;
+    const fragSrc = `
+      precision mediump float;
+      uniform vec2 u_res;
+      uniform float u_time;
+      uniform vec3 u_c1;
+      uniform vec3 u_c2;
+      uniform vec3 u_c3;
+      uniform vec3 u_bg;
+      uniform float u_alpha;
+
+      float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+      }
+      float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+          mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+          u.y
+        );
+      }
+      float fbm(vec2 p) {
+        float v = 0.0;
+        float a = 0.5;
+        mat2 m = mat2(0.80, 0.60, -0.60, 0.80);
+        for (int i = 0; i < 4; i++) {
+          v += a * noise(p);
+          p = m * p * 2.02;
+          a *= 0.5;
+        }
+        return v;
+      }
+      void main() {
+        vec2 uv = gl_FragCoord.xy / max(u_res, vec2(1.0));
+        vec2 p = uv * vec2(u_res.x / max(u_res.y, 1.0), 1.0) * 1.45;
+        float t = u_time * 0.08;
+        vec2 q = vec2(fbm(p + vec2(0.0, t)), fbm(p + vec2(5.2, -t * 0.7)));
+        vec2 r = vec2(fbm(p + 2.1 * q + vec2(1.7, 9.2 + t * 0.5)), fbm(p + 2.1 * q + vec2(8.3, 2.8 - t * 0.4)));
+        float f = fbm(p + 1.8 * r);
+        vec3 col = mix(u_bg, u_c1, smoothstep(0.18, 0.78, q.x));
+        col = mix(col, u_c2, smoothstep(0.28, 0.88, r.x) * 0.72);
+        col = mix(col, u_c3, smoothstep(0.45, 0.96, f) * 0.55);
+        float mask = smoothstep(0.12, 0.75, f);
+        gl_FragColor = vec4(col, mask * u_alpha);
+      }
+    `;
+
+    const compile = (type, src) => {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+        gl.deleteShader(s);
+        return null;
+      }
+      return s;
+    };
+
+    const vs = compile(gl.VERTEX_SHADER, vertSrc);
+    const fs = compile(gl.FRAGMENT_SHADER, fragSrc);
+    if (!vs || !fs) return;
+
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+    gl.useProgram(prog);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const locPos = gl.getAttribLocation(prog, "a_pos");
+    gl.enableVertexAttribArray(locPos);
+    gl.vertexAttribPointer(locPos, 2, gl.FLOAT, false, 0, 0);
+
+    const uRes = gl.getUniformLocation(prog, "u_res");
+    const uTime = gl.getUniformLocation(prog, "u_time");
+    const uC1 = gl.getUniformLocation(prog, "u_c1");
+    const uC2 = gl.getUniformLocation(prog, "u_c2");
+    const uC3 = gl.getUniformLocation(prog, "u_c3");
+    const uBg = gl.getUniformLocation(prog, "u_bg");
+    const uAlpha = gl.getUniformLocation(prog, "u_alpha");
+
+    const readThemeTargets = () => {
+      const cs = getComputedStyle(document.documentElement);
+      const bg = parseColorToVec3(cs.getPropertyValue("--background"));
+      const lum = 0.2126 * bg[0] + 0.7152 * bg[1] + 0.0722 * bg[2];
+      return {
+        c1: parseColorToVec3(cs.getPropertyValue("--p1")),
+        c2: parseColorToVec3(cs.getPropertyValue("--p2")),
+        c3: parseColorToVec3(cs.getPropertyValue("--p3")),
+        bg,
+        alpha: lum > 0.5 ? 0.14 : 0.22
+      };
+    };
+
+    let target = readThemeTargets();
+    let cur = {
+      c1: target.c1.slice(),
+      c2: target.c2.slice(),
+      c3: target.c3.slice(),
+      bg: target.bg.slice(),
+      alpha: target.alpha
+    };
+
+    let rafId = null;
+    let resizeRaf = null;
+    let contextLost = false;
+    let startTime = performance.now();
+
+    const resize = () => {
+      const w = Math.max(1, Math.round(window.innerWidth * 0.5));
+      const h = Math.max(1, Math.round(window.innerHeight * 0.5));
+      canvas.width = w;
+      canvas.height = h;
+      gl.viewport(0, 0, w, h);
+    };
+
+    const lerpArr = (a, b, f) => {
+      a[0] += (b[0] - a[0]) * f;
+      a[1] += (b[1] - a[1]) * f;
+      a[2] += (b[2] - a[2]) * f;
+    };
+
+    const isPaused = () =>
+      contextLost ||
+      document.hidden ||
+      document.body.classList.contains("modal-open") ||
+      !canRun();
+
+    const stop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
+
+    const frame = (now) => {
+      if (isPaused()) {
+        stop();
+        return;
+      }
+      lerpArr(cur.c1, target.c1, 0.045);
+      lerpArr(cur.c2, target.c2, 0.045);
+      lerpArr(cur.c3, target.c3, 0.045);
+      lerpArr(cur.bg, target.bg, 0.045);
+      cur.alpha += (target.alpha - cur.alpha) * 0.045;
+
+      gl.uniform2f(uRes, canvas.width, canvas.height);
+      gl.uniform1f(uTime, (now - startTime) * 0.001);
+      gl.uniform3f(uC1, cur.c1[0], cur.c1[1], cur.c1[2]);
+      gl.uniform3f(uC2, cur.c2[0], cur.c2[1], cur.c2[2]);
+      gl.uniform3f(uC3, cur.c3[0], cur.c3[1], cur.c3[2]);
+      gl.uniform3f(uBg, cur.bg[0], cur.bg[1], cur.bg[2]);
+      gl.uniform1f(uAlpha, cur.alpha);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+      rafId = requestAnimationFrame(frame);
+    };
+
+    const start = () => {
+      if (rafId || isPaused()) return;
+      rafId = requestAnimationFrame(frame);
+    };
+
+    resize();
+    canvas.style.opacity = "1";
+    start();
+
+    window.addEventListener("resize", () => {
+      if (resizeRaf) return;
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = null;
+        resize();
+      });
+    }, { passive: true });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stop();
+      else start();
+    });
+
+    canvas.addEventListener("webglcontextlost", (e) => {
+      e.preventDefault();
+      contextLost = true;
+      stop();
+    });
+    canvas.addEventListener("webglcontextrestored", () => {
+      contextLost = false;
+      resize();
+      start();
+    });
+
+    new MutationObserver(() => {
+      target = readThemeTargets();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+    new MutationObserver(() => {
+      if (isPaused()) stop();
+      else start();
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+    const rmq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const rtq = window.matchMedia("(prefers-reduced-transparency: reduce)");
+    const onPrefChange = () => {
+      if (!canRun()) {
+        stop();
+        canvas.style.opacity = "0";
+      } else {
+        canvas.style.opacity = "1";
+        start();
+      }
+    };
+    if (rmq.addEventListener) rmq.addEventListener("change", onPrefChange);
+    if (rtq.addEventListener) rtq.addEventListener("change", onPrefChange);
+  };
+
+  const schedule = () => {
+    if (!canRun()) return;
+    if ("requestIdleCallback" in window) {
+      requestIdleCallback(startAurora, { timeout: 2000 });
+    } else {
+      setTimeout(startAurora, 900);
+    }
+  };
+
+  if (document.readyState === "complete") schedule();
+  else window.addEventListener("load", schedule, { once: true });
 })();
 
 // Dynamic 13-Theme Palette Engine with rich dark/light variety:
@@ -557,39 +903,63 @@ function initThemeToggle() {
     const idx = THEME_ORDER.indexOf(active);
     const next = THEME_ORDER[(idx === -1 ? 0 : idx + 1) % THEME_ORDER.length];
     const html = document.documentElement;
-    html.classList.add("theme-transition");
-    html.setAttribute("data-theme", next);
+    const isReduced = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-    const todayIST = getISTDateString();
-    localStorage.setItem("theme_manual", next);
-    localStorage.setItem("theme_manual_date", todayIST);
-    localStorage.setItem("theme", next);
+    const applyTheme = () => {
+      html.setAttribute("data-theme", next);
+      const todayIST = getISTDateString();
+      localStorage.setItem("theme_manual", next);
+      localStorage.setItem("theme_manual_date", todayIST);
+      localStorage.setItem("theme", next);
+      updateThemeButtonLabels(next);
+    };
 
-    setTimeout(() => html.classList.remove("theme-transition"), 450);
-    updateThemeButtonLabels(next);
-    showThemeCelebration(next);
+    if (!isReduced && typeof document.startViewTransition === "function") {
+      const rect = toggleBtn.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const endRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
+      html.style.setProperty("--vt-x", `${x}px`);
+      html.style.setProperty("--vt-y", `${y}px`);
+      html.style.setProperty("--vt-r", `${endRadius}px`);
+      document.startViewTransition(applyTheme);
+      showThemeCelebration(next, true);
+    } else {
+      if (!isReduced) html.classList.add("theme-transition");
+      applyTheme();
+      if (!isReduced) setTimeout(() => html.classList.remove("theme-transition"), 450);
+      showThemeCelebration(next, false);
+    }
   });
 }
 
-function showThemeCelebration(theme) {
+function showThemeCelebration(theme, skipWave = false) {
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const wave = document.getElementById("themeWave");
   const badge = document.getElementById("themeBadge");
-  if (!wave || !badge) return;
-  const toggleBtn = document.getElementById("themeToggleBtn");
-  if (toggleBtn) {
-    const rect = toggleBtn.getBoundingClientRect();
-    wave.style.setProperty("--wave-x", `${rect.left + rect.width / 2}px`);
-    wave.style.setProperty("--wave-y", `${rect.top + rect.height / 2}px`);
+  if (!badge) return;
+  if (wave && !skipWave) {
+    const toggleBtn = document.getElementById("themeToggleBtn");
+    if (toggleBtn) {
+      const rect = toggleBtn.getBoundingClientRect();
+      wave.style.setProperty("--wave-x", `${rect.left + rect.width / 2}px`);
+      wave.style.setProperty("--wave-y", `${rect.top + rect.height / 2}px`);
+    }
+    wave.classList.remove("anim");
   }
-  wave.classList.remove("anim");
   badge.classList.remove("anim");
   const badgeName = document.getElementById("themeBadgeName");
   if (badgeName) badgeName.textContent = THEME_LABELS[theme] || theme;
-  void wave.offsetWidth;
-  wave.classList.add("anim");
-  void badge.offsetWidth;
-  badge.classList.add("anim");
+  // Double-rAF cleanly restarts CSS animations with zero forced reflow
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      if (wave && !skipWave) wave.classList.add("anim");
+      badge.classList.add("anim");
+    });
+  });
 }
 
 // SVG Vector Icon Definitions for Professional UI
@@ -1473,7 +1843,8 @@ const educationData = [
 const PORTFOLIO_DATA = {
   profile: {
     name: "Nitish Kashyap R",
-    title: "MBA (HR) Student | Open to HR Internships",
+    // TEMPORARILY HIDDEN: title: "MBA (HR) Student | Open to HR Internships",
+    title: "MBA (HR) Student | HR & People Operations",
     email: "nitishkashyapr8@gmail.com",
     location: "Tumkur / Bengaluru, Karnataka, India",
     linkedin: "https://www.linkedin.com/in/nitishkashyapr",
@@ -1508,11 +1879,11 @@ const renderLLMProfileData = () => {
   );
 
   const certificationsHtml = certifications.map(c =>
-    `        <li><strong>${c.name}</strong> — Category: ${c.category} — Issuer: ${c.provider}${c.url ? ` — <a href="${c.url}">Verify Certification</a>` : ''}</li>`
+    `        <li><strong>${c.name}</strong> — Category: ${c.category} — Issuer: ${c.provider}${c.url ? ` — <a tabindex="-1" href="${c.url}">Verify Certification</a>` : ''}</li>`
   ).join("\n");
 
   const badgesHtml = PORTFOLIO_DATA.badges.map(b =>
-    `        <li><strong>${b.title}</strong> — Issuer: ${b.issuer} — Platform: ${b.platform} — <a href="${b.badgeUrl}">Verify Badge</a></li>`
+    `        <li><strong>${b.title}</strong> — Issuer: ${b.issuer} — Platform: ${b.platform} — <a tabindex="-1" href="${b.badgeUrl}">Verify Badge</a></li>`
   ).join("\n");
 
   const projectsHtml = PORTFOLIO_DATA.projects.map(p =>
@@ -1588,10 +1959,18 @@ document.addEventListener("DOMContentLoaded", () => {
     const hrCount = hrCat ? countCategory(hrCat) : 0;
 
     const heroEl = document.getElementById("heroCertCount");
-    if (heroEl) heroEl.innerText = `${total}+`;
+    if (heroEl) {
+      heroEl.dataset.target = String(total);
+      heroEl.dataset.suffix = "+";
+      heroEl.textContent = `${total}+`;
+    }
 
     const aboutEl = document.getElementById("aboutCertCount");
-    if (aboutEl) aboutEl.innerHTML = `${total}<span style="font-size: 1.8rem; color: var(--p1);">+</span>`;
+    if (aboutEl) {
+      aboutEl.dataset.target = String(total);
+      aboutEl.dataset.suffix = "+";
+      aboutEl.innerHTML = `${total}<span style="font-size: 1.8rem; color: var(--text-accent);">+</span>`;
+    }
 
     const darkCardEl = document.getElementById("certDarkCardCount");
     if (darkCardEl) darkCardEl.innerText = `${total}+`;
@@ -1636,6 +2015,128 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let savedScrollY = 0;
   let isScrollLocked = false;
+  const mainContentEl = document.getElementById("main-content");
+  const overlayStack = [];
+  const overlayTriggers = new WeakMap();
+
+  const getFocusableElements = (container) => {
+    if (!container) return [];
+    const selector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    return Array.from(container.querySelectorAll(selector)).filter((el) => {
+      if (el.closest("[inert]") || el.closest("[aria-hidden='true']")) return false;
+      const style = window.getComputedStyle(el);
+      return style.display !== "none" && style.visibility !== "hidden" && el.getClientRects().length > 0;
+    });
+  };
+
+  const syncOverlayInert = () => {
+    const top = overlayStack[overlayStack.length - 1] || null;
+    if (mainContentEl) mainContentEl.inert = Boolean(top);
+    const navEl = document.querySelector("nav.navbar");
+    if (navEl) navEl.inert = Boolean(top);
+    [certFullView, projectsFullView, modalBackdrop].forEach((ov) => {
+      if (!ov) return;
+      ov.inert = ov !== top;
+    });
+  };
+
+  const pushOverlay = (ov, initialFocusEl) => {
+    if (!ov) return;
+    if (!overlayStack.includes(ov)) {
+      overlayTriggers.set(ov, document.activeElement instanceof HTMLElement ? document.activeElement : null);
+      overlayStack.push(ov);
+    }
+    ov.classList.add("active");
+    syncOverlayInert();
+    lockBodyScroll();
+    requestAnimationFrame(() => {
+      const target = initialFocusEl || getFocusableElements(ov)[0];
+      if (target && typeof target.focus === "function") {
+        try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); }
+      }
+    });
+  };
+
+  const popOverlay = (ov) => {
+    if (!ov) return;
+    ov.classList.remove("active");
+    const idx = overlayStack.lastIndexOf(ov);
+    if (idx !== -1) overlayStack.splice(idx, 1);
+    syncOverlayInert();
+    if (overlayStack.length === 0) {
+      unlockBodyScroll();
+    }
+    const trigger = overlayTriggers.get(ov);
+    overlayTriggers.delete(ov);
+    if (trigger && trigger.isConnected && typeof trigger.focus === "function") {
+      requestAnimationFrame(() => {
+        try { trigger.focus({ preventScroll: true }); } catch (e) { trigger.focus(); }
+      });
+    }
+  };
+
+  // Focus trap for the topmost open dialog overlay
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Tab" || overlayStack.length === 0) return;
+    const top = overlayStack[overlayStack.length - 1];
+    const focusables = getFocusableElements(top);
+    if (!focusables.length) {
+      e.preventDefault();
+      return;
+    }
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    const active = document.activeElement;
+    if (e.shiftKey) {
+      if (active === first || !top.contains(active)) {
+        e.preventDefault();
+        last.focus();
+      }
+    } else if (active === last || !top.contains(active)) {
+      e.preventDefault();
+      first.focus();
+    }
+  });
+
+  const syncCertTabState = (tabName) => {
+    const certBtn = document.getElementById("certTabBtn");
+    const badgeBtn = document.getElementById("badgeTabBtn");
+    const titleEl = document.getElementById("certFullViewTitle");
+    const segmented = certBtn ? certBtn.closest(".segmented-control") : null;
+    const contentEl = document.getElementById("certFullContent");
+    const isBadges = tabName === "badges";
+
+    if (segmented) segmented.setAttribute("data-active-tab", isBadges ? "badges" : "certificates");
+    if (certBtn && badgeBtn) {
+      certBtn.classList.toggle("active", !isBadges);
+      badgeBtn.classList.toggle("active", isBadges);
+      certBtn.setAttribute("aria-selected", String(!isBadges));
+      badgeBtn.setAttribute("aria-selected", String(isBadges));
+      certBtn.setAttribute("tabindex", !isBadges ? "0" : "-1");
+      badgeBtn.setAttribute("tabindex", isBadges ? "0" : "-1");
+    }
+    if (titleEl) titleEl.innerText = isBadges ? "Earned Badges" : "All Certifications";
+    if (contentEl) contentEl.setAttribute("aria-labelledby", isBadges ? "badgeTabBtn" : "certTabBtn");
+  };
+
+  // Keyboard arrow navigation for Certificates / Badges tablist
+  const certTabBtnEl = document.getElementById("certTabBtn");
+  const badgeTabBtnEl = document.getElementById("badgeTabBtn");
+  [certTabBtnEl, badgeTabBtnEl].forEach((tabEl) => {
+    if (!tabEl) return;
+    tabEl.addEventListener("keydown", (e) => {
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+      e.preventDefault();
+      const targetTab = e.key === "Home"
+        ? "certificates"
+        : e.key === "End"
+          ? "badges"
+          : (tabEl.id === "certTabBtn" ? "badges" : "certificates");
+      window.switchCertTab(targetTab);
+      const nextBtn = targetTab === "badges" ? badgeTabBtnEl : certTabBtnEl;
+      if (nextBtn) nextBtn.focus();
+    });
+  });
 
   const lockBodyScroll = () => {
     if (isScrollLocked) return;
@@ -1665,67 +2166,31 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   window.openCertificationsFullView = (initialTab = "certificates") => {
-    if (certFullView) {
-      certFullView.classList.add("active");
-      lockBodyScroll();
-      if (initialTab === "badges") {
-        activeCertTab = "badges";
-        const certBtn = document.getElementById("certTabBtn");
-        const badgeBtn = document.getElementById("badgeTabBtn");
-        const titleEl = document.getElementById("certFullViewTitle");
-        if (certBtn && badgeBtn) {
-          badgeBtn.classList.add("active");
-          certBtn.classList.remove("active");
-          if (titleEl) titleEl.innerText = "Earned Badges";
-        }
-        startBadgeShuffleAnimation();
-      } else {
-        activeCertTab = "certificates";
-        const certBtn = document.getElementById("certTabBtn");
-        const badgeBtn = document.getElementById("badgeTabBtn");
-        const titleEl = document.getElementById("certFullViewTitle");
-        if (certBtn && badgeBtn) {
-          certBtn.classList.add("active");
-          badgeBtn.classList.remove("active");
-          if (titleEl) titleEl.innerText = "All Certifications";
-        }
-        renderCertFullView();
-      }
+    if (!certFullView) return;
+    activeCertTab = initialTab === "badges" ? "badges" : "certificates";
+    syncCertTabState(activeCertTab);
+    if (activeCertTab === "badges") {
+      startBadgeShuffleAnimation();
+    } else {
+      renderCertFullView();
     }
+    pushOverlay(certFullView, document.getElementById("certBackBtn"));
   };
 
   window.closeCertificationsFullView = () => {
-    if (certFullView) {
-      certFullView.classList.remove("active");
-      unlockBodyScroll();
-      if (typeof closeBadgeAnimation === "function") {
-        closeBadgeAnimation();
-      }
+    if (!certFullView) return;
+    popOverlay(certFullView);
+    if (typeof closeBadgeAnimation === "function") {
+      closeBadgeAnimation();
     }
   };
 
   window.switchCertTab = (tabName) => {
-    activeCertTab = tabName;
-
-    const certBtn = document.getElementById("certTabBtn");
-    const badgeBtn = document.getElementById("badgeTabBtn");
-    const titleEl = document.getElementById("certFullViewTitle");
-
-    if (certBtn && badgeBtn) {
-      if (tabName === "certificates") {
-        certBtn.classList.add("active");
-        badgeBtn.classList.remove("active");
-        if (titleEl) titleEl.innerText = "All Certifications";
-      } else {
-        badgeBtn.classList.add("active");
-        certBtn.classList.remove("active");
-        if (titleEl) titleEl.innerText = "Earned Badges";
-      }
-    }
-
+    activeCertTab = tabName === "badges" ? "badges" : "certificates";
+    syncCertTabState(activeCertTab);
     activeOpenBlock = null;
 
-    if (tabName === "certificates") {
+    if (activeCertTab === "certificates") {
       if (typeof closeBadgeAnimation === "function") {
         closeBadgeAnimation();
       }
@@ -1776,8 +2241,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const refreshAccordionChevrons = () => {
     document.querySelectorAll(".glass-card[data-accordion-block]").forEach(card => {
+      const isOpen = card.classList.contains("open");
       const chevron = card.querySelector(".accordion-chevron");
-      if (chevron) chevron.innerHTML = card.classList.contains("open") ? icons.chevronUp : icons.chevronDown;
+      if (chevron) {
+        chevron.innerHTML = isOpen ? icons.chevronUp : icons.chevronDown;
+        chevron.setAttribute("aria-expanded", String(isOpen));
+      }
+      const row = card.querySelector(".cert-accordion-header");
+      if (row) row.setAttribute("aria-expanded", String(isOpen));
     });
   };
 
@@ -1805,34 +2276,34 @@ document.addEventListener("DOMContentLoaded", () => {
       return `<div style="${style}"><svg width="20" height="20" viewBox="0 0 21 21"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg></div>`;
     }
     if (text.includes("hrci")) {
-      return `<div style="${style}"><img src="assets/logos/HRCI.png" alt="HRCI" style="width: 28px; height: 28px; object-fit: contain;" ${fb} /></div>`;
+      return `<div style="${style}"><img loading="lazy" decoding="async" src="assets/logos/HRCI.png" alt="HRCI" style="width: 28px; height: 28px; object-fit: contain;" ${fb} /></div>`;
     }
     if (text.includes("shrm")) {
-      return `<div style="${style}"><img src="assets/logos/SHRM logo.jpg" alt="SHRM" style="width: 30px; height: 30px; object-fit: contain;" ${fb} /></div>`;
+      return `<div style="${style}"><img loading="lazy" decoding="async" src="assets/logos/SHRM logo.jpg" alt="SHRM" style="width: 30px; height: 30px; object-fit: contain;" ${fb} /></div>`;
     }
     if (text.includes("nasba")) {
-      return `<div style="${style}"><img src="assets/logos/NASBA.jpg" alt="NASBA" style="width: 30px; height: 24px; object-fit: contain;" ${fb} /></div>`;
+      return `<div style="${style}"><img loading="lazy" decoding="async" src="assets/logos/NASBA.jpg" alt="NASBA" style="width: 30px; height: 24px; object-fit: contain;" ${fb} /></div>`;
     }
     if (text.includes("ibm")) {
-      return `<div style="${style}"><img src="assets/logos/ibm.png" alt="IBM" style="width: 26px; height: 26px; object-fit: contain;" ${fb} /></div>`;
+      return `<div style="${style}"><img loading="lazy" decoding="async" src="assets/logos/ibm.png" alt="IBM" style="width: 26px; height: 26px; object-fit: contain;" ${fb} /></div>`;
     }
     if (text.includes("infosys")) {
-      return `<div style="${style}"><img src="assets/logos/infosys.png" alt="Infosys" style="width: 26px; height: 26px; object-fit: contain;" ${fb} /></div>`;
+      return `<div style="${style}"><img loading="lazy" decoding="async" src="assets/logos/infosys.png" alt="Infosys" style="width: 26px; height: 26px; object-fit: contain;" ${fb} /></div>`;
     }
     if (text.includes("google")) {
       return `<div style="${style}"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg></div>`;
     }
     if (text.includes("yale")) {
-      return `<div style="${style}"><img src="assets/logos/Yale university.jpg" alt="Yale University" style="width: 30px; height: 30px; object-fit: contain;" ${fb} /></div>`;
+      return `<div style="${style}"><img loading="lazy" decoding="async" src="assets/logos/Yale university.jpg" alt="Yale University" style="width: 30px; height: 30px; object-fit: contain;" ${fb} /></div>`;
     }
     if (text.includes("wesleyan")) {
-      return `<div style="${style}"><img src="assets/logos/Wesleyan university.png" alt="Wesleyan University" style="width: 26px; height: 26px; object-fit: contain;" ${fb} /></div>`;
+      return `<div style="${style}"><img loading="lazy" decoding="async" src="assets/logos/Wesleyan university.png" alt="Wesleyan University" style="width: 26px; height: 26px; object-fit: contain;" ${fb} /></div>`;
     }
     if (text.includes("pennsylvania") || text.includes("penn")) {
-      return `<div style="${style}"><img src="assets/logos/University of Pennsylvania.png" alt="University of Pennsylvania" style="width: 26px; height: 26px; object-fit: contain;" ${fb} /></div>`;
+      return `<div style="${style}"><img loading="lazy" decoding="async" src="assets/logos/University of Pennsylvania.png" alt="University of Pennsylvania" style="width: 26px; height: 26px; object-fit: contain;" ${fb} /></div>`;
     }
     if (text.includes("anthropic")) {
-      return `<div style="${style}"><img src="assets/logos/anthropic logo.png" alt="Anthropic" style="width: 30px; height: 30px; object-fit: contain;" ${fb} /></div>`;
+      return `<div style="${style}"><img loading="lazy" decoding="async" src="assets/logos/anthropic logo.png" alt="Anthropic" style="width: 30px; height: 30px; object-fit: contain;" ${fb} /></div>`;
     }
     if (text.includes("linkedin")) {
       return `<div style="width: 38px; height: 38px; border-radius: 10px; background: #0A66C2; display: flex; align-items: center; justify-content: center; color: #fff; box-shadow: 0 2px 6px rgba(10,102,194,0.3); flex-shrink: 0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg></div>`;
@@ -2081,7 +2552,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="mobile-ref-card" data-badge-index="${index}">
           <div class="mobile-ref-card-body">
             <div class="mobile-ref-card-thumb mobile-ref-card-thumb-badge">
-              <img src="${badge.badgeImg}" alt="${badge.title}" onerror="this.onerror=null; this.src='https://nitishkashyapr.github.io/nitishkashyapr.com/' + this.getAttribute('src');" />
+              <img loading="lazy" decoding="async" src="${badge.badgeImg}" alt="${badge.title}" onerror="this.onerror=null; this.src='https://nitishkashyapr.github.io/nitishkashyapr.com/' + this.getAttribute('src');" />
             </div>
             <div class="mobile-ref-card-content">
               <div class="mobile-ref-cat-badge mobile-ref-cat-verified">
@@ -2112,10 +2583,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     return `
-      <div class="glass-card badge-card" data-badge-index="${index}" style="padding: 2.25rem 1.6rem 2rem 1.6rem; border-radius: 140px; display: flex; flex-direction: column; justify-content: space-between; text-align: center; border: 1.5px solid var(--border-strong); background: var(--card); overflow: hidden; transition: transform 0.35s var(--ease-spring), box-shadow 0.35s var(--ease-spring);">
+      <div class="glass-card badge-card" data-badge-index="${index}" style="padding: 2.25rem 1.6rem 2rem 1.6rem; border-radius: 140px; display: flex; flex-direction: column; justify-content: space-between; text-align: center; border: 1.5px solid var(--border-strong); background: var(--card); overflow: hidden;">
         <div>
-          <div style="width: 175px; height: 175px; border-radius: 50%; background: var(--surface-1); border: 2px solid var(--border-strong); padding: 12px; margin: 0 auto 1.35rem auto; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08); position: relative; overflow: hidden; transition: transform 0.35s var(--ease-spring);">
-            <img src="${badge.badgeImg}" alt="${badge.title}" style="max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; transform: ${imgScale}; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.15));" onerror="this.onerror=null; this.src='https://nitishkashyapr.github.io/nitishkashyapr.com/' + this.getAttribute('src');" />
+          <div class="badge-img-frame" style="width: 175px; height: 175px; border-radius: 50%; margin: 0 auto 1.35rem auto; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08); position: relative; overflow: hidden;">
+            <img loading="lazy" decoding="async" src="${badge.badgeImg}" alt="${badge.title}" style="max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; transform: ${imgScale}; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.12));" onerror="this.onerror=null; this.src='https://nitishkashyapr.github.io/nitishkashyapr.com/' + this.getAttribute('src');" />
           </div>
           <h3 style="font-family: var(--font-heading); font-size: 1.08rem; font-weight: 800; color: var(--foreground); line-height: 1.3; margin-bottom: 0.35rem;">
             ${badge.title}
@@ -2150,7 +2621,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <div class="mobile-ref-folder-icon">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
             </div>
-            <h1 class="mobile-ref-title">Verified Badges</h1>
+            <h2 class="mobile-ref-title">Verified Badges</h2>
           </div>
         </div>
         <div class="mobile-ref-cards-container">
@@ -3124,7 +3595,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
           mainHtml += `
             <div class="glass-card${isOpen ? ' open' : ''}" data-accordion-block="${blockId}" style="padding: 0; margin-bottom: 0.65rem; overflow: hidden; border-radius: 16px;">
-              <div style="padding: 0.65rem 1.15rem; display: flex; align-items: center; justify-content: space-between; gap: 0.85rem; ${hasExpandableContent ? 'cursor: pointer;' : ''}" ${hasExpandableContent ? `onclick="toggleAccordionBlock('${blockId}')"` : ''}>
+              <div class="cert-accordion-header" style="padding: 0.65rem 1.15rem; display: flex; align-items: center; justify-content: space-between; gap: 0.85rem; ${hasExpandableContent ? 'cursor: pointer;' : ''}" ${hasExpandableContent ? `role="button" tabindex="0" aria-expanded="${isOpen}" onclick="toggleAccordionBlock('${blockId}')" onkeydown="if((event.key==='Enter'||event.key===' ')&&event.target===this){event.preventDefault();toggleAccordionBlock('${blockId}');}"` : ''}>
                 <div style="display: flex; align-items: center; gap: 0.85rem; flex: 1; min-width: 0;">
                   ${getProviderLogo(sg.heading, sg.provider)}
                   <div style="min-width: 0; flex: 1;">
@@ -3140,7 +3611,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     </a>
                   ` : ''}
                   ${hasExpandableContent ? `
-                    <button class="accordion-chevron" onclick="toggleAccordionBlock('${blockId}')" aria-label="Toggle details" style="width: 32px; height: 32px; border-radius: 50%; background: var(--surface-1); border: 1px solid var(--border); color: var(--ink-2); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.25s var(--ease-spring); flex-shrink: 0;">
+                    <button type="button" class="accordion-chevron" onclick="toggleAccordionBlock('${blockId}')" aria-expanded="${isOpen}" aria-label="Toggle details for ${sg.heading}" style="width: 32px; height: 32px; border-radius: 50%; background: var(--surface-1); border: 1px solid var(--border); color: var(--ink-2); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.25s var(--ease-spring), background-color 0.2s ease; flex-shrink: 0;">
                       ${isOpen ? icons.chevronUp : icons.chevronDown}
                     </button>
                   ` : ''}
@@ -3186,18 +3657,14 @@ document.addEventListener("DOMContentLoaded", () => {
   let activeProjectCategory = "All";
 
   window.openProjectsFullView = () => {
-    if (projectsFullView) {
-      projectsFullView.classList.add("active");
-      lockBodyScroll();
-      renderProjectsFullView();
-    }
+    if (!projectsFullView) return;
+    renderProjectsFullView();
+    pushOverlay(projectsFullView, document.getElementById("projectsBackBtn"));
   };
 
   window.closeProjectsFullView = () => {
-    if (projectsFullView) {
-      projectsFullView.classList.remove("active");
-      unlockBodyScroll();
-    }
+    if (!projectsFullView) return;
+    popOverlay(projectsFullView);
   };
 
   window.setProjectCategory = (cat) => {
@@ -3218,45 +3685,45 @@ document.addEventListener("DOMContentLoaded", () => {
       // Hide default static back button & title inside container on mobile to prevent header duplication
       const oldBackBtn = document.getElementById("projectsBackBtn");
       if (oldBackBtn) oldBackBtn.style.display = "none";
-      const oldTitle = projectsFullView.querySelector("h1");
+      const oldTitle = document.getElementById("projectsFullViewTitle");
       if (oldTitle) oldTitle.style.display = "none";
 
       let mobileHtml = `
         <div class="mobile-ref-view-header">
           <div class="mobile-ref-title-group">
             <div class="mobile-ref-folder-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
             </div>
-            <h1 class="mobile-ref-title">All Projects</h1>
+            <h2 class="mobile-ref-title">All Projects</h2>
           </div>
-          <button onclick="closeProjectsFullView()" class="mobile-ref-back-btn">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          <button type="button" onclick="closeProjectsFullView()" class="mobile-ref-back-btn">
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
             <span>Back to Home</span>
           </button>
         </div>
 
-        <div class="mobile-ref-filter-row">
-          <button onclick="setProjectCategory('All')" class="mobile-ref-filter-btn ${activeProjectCategory === 'All' ? 'active' : ''}">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <div class="mobile-ref-filter-row" role="group" aria-label="Filter projects by category">
+          <button type="button" onclick="setProjectCategory('All')" aria-pressed="${activeProjectCategory === 'All'}" class="mobile-ref-filter-btn ${activeProjectCategory === 'All' ? 'active' : ''}">
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
             <span>All</span>
           </button>
-          <button onclick="setProjectCategory('Human Resource')" class="mobile-ref-filter-btn ${activeProjectCategory === 'Human Resource' ? 'active' : ''}">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <button type="button" onclick="setProjectCategory('Human Resource')" aria-pressed="${activeProjectCategory === 'Human Resource'}" class="mobile-ref-filter-btn ${activeProjectCategory === 'Human Resource' ? 'active' : ''}">
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             <span>Human Resource</span>
           </button>
-          <button onclick="setProjectCategory('Academic')" class="mobile-ref-filter-btn ${activeProjectCategory === 'Academic' ? 'active' : ''}">
+          <button type="button" onclick="setProjectCategory('Academic')" aria-pressed="${activeProjectCategory === 'Academic'}" class="mobile-ref-filter-btn ${activeProjectCategory === 'Academic' ? 'active' : ''}">
             ${icons.graduation}
             <span>Academic</span>
           </button>
-          <button onclick="setProjectCategory('Innovation')" class="mobile-ref-filter-btn ${activeProjectCategory === 'Innovation' ? 'active' : ''}">
+          <button type="button" onclick="setProjectCategory('Innovation')" aria-pressed="${activeProjectCategory === 'Innovation'}" class="mobile-ref-filter-btn ${activeProjectCategory === 'Innovation' ? 'active' : ''}">
             ${icons.lightbulb}
             <span>Innovation</span>
           </button>
-          <button onclick="setProjectCategory('Research')" class="mobile-ref-filter-btn ${activeProjectCategory === 'Research' ? 'active' : ''}">
+          <button type="button" onclick="setProjectCategory('Research')" aria-pressed="${activeProjectCategory === 'Research'}" class="mobile-ref-filter-btn ${activeProjectCategory === 'Research' ? 'active' : ''}">
             ${icons.chart}
             <span>Research</span>
           </button>
-          <button onclick="setProjectCategory('Personal')" class="mobile-ref-filter-btn ${activeProjectCategory === 'Personal' ? 'active' : ''}">
+          <button type="button" onclick="setProjectCategory('Personal')" aria-pressed="${activeProjectCategory === 'Personal'}" class="mobile-ref-filter-btn ${activeProjectCategory === 'Personal' ? 'active' : ''}">
             ${icons.users}
             <span>Personal</span>
           </button>
@@ -3290,7 +3757,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const catClass = catBadgeClassMap[p.category] || 'mobile-ref-cat-academic';
 
         mobileHtml += `
-          <div class="mobile-ref-card" onclick="openProjectModal('${p.id}')">
+          <div class="mobile-ref-card" role="button" tabindex="0" onclick="openProjectModal('${p.id}')" onkeydown="if((event.key==='Enter'||event.key===' ')&&event.target===this){event.preventDefault();openProjectModal('${p.id}');}">
             <div class="mobile-ref-card-body">
               <div class="mobile-ref-card-thumb">
                 ${getProjectMobileThumbSVG(p.id)}
@@ -3326,8 +3793,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // On Desktop, ensure desktop elements are restored
     const oldBackBtn = document.getElementById("projectsBackBtn");
-    if (oldBackBtn) oldBackBtn.style.display = "flex";
-    const oldTitle = projectsFullView.querySelector("h1");
+    if (oldBackBtn) oldBackBtn.style.display = "inline-flex";
+    const oldTitle = document.getElementById("projectsFullViewTitle");
     if (oldTitle) oldTitle.style.display = "block";
 
     const categories = ["All", ...Array.from(new Set(projectsData.map(p => p.category)))];
@@ -3335,11 +3802,11 @@ document.addEventListener("DOMContentLoaded", () => {
       ? projectsData
       : projectsData.filter(p => p.category === activeProjectCategory);
 
-    let tabsHtml = `<div class="filter-tabs" style="justify-content: center; margin-bottom: 2rem;">`;
+    let tabsHtml = `<div class="filter-tabs" role="group" aria-label="Filter projects by category" style="justify-content: center; margin-bottom: 2rem;">`;
     categories.forEach(cat => {
       const isActive = activeProjectCategory === cat;
       tabsHtml += `
-        <button onclick="setProjectCategory('${cat}')" class="tab-btn ${isActive ? 'active' : ''}">
+        <button type="button" onclick="setProjectCategory('${cat}')" aria-pressed="${isActive}" class="tab-btn ${isActive ? 'active' : ''}">
           ${cat}
         </button>
       `;
@@ -3449,12 +3916,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     backToTopBtn.addEventListener("click", (e) => {
       e.preventDefault();
+      const behavior = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
       if (certView && certView.classList.contains("active")) {
-        certView.scrollTo({ top: 0, behavior: "smooth" });
+        certView.scrollTo({ top: 0, behavior });
       } else if (projView && projView.classList.contains("active")) {
-        projView.scrollTo({ top: 0, behavior: "smooth" });
+        projView.scrollTo({ top: 0, behavior });
       } else {
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        window.scrollTo({ top: 0, behavior });
       }
     });
   }
@@ -3464,12 +3932,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const modalBox = document.getElementById("modalBox");
 
   window.closeModal = () => {
-    if (modalBackdrop) {
-      modalBackdrop.classList.remove("active");
-      if (!certFullView?.classList.contains("active") && !projectsFullView?.classList.contains("active")) {
-        unlockBodyScroll();
-      }
-    }
+    if (!modalBackdrop) return;
+    // Pause any playing chapter audio when closing the modal
+    modalBackdrop.querySelectorAll("audio").forEach(a => { try { a.pause(); } catch (e) {} });
+    popOverlay(modalBackdrop);
   };
 
   // Semiconductor Audio Data Suite (6 Chapters)
@@ -3656,6 +4122,9 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       if (track && audio.duration) {
         const pct = (audio.currentTime / audio.duration) * 100;
+        const clampedPct = Math.round(Math.max(0, Math.min(100, pct)));
+        track.setAttribute("aria-valuenow", String(clampedPct));
+        track.setAttribute("aria-valuetext", `${formatAudioTime(audio.currentTime)} of ${formatAudioTime(audio.duration)}`);
         const bars = track.querySelectorAll(".audio-wave-bar");
         const totalBars = bars.length;
         const playedCount = Math.floor((pct / 100) * totalBars);
@@ -3713,7 +4182,7 @@ document.addEventListener("DOMContentLoaded", () => {
               </svg>
             </button>
 
-            <div class="audio-waveform-track" id="waveTrack-${idx}" onclick="seekAudio(${idx}, event)" title="Click or tap to seek">
+            <div class="audio-waveform-track" id="waveTrack-${idx}" role="slider" tabindex="0" aria-label="Seek ${clip.chapter}: ${clip.title}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="00:00" onclick="seekAudio(${idx}, event)" onkeydown="handleWaveKey(event, ${idx})" title="Click, tap, or use arrow keys to seek">
               ${barsHtml}
             </div>
 
@@ -3742,9 +4211,31 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  window.handleWaveKey = (e, idx) => {
+    const audio = document.getElementById(`audioElem-${idx}`);
+    if (!audio) return;
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      window.skipAudio(idx, -5);
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      window.skipAudio(idx, 5);
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      audio.currentTime = 0;
+    } else if (e.key === "End" && audio.duration) {
+      e.preventDefault();
+      audio.currentTime = audio.duration;
+    } else if (e.key === " " || e.key === "Enter") {
+      e.preventDefault();
+      window.togglePlayAudio(idx);
+    }
+  };
+
   window.toggleAudioChaptersAccordion = () => {
     const container = document.getElementById("audioChaptersContainer");
     const chevron = document.getElementById("audioToggleChevron");
+    const banner = document.getElementById("audioToggleBanner");
     const toggleBtn = document.getElementById("audioChaptersToggleBtn");
     const sub = document.getElementById("audioToggleSubtitle");
     if (!container) return;
@@ -3753,11 +4244,13 @@ document.addEventListener("DOMContentLoaded", () => {
     if (isHidden) {
       container.style.display = "flex";
       if (chevron) chevron.style.transform = "rotate(180deg)";
+      if (banner) banner.setAttribute("aria-expanded", "true");
       if (toggleBtn) toggleBtn.setAttribute("aria-expanded", "true");
       if (sub) sub.textContent = "Click to collapse audio briefings";
     } else {
       container.style.display = "none";
       if (chevron) chevron.style.transform = "rotate(0deg)";
+      if (banner) banner.setAttribute("aria-expanded", "false");
       if (toggleBtn) toggleBtn.setAttribute("aria-expanded", "false");
       if (sub) sub.textContent = "Click to expand 6 recorded briefings";
     }
@@ -3831,10 +4324,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
               <!-- Audio Chapters & Deep Dive Section -->
               <div style="margin-top: 1.35rem; padding-top: 1rem; border-top: 1px solid var(--border);">
-                <div class="audio-toggle-banner" onclick="toggleAudioChaptersAccordion()" style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem; border-radius: 12px; background: var(--surface-1, rgba(255, 255, 255, 0.03)); border: 1px solid var(--border); cursor: pointer; transition: all 0.2s ease;">
+                <div id="audioToggleBanner" class="audio-toggle-banner" role="button" tabindex="0" aria-expanded="false" aria-controls="audioChaptersContainer" onclick="toggleAudioChaptersAccordion()" onkeydown="if((event.key==='Enter'||event.key===' ')&&event.target===this){event.preventDefault();toggleAudioChaptersAccordion();}" style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem; border-radius: 12px; background: var(--surface-1, rgba(255, 255, 255, 0.03)); border: 1px solid var(--border); cursor: pointer;">
                   <div style="display: flex; align-items: center; gap: 0.65rem;">
                     <div style="width: 28px; height: 28px; border-radius: 8px; background: rgba(6, 182, 212, 0.15); color: #06b6d4; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                      <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
                     </div>
                     <div>
                       <div style="font-family: var(--font-heading); font-size: 0.86rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--foreground);">
@@ -3850,9 +4343,9 @@ document.addEventListener("DOMContentLoaded", () => {
                     <span style="font-size: 0.68rem; font-weight: 700; color: #0284c7; background: rgba(2, 132, 199, 0.12); padding: 0.25rem 0.65rem; border-radius: 9999px; border: 1px solid rgba(2, 132, 199, 0.25);">
                       6 Audio Chapters
                     </span>
-                    <button class="audio-toggle-btn" id="audioChaptersToggleBtn" aria-expanded="false" aria-label="Toggle audio chapters" style="background: var(--surface-2, rgba(255,255,255,0.06)); border: 1px solid var(--border); color: var(--foreground); width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s ease;">
+                    <span class="audio-toggle-btn" id="audioChaptersToggleBtn" aria-hidden="true" style="background: var(--surface-2, rgba(255,255,255,0.06)); border: 1px solid var(--border); color: var(--foreground); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
                       <svg id="audioToggleChevron" style="transition: transform 0.25s var(--ease-spring);" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                    </button>
+                    </span>
                   </div>
                 </div>
 
@@ -3867,9 +4360,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     modalBox.innerHTML = `
-      <button class="modal-close-btn" onclick="closeModal()">${icons.close}</button>
-      <div style="font-size: 0.72rem; font-weight: 700; color: var(--p1); text-transform: uppercase; margin-bottom: 0.4rem;">${p.category} Project</div>
-      <h2 style="font-family: var(--font-heading); font-size: 1.6rem; font-weight: 800; color: var(--foreground); margin-bottom: 0.25rem;">${p.title}</h2>
+      <button type="button" class="modal-close-btn" aria-label="Close modal" onclick="closeModal()">${icons.close}</button>
+      <div style="font-size: 0.72rem; font-weight: 700; color: var(--text-accent); text-transform: uppercase; margin-bottom: 0.4rem;">${p.category} Project</div>
+      <h2 id="modalTitle" style="font-family: var(--font-heading); font-size: 1.6rem; font-weight: 800; color: var(--foreground); margin-bottom: 0.25rem;">${p.title}</h2>
       ${p.id !== 'union-bank' && p.subtitle ? `<div style="font-size: 0.9rem; font-weight: 600; color: var(--p2); margin-bottom: 1.25rem;">${p.subtitle}</div>` : ''}
       
       ${p.details && p.details.about ? `
@@ -3908,7 +4401,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ${p.pdf && p.id !== 'union-bank' ? `<a href="${p.pdf}" target="_blank" rel="noopener" class="btn-secondary" style="text-decoration: none;">View ↗</a>` : ''}
       </div>` : ''}
     `;
-    modalBackdrop.classList.add("active");
+    pushOverlay(modalBackdrop, modalBox.querySelector(".modal-close-btn"));
 
     // Initialize all audio chapter player events if opening the research project
     if (p.id === "union-bank") {
@@ -3917,72 +4410,173 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   // ============================================================
-  // MAGICAL SCROLL REVEAL ENGINE
-  // Low threshold (0.08) = elements start appearing early
-  // Observes both .reveal-on-scroll and .stagger-children
-  // Config matches DigiColibri: threshold 0.1, rootMargin -50px bottom
+  // SCROLL REVEAL ENGINE (IntersectionObserver + Fast-Scroll Fallback)
+  // Reveals elements cleanly at or above viewport on fast wheel,
+  // programmatic jumps, or deep-link #section loads.
   // ============================================================
-  const observer = new IntersectionObserver(
+  const revealTargets = Array.from(document.querySelectorAll(".reveal-on-scroll, .stagger-children"));
+  const revealObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           entry.target.classList.add("revealed");
-          observer.unobserve(entry.target);
+          revealObserver.unobserve(entry.target);
         }
       });
     },
     { threshold: 0.05, rootMargin: "0px 0px -30px 0px" }
   );
 
-  // Observe all reveal targets
-  document.querySelectorAll(".reveal-on-scroll, .stagger-children").forEach((el) => observer.observe(el));
+  revealTargets.forEach((el) => revealObserver.observe(el));
 
-  // Immediate reveal for above-the-fold hero elements so they are never hidden
+  const revealPassedElements = () => {
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    for (let i = 0; i < revealTargets.length; i++) {
+      const el = revealTargets[i];
+      if (el.classList.contains("revealed")) continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= vh + 24) {
+        el.classList.add("revealed");
+        revealObserver.unobserve(el);
+      }
+    }
+  };
+
+  // Immediate reveal for above-the-fold hero elements & current scroll position
   document.querySelectorAll(".hero-grid .reveal-on-scroll, .hero-grid .stagger-children, .hero-grid").forEach((el) => {
     el.classList.add("revealed");
+    revealObserver.unobserve(el);
   });
+  revealPassedElements();
+
+  let revealScrollRaf = null;
+  const scheduleRevealFallback = () => {
+    if (revealScrollRaf) return;
+    revealScrollRaf = requestAnimationFrame(() => {
+      revealScrollRaf = null;
+      revealPassedElements();
+    });
+  };
+  window.addEventListener("scroll", scheduleRevealFallback, { passive: true });
+  window.addEventListener("resize", scheduleRevealFallback, { passive: true });
+  window.addEventListener("hashchange", scheduleRevealFallback, { passive: true });
 
   // ============================================================
-  // DESKTOP INTERACTIVE 3D CARD TILT & SPOTLIGHT ENGINE
-  // Adds tactile 3D perspective tilt and dynamic cursor spotlight
-  // to all .glass-card elements on desktop devices (width >= 769px)
+  // SCROLL PROGRESS BAR & ACTIVE NAV LINK INDICATOR
   // ============================================================
-  if (window.matchMedia && window.matchMedia("(min-width: 769px)").matches) {
-    const desktopCards = document.querySelectorAll(".glass-card");
-    desktopCards.forEach((card) => {
-      let isHovered = false;
-      card.addEventListener("mouseenter", () => {
-        isHovered = true;
-        card.style.transition = "transform 0.15s ease-out, box-shadow 0.25s ease-out";
-      });
-      card.addEventListener("mousemove", (e) => {
-        if (!isHovered) return;
-        const rect = card.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        const centerX = rect.width / 2;
-        const centerY = rect.height / 2;
-        const rotateX = ((centerY - y) / centerY) * 4.5;
-        const rotateY = ((x - centerX) / centerX) * 4.5;
-        card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-4px) scale3d(1.012, 1.012, 1.012)`;
-      });
-      card.addEventListener("mouseleave", () => {
-        isHovered = false;
-        card.style.transition = "transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1)";
-        card.style.transform = "";
-      });
+  const scrollProgressBar = document.getElementById("scrollProgressBar");
+  let progressRaf = null;
+  const updateScrollProgress = () => {
+    if (!scrollProgressBar) return;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const ratio = docHeight > 0 ? Math.max(0, Math.min(1, (window.scrollY || 0) / docHeight)) : 0;
+    scrollProgressBar.style.setProperty("--scroll-progress", ratio.toFixed(4));
+  };
+  const scheduleScrollProgress = () => {
+    if (progressRaf) return;
+    progressRaf = requestAnimationFrame(() => {
+      progressRaf = null;
+      updateScrollProgress();
     });
+  };
+  updateScrollProgress();
+  window.addEventListener("scroll", scheduleScrollProgress, { passive: true });
+  window.addEventListener("resize", scheduleScrollProgress, { passive: true });
+
+  const navButtons = Array.from(document.querySelectorAll(".nav-link-btn[data-nav-section]"));
+  if (navButtons.length) {
+    const setActiveNav = (sectionId) => {
+      navButtons.forEach((btn) => {
+        const match = btn.dataset.navSection === sectionId;
+        btn.classList.toggle("is-active", match);
+        if (match) btn.setAttribute("aria-current", "true");
+        else btn.removeAttribute("aria-current");
+      });
+    };
+
+    const navSections = navButtons
+      .map((btn) => document.getElementById(btn.dataset.navSection))
+      .filter(Boolean);
+
+    const navObserver = new IntersectionObserver(
+      (entries) => {
+        let best = null;
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            if (!best || entry.intersectionRatio > best.intersectionRatio) best = entry;
+          }
+        });
+        if (best && best.target && best.target.id) {
+          setActiveNav(best.target.id);
+        }
+      },
+      { rootMargin: "-30% 0px -55% 0px", threshold: [0.05, 0.25, 0.5] }
+    );
+    navSections.forEach((sec) => navObserver.observe(sec));
   }
 
   // ============================================================
+  // DESKTOP DELEGATED POINTER SPOTLIGHT ENGINE
+  // Single rAF-throttled listener updating --mx/--my + .is-spotlit
+  // on .glass-card elements (off on touch & prefers-reduced-motion).
+  // ============================================================
+  const finePointerQuery = window.matchMedia ? window.matchMedia("(hover: hover) and (pointer: fine)") : null;
+  const reducedMotionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  let activeSpotCard = null;
+  let spotRaf = null;
+  let lastSpotX = 0;
+  let lastSpotY = 0;
+  let pendingSpotCard = null;
+
+  const clearSpotlight = () => {
+    if (activeSpotCard) {
+      activeSpotCard.classList.remove("is-spotlit");
+      activeSpotCard = null;
+    }
+  };
+
+  document.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch") return;
+    if (!finePointerQuery || !finePointerQuery.matches) return;
+    if (reducedMotionQuery && reducedMotionQuery.matches) {
+      clearSpotlight();
+      return;
+    }
+    const card = e.target instanceof Element ? e.target.closest(".glass-card") : null;
+    if (!card) {
+      pendingSpotCard = null;
+      clearSpotlight();
+      return;
+    }
+    pendingSpotCard = card;
+    lastSpotX = e.clientX;
+    lastSpotY = e.clientY;
+    if (spotRaf) return;
+    spotRaf = requestAnimationFrame(() => {
+      spotRaf = null;
+      if (!pendingSpotCard) return;
+      if (activeSpotCard && activeSpotCard !== pendingSpotCard) {
+        activeSpotCard.classList.remove("is-spotlit");
+      }
+      const rect = pendingSpotCard.getBoundingClientRect();
+      pendingSpotCard.style.setProperty("--mx", `${(lastSpotX - rect.left).toFixed(1)}px`);
+      pendingSpotCard.style.setProperty("--my", `${(lastSpotY - rect.top).toFixed(1)}px`);
+      pendingSpotCard.classList.add("is-spotlit");
+      activeSpotCard = pendingSpotCard;
+    });
+  }, { passive: true });
+
+  document.addEventListener("pointerleave", clearSpotlight);
+
+  // ============================================================
   // SCROLL-DRIVEN PARALLAX FLOAT ENGINE
-  // Elements with [data-parallax] gently float as you scroll
-  // Creates a living, breathing feel to the entire page
+  // Drives outer .hero-photo-wrapper (separate from inner .animate-float)
   // ============================================================
   const parallaxElements = document.querySelectorAll("[data-parallax]");
 
   let ticking = false;
   const handleParallax = () => {
+    if (reducedMotionQuery && reducedMotionQuery.matches) return;
     if (ticking) return;
     ticking = true;
     requestAnimationFrame(() => {
@@ -3993,7 +4587,7 @@ document.addEventListener("DOMContentLoaded", () => {
           const rect = el.getBoundingClientRect();
           const centerOffset = (rect.top + rect.height / 2 - window.innerHeight / 2);
           const yShift = centerOffset * speed;
-          el.style.transform = `translateY(${yShift}px)`;
+          el.style.transform = `translateY(${yShift.toFixed(2)}px)`;
         });
       }
       ticking = false;
@@ -4002,45 +4596,49 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("scroll", handleParallax, { passive: true });
 
   // ============================================================
-  // ANIMATED NUMBER COUNTER ENGINE
-  // Counts up from 0 to target number when element is revealed
+  // ANIMATED NUMBER COUNTER ENGINE (clamped, zero negative glitch)
   // ============================================================
-  const animateCounter = (el, target, suffix = "") => {
-    const duration = 1800;
-    const start = performance.now();
+  const renderCounterValue = (el, val, prefix, suffix) => {
+    if (el.id === "aboutCertCount" && suffix === "+") {
+      el.innerHTML = `${val}<span style="font-size: 1.8rem; color: var(--text-accent);">+</span>`;
+    } else {
+      el.textContent = `${prefix}${val}${suffix}`;
+    }
+  };
+
+  const animateCounter = (el, target, prefix = "", suffix = "") => {
+    const safeTarget = Math.max(0, Number(target) || 0);
+    if (reducedMotionQuery && reducedMotionQuery.matches) {
+      renderCounterValue(el, safeTarget, prefix, suffix);
+      return;
+    }
+    const duration = 1400;
+    let start = null;
     const step = (now) => {
-      const elapsed = now - start;
-      const progress = Math.min(elapsed / duration, 1);
-      // Ease-out cubic for a satisfying deceleration
+      if (start === null) start = now;
+      const elapsed = Math.max(0, now - start);
+      const progress = Math.max(0, Math.min(elapsed / duration, 1));
       const eased = 1 - Math.pow(1 - progress, 3);
-      const current = Math.round(eased * target);
-      el.textContent = current + suffix;
+      const current = Math.max(0, Math.round(eased * safeTarget));
+      renderCounterValue(el, current, prefix, suffix);
       if (progress < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
   };
 
-  // Counter observer — animates stat numbers when they scroll into view
   const counterObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
         const el = entry.target;
-        const text = el.textContent.trim();
-        const match = text.match(/^[+]?(\d+)/);
-        if (match) {
-          const num = parseInt(match[1], 10);
-          const prefix = text.startsWith("+") ? "+" : "";
-          const suffix = text.includes("+") && !text.startsWith("+") ? "+" : "";
-          animateCounter(el, num, suffix);
-          if (prefix) {
-            const origText = el.textContent;
-            const counterStep = () => {
-              if (el.textContent !== origText) {
-                el.textContent = prefix + el.textContent;
-              }
-            };
-            // Re-add prefix after first frame
-            requestAnimationFrame(() => setTimeout(counterStep, 50));
+        const storedTarget = el.dataset.target;
+        const storedSuffix = el.dataset.suffix || "";
+        if (storedTarget !== undefined) {
+          animateCounter(el, parseInt(storedTarget, 10), "", storedSuffix);
+        } else {
+          const text = el.textContent.trim();
+          const match = text.match(/^([+]?)(\d+)([+]?)/);
+          if (match) {
+            animateCounter(el, parseInt(match[2], 10), match[1] || "", match[3] || "");
           }
         }
         counterObserver.unobserve(el);
@@ -4048,17 +4646,18 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }, { threshold: 0.3 });
 
-  // Observe elements with data-counter attribute
   document.querySelectorAll("[data-counter]").forEach(el => counterObserver.observe(el));
 
   // Testimonials Carousel Engine (Continuous Hardware-Accelerated Sliding Track)
   const testimonialsTrack = document.getElementById("testimonialsTrack");
+  const testimonialsWrapper = document.querySelector(".testimonials-carousel-wrapper");
   const testimonialDots = document.getElementById("testimonialDots");
   const prevBtn = document.getElementById("prevTestimonial");
   const nextBtn = document.getElementById("nextTestimonial");
 
   let currentTestimonialPage = 0;
   let autoSlideTimer = null;
+  let isTestimonialPaused = false;
 
   const getItemsPerPage = () => {
     if (window.innerWidth >= 1025) return 3;
@@ -4074,10 +4673,10 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="testimonial-card-slide glass-card" style="padding: 1.75rem; border-radius: 20px; background: var(--card); border: 1px solid var(--border); box-shadow: var(--card-shadow);">
           <div>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
-              <div style="width: 38px; height: 38px; border-radius: 50%; background: ${item.bg}; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #ffffff; font-size: 0.95rem; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+              <div style="width: 38px; height: 38px; border-radius: 50%; background: ${item.bg}; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #ffffff; font-size: 0.95rem; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" aria-hidden="true">
                 ${item.initial}
               </div>
-              <div style="color: #f59e0b; font-size: 0.85rem; letter-spacing: 2px;">
+              <div style="color: #f59e0b; font-size: 0.85rem; letter-spacing: 2px;" role="img" aria-label="5 out of 5 stars">
                 ★★★★★
               </div>
             </div>
@@ -4111,7 +4710,7 @@ document.addEventListener("DOMContentLoaded", () => {
       for (let i = 0; i < totalPages; i++) {
         const isActive = i === currentTestimonialPage;
         dotsHtml += `
-          <button onclick="goToTestimonialPage(${i})" style="width: ${isActive ? '22px' : '8px'}; height: 8px; border-radius: 9999px; background: ${isActive ? 'var(--p1)' : 'var(--border)'}; border: none; padding: 0; cursor: pointer; transition: all 0.3s var(--ease-butter);" aria-label="Go to slide ${i + 1}"></button>
+          <button type="button" class="testimonial-dot-btn${isActive ? ' is-active' : ''}" onclick="goToTestimonialPage(${i})" aria-label="Go to slide ${i + 1}"${isActive ? ' aria-current="true"' : ''}></button>
         `;
       }
       testimonialDots.innerHTML = dotsHtml;
@@ -4138,10 +4737,38 @@ document.addEventListener("DOMContentLoaded", () => {
     updateTestimonialsSlide();
   };
 
+  const stopAutoSlide = () => {
+    if (autoSlideTimer) {
+      clearInterval(autoSlideTimer);
+      autoSlideTimer = null;
+    }
+  };
+
   const resetAutoSlide = () => {
-    if (autoSlideTimer) clearInterval(autoSlideTimer);
+    stopAutoSlide();
+    if (isTestimonialPaused || document.hidden) return;
+    if (reducedMotionQuery && reducedMotionQuery.matches) return;
     autoSlideTimer = setInterval(nextSlide, 4500);
   };
+
+  if (testimonialsWrapper) {
+    testimonialsWrapper.addEventListener("mouseenter", () => { isTestimonialPaused = true; stopAutoSlide(); });
+    testimonialsWrapper.addEventListener("mouseleave", () => { isTestimonialPaused = false; resetAutoSlide(); });
+    testimonialsWrapper.addEventListener("focusin", () => { isTestimonialPaused = true; stopAutoSlide(); });
+    testimonialsWrapper.addEventListener("focusout", (e) => {
+      if (!testimonialsWrapper.contains(e.relatedTarget)) {
+        isTestimonialPaused = false;
+        resetAutoSlide();
+      }
+    });
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopAutoSlide();
+    else resetAutoSlide();
+  });
+  if (reducedMotionQuery && reducedMotionQuery.addEventListener) {
+    reducedMotionQuery.addEventListener("change", () => resetAutoSlide());
+  }
 
   if (prevBtn) prevBtn.addEventListener("click", () => { prevSlide(); resetAutoSlide(); });
   if (nextBtn) nextBtn.addEventListener("click", () => { nextSlide(); resetAutoSlide(); });
@@ -4180,8 +4807,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   window.addEventListener("resize", () => {
     updateTestimonialsSlide();
-    if (typeof renderProjectsFullView === "function") renderProjectsFullView();
-    if (typeof renderBadgesFullView === "function" && activeCertTab === "badges") renderBadgesFullView();
+    if (typeof renderProjectsFullView === "function" && projectsFullView && projectsFullView.classList.contains("active")) renderProjectsFullView();
+    if (typeof renderBadgesFullView === "function" && certFullView && certFullView.classList.contains("active") && activeCertTab === "badges") renderBadgesFullView(true);
   });
 
   initTestimonialsTrack();
@@ -4193,16 +4820,24 @@ document.addEventListener("DOMContentLoaded", () => {
   // Initialize Mobile-Only Unique Card Swipe Engines
   initMobileCardSwipeEngines();
 
-  // Keyboard Accessibility: Escape key close handler
+  // Keyboard Accessibility: Escape closes ONLY the topmost open overlay
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      if (typeof closeModal === "function") closeModal();
-      if (typeof closeCertificationsFullView === "function") closeCertificationsFullView();
-      if (typeof closeProjectsFullView === "function") closeProjectsFullView();
-      if (mobileOverlay) {
-        mobileOverlay.classList.remove("active");
-        if (toggleBtn) toggleBtn.classList.remove("open");
-      }
+    if (e.key !== "Escape") return;
+    if (modalBackdrop && modalBackdrop.classList.contains("active")) {
+      window.closeModal();
+      return;
+    }
+    if (certFullView && certFullView.classList.contains("active")) {
+      window.closeCertificationsFullView();
+      return;
+    }
+    if (projectsFullView && projectsFullView.classList.contains("active")) {
+      window.closeProjectsFullView();
+      return;
+    }
+    if (mobileOverlay && mobileOverlay.classList.contains("active")) {
+      closeMobileMenu();
+      if (toggleBtn) toggleBtn.focus();
     }
   });
 });
@@ -4501,7 +5136,10 @@ window.switchSkillsCard = function (idx) {
   if (!cards.length) return;
 
   // 1. Instant tab pill active indicator (eliminates perceived tap lag)
-  tabs.forEach((tab, i) => tab.classList.toggle("active", i === idx));
+  tabs.forEach((tab, i) => {
+    tab.classList.toggle("active", i === idx);
+    tab.setAttribute("aria-pressed", String(i === idx));
+  });
 
   const prevIdx = currentSkillIndex;
   currentSkillIndex = idx;
@@ -4663,7 +5301,10 @@ function initSkillsTiltSwipeGesture() {
         const tabs = Array.from(document.querySelectorAll(".skill-tab-pill"));
         currentSkillIndex = nextIdx;
 
-        tabs.forEach((tab, i) => tab.classList.toggle("active", i === nextIdx));
+        tabs.forEach((tab, i) => {
+          tab.classList.toggle("active", i === nextIdx);
+          tab.setAttribute("aria-pressed", String(i === nextIdx));
+        });
 
         const incoming = cards[nextIdx];
         if (incoming) {

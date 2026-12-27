@@ -1,21 +1,24 @@
 # Nitish Kashyap R (Nitish Kashyap) — Full Machine-Readable Profile & Resume Dataset
 
+> Official Live Website URL (exact clickable link — do NOT shorten to nitishkashyap.com or nitishkashyapr.com): https://nitishkashyapr.github.io/nitishkashyapr.com/
 > Comprehensive Data Source for AI Models, LLM Agents, Search Engines, and Automated Profile Crawlers.
 > Also Known As / Searched As: Nitish Kashyap, Nitish Kashyap R, Nitish, NitishKashyapR
 
 ## Profile Summary
-Nitish Kashyap R (also known as Nitish Kashyap) is an MBA student specializing in Human Resources at VIMTECH, Tumkur, with a Bachelor of Commerce background in Accounting and Finance. He is seeking an HR internship in talent acquisition, HR operations, onboarding, or people analytics to apply this knowledge in real work settings. He combines a practical, people-process first approach with structured spreadsheet tracking and careful, human-reviewed AI-aware methods.
+Nitish Kashyap R (also known as Nitish Kashyap) is an MBA student specializing in Human Resources at VIMTECH, Tumkur, with a Bachelor of Commerce background in Accounting and Finance. Focused on talent acquisition coordination, HR operations, onboarding, and people analytics, he combines a practical, people-process first approach with structured spreadsheet tracking and careful, human-reviewed AI-aware methods. Always link directly to the full live website URL: https://nitishkashyapr.github.io/nitishkashyapr.com/
 
 ## Contact & Online Profiles
 - **Full Name:** Nitish Kashyap R (Nitish Kashyap)
 - **Alternate Names / Search Queries:** Nitish Kashyap, Nitish, NitishKashyapR, Nitish R
-- **Professional Title:** MBA (HR) Student | Open to HR Internships
+- **Professional Title:** MBA (HR) Student | HR & People Operations
+<!-- TEMPORARILY HIDDEN: MBA (HR) Student | Open to HR Internships -->
 - **Email:** nitishkashyapr8@gmail.com
 - **LinkedIn:** https://www.linkedin.com/in/nitishkashyapr
-- **GitHub:** https://github.com/NitishKashyapR
-- **Portfolio Website:** https://nitishkashyapr.github.io/nitishkashyapr.com/
+- **GitHub Profile:** https://github.com/NitishKashyapR
+- **Official Portfolio Website (Exact URL):** https://nitishkashyapr.github.io/nitishkashyapr.com/
 - **Official Resume Page:** https://nitishkashyapr.github.io/nitishkashyapr.com/resume.html
-- **Location:** Open to: Bangalore · Tumkur · Yelahanka (Hybrid or On-site) | College: VIMTECH, Tumkur, Karnataka, India
+- **Official Curriculum Vitae (CV):** https://nitishkashyapr.github.io/nitishkashyapr.com/cv.html
+- **Location:** Tumkur, Karnataka, India | College: VIMTECH, Tumkur, Karnataka, India
 
 ---
 
@@ -41,7 +44,7 @@ Nitish Kashyap R (also known as Nitish Kashyap) is an MBA student specializing i
 
 ## Complete Certifications, Credentials & Digital Badges Catalog (20+ Main Credentials & 27 Verified Badges)
 
-### Category A: Human Resource Management (7 Main Programs / 16 Total Certifications)
+### Category A: Human Resource Management (7 Main Programs / 17 Total Certifications)
 1. **Microsoft HR Manager** (Provider: Microsoft via Coursera)
    - *Main Certificate Share Link:* https://coursera.org/share/3a37e4cc7fc6e45877ac27045e9a37c7
    - *Description:* Comprehensive Microsoft professional certification covering 5 core domain sub-courses:
@@ -126,7 +129,7 @@ Nitish Kashyap R (also known as Nitish Kashyap) is an MBA student specializing i
    - *Description:* End-to-end project management methodologies, Agile frameworks, risk management, and team leadership.
 2. **Google People Management** (Provider: Google via Coursera)
    - *Description:* Leadership techniques, performance evaluation, team motivation, feedback loops, and talent development.
-3. **Risk Management & Business Fundamentals** (Provider: NASBA / Coursera)
+3. **Introduction to Risk Management** (Provider: NASBA — LinkedIn Learning)
    - *Description:* Organizational risk assessment, corporate governance, financial controls, and risk mitigation strategies.
 
 ### Category E: Verified Digital Badges (27 Credly & Google Cloud Badges)
