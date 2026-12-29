@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img" aria-label="iEnergizer">
+  <rect width="160" height="160" rx="28" fill="#ffffff"/>
+  <g transform="translate(80, 77)">
+    <text x="0" y="6" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="25" font-weight="800" letter-spacing="-0.6">
+      <tspan fill="#00a0df">i</tspan><tspan fill="#005596">Energizer</tspan>
+    </text>
+    <rect x="-56" y="13" width="112" height="1.5" rx="0.75" fill="#00a0df" opacity="0.45"/>
+    <text x="0" y="26" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="8.2" font-weight="600" fill="#475569" letter-spacing="0.25">business process excellence</text>
+  </g>
+</svg>

@@ -30,6 +30,7 @@ def run_cache_bust(version_tag=None):
     # Target assets to version
     asset_patterns = [
         (r'(index\.css)(\?v=[^"\'\s>]+)?', r'\1?v=' + version_tag),
+        (r'(scenes\.js)(\?v=[^"\'\s>]+)?', r'\1?v=' + version_tag),
         (r'(script\.js)(\?v=[^"\'\s>]+)?', r'\1?v=' + version_tag),
         (r'(favicon\.png)(\?v=[^"\'\s>]+)?', r'\1?v=' + version_tag),
         (r'(assets/hero-photo\.webp)(\?v=[^"\'\s>]+)?', r'\1?v=' + version_tag),

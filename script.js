@@ -41,6 +41,10 @@ if ("serviceWorker" in navigator) {
 // Smooth scroll-driven parallax with wraparound & toned brightness
 // ============================================================
 (function plexusEngine() {
+  // Superseded by standalone 13-scene engine in scenes.js when loaded.
+  if (typeof window !== "undefined" && (window.THEME_SCENE_NAMES || document.querySelector('script[src*="scenes.js"]'))) {
+    return;
+  }
   const initEngine = () => {
     const canvas = document.getElementById("plexusCanvas");
     if (!canvas) return;
@@ -50,7 +54,11 @@ if ("serviceWorker" in navigator) {
     const reducedMotionQuery = window.matchMedia
       ? window.matchMedia("(prefers-reduced-motion: reduce)")
       : null;
-    let isReducedMotion = Boolean(reducedMotionQuery && reducedMotionQuery.matches);
+    let osReducedMotion = Boolean(reducedMotionQuery && reducedMotionQuery.matches);
+    const isMotionPausedByUser = () =>
+      document.documentElement.getAttribute("data-motion") === "paused";
+    // When user hasn't paused motion, run silky full speed (or gentle calm speed if OS reduced-motion is on)
+    const getMotionScale = () => (isMotionPausedByUser() ? 0 : osReducedMotion ? 0.58 : 1);
 
     let particles = [];
     let animId = null;
@@ -74,33 +82,33 @@ if ("serviceWorker" in navigator) {
     };
 
     const config = {
-      particleCount: 155,
-      particleMaxRadius: 2.8,
-      particleMinRadius: 1.0,
-      lineLength: 170,
-      lineWidth: 0.65,
-      rayLineWidth: 1.2,
-      particleSpeed: 0.68,
-      dotColor: "rgba(165, 180, 252, 0.78)",
-      lineColor: "rgba(129, 140, 248, 0.22)",
-      polyColor: "rgba(167, 139, 250, 0.035)",
-      rayRgb: "165, 180, 252"
+      particleCount: 120,
+      particleMaxRadius: 2.3,
+      particleMinRadius: 0.85,
+      lineLength: 165,
+      lineWidth: 0.5,
+      rayLineWidth: 0.85,
+      particleSpeed: 0.48,
+      dotColor: "rgba(232, 197, 158, 0.68)",
+      lineColor: "rgba(232, 197, 158, 0.16)",
+      polyColor: "rgba(232, 197, 158, 0.025)",
+      rayRgb: "232, 197, 158"
     };
 
     const THEME_PARTICLE_PALETTES = {
-      dark:     { dot: "rgba(165, 180, 252, 0.78)", line: "rgba(129, 140, 248, 0.22)", poly: "rgba(167, 139, 250, 0.035)", ray: "165, 180, 252" },
-      light:    { dot: "rgba(99, 102, 241, 0.50)",  line: "rgba(99, 102, 241, 0.15)",  poly: "rgba(99, 102, 241, 0.020)",  ray: "99, 102, 241" },
-      ocean:    { dot: "rgba(125, 211, 252, 0.78)", line: "rgba(56, 189, 248, 0.22)",  poly: "rgba(129, 140, 248, 0.035)", ray: "125, 211, 252" },
-      sunrise:  { dot: "rgba(234, 88, 12, 0.55)",   line: "rgba(249, 115, 22, 0.16)",  poly: "rgba(234, 179, 8, 0.020)",   ray: "234, 88, 12" },
-      dune:     { dot: "rgba(194, 65, 12, 0.55)",   line: "rgba(217, 119, 6, 0.16)",   poly: "rgba(234, 88, 12, 0.020)",   ray: "194, 65, 12" },
-      lavender: { dot: "rgba(124, 58, 237, 0.55)",  line: "rgba(147, 51, 234, 0.16)",  poly: "rgba(168, 85, 247, 0.020)",  ray: "124, 58, 237" },
-      platinum: { dot: "rgba(71, 85, 105, 0.55)",   line: "rgba(100, 116, 139, 0.16)", poly: "rgba(148, 163, 184, 0.020)", ray: "71, 85, 105" },
-      bloom:    { dot: "rgba(219, 39, 119, 0.55)",  line: "rgba(236, 72, 153, 0.16)",  poly: "rgba(244, 114, 182, 0.020)", ray: "219, 39, 119" },
-      forge:    { dot: "rgba(221, 214, 254, 0.78)", line: "rgba(167, 139, 250, 0.22)", poly: "rgba(244, 114, 182, 0.035)", ray: "221, 214, 254" },
-      breeze:   { dot: "rgba(2, 132, 199, 0.55)",   line: "rgba(14, 165, 233, 0.16)",  poly: "rgba(56, 189, 248, 0.020)",  ray: "2, 132, 199" },
-      sage:     { dot: "rgba(46, 111, 64, 0.55)",   line: "rgba(74, 124, 89, 0.16)",   poly: "rgba(113, 142, 110, 0.020)", ray: "46, 111, 64" },
-      slate:    { dot: "rgba(226, 232, 240, 0.75)", line: "rgba(148, 163, 184, 0.20)", poly: "rgba(148, 163, 184, 0.030)", ray: "226, 232, 240" },
-      meadow:   { dot: "rgba(22, 163, 74, 0.55)",   line: "rgba(34, 197, 94, 0.16)",   poly: "rgba(13, 148, 136, 0.020)",  ray: "22, 163, 74" }
+      dark:     { dot: "rgba(232, 197, 158, 0.68)", line: "rgba(232, 197, 158, 0.16)", poly: "rgba(212, 163, 115, 0.024)", ray: "232, 197, 158" },
+      light:    { dot: "rgba(58, 54, 48, 0.56)",    line: "rgba(58, 54, 48, 0.14)",    poly: "rgba(58, 54, 48, 0.018)",    ray: "58, 54, 48" },
+      ocean:    { dot: "rgba(145, 213, 234, 0.66)", line: "rgba(145, 213, 234, 0.16)", poly: "rgba(93, 184, 214, 0.024)",  ray: "145, 213, 234" },
+      sunrise:  { dot: "rgba(184, 83, 27, 0.58)",   line: "rgba(184, 83, 27, 0.15)",   poly: "rgba(184, 83, 27, 0.020)",   ray: "184, 83, 27" },
+      dune:     { dot: "rgba(148, 62, 33, 0.58)",   line: "rgba(148, 62, 33, 0.15)",   poly: "rgba(148, 62, 33, 0.020)",   ray: "148, 62, 33" },
+      lavender: { dot: "rgba(102, 69, 168, 0.56)",  line: "rgba(102, 69, 168, 0.14)",  poly: "rgba(102, 69, 168, 0.018)",  ray: "102, 69, 168" },
+      platinum: { dot: "rgba(60, 70, 84, 0.56)",    line: "rgba(60, 70, 84, 0.14)",    poly: "rgba(60, 70, 84, 0.018)",    ray: "60, 70, 84" },
+      bloom:    { dot: "rgba(156, 47, 83, 0.56)",   line: "rgba(156, 47, 83, 0.14)",   poly: "rgba(156, 47, 83, 0.018)",   ray: "156, 47, 83" },
+      forge:    { dot: "rgba(224, 130, 98, 0.66)",  line: "rgba(224, 130, 98, 0.16)",  poly: "rgba(224, 130, 98, 0.024)",  ray: "224, 130, 98" },
+      breeze:   { dot: "rgba(13, 104, 140, 0.56)",  line: "rgba(13, 104, 140, 0.14)",  poly: "rgba(13, 104, 140, 0.018)",  ray: "13, 104, 140" },
+      sage:     { dot: "rgba(42, 94, 58, 0.56)",    line: "rgba(42, 94, 58, 0.14)",    poly: "rgba(42, 94, 58, 0.018)",    ray: "42, 94, 58" },
+      slate:    { dot: "rgba(138, 176, 204, 0.64)", line: "rgba(138, 176, 204, 0.16)", poly: "rgba(138, 176, 204, 0.022)", ray: "138, 176, 204" },
+      meadow:   { dot: "rgba(53, 100, 42, 0.56)",   line: "rgba(53, 100, 42, 0.14)",   poly: "rgba(53, 100, 42, 0.018)",   ray: "53, 100, 42" }
     };
 
     function rebuildGlowSprite() {
@@ -108,7 +116,7 @@ if ("serviceWorker" in navigator) {
       const half = glowCanvas.width / 2;
       glowCtx.clearRect(0, 0, glowCanvas.width, glowCanvas.height);
       const grad = glowCtx.createRadialGradient(half, half, 0, half, half, half);
-      grad.addColorStop(0, `rgba(${config.rayRgb}, 0.35)`);
+      grad.addColorStop(0, `rgba(${config.rayRgb}, 0.28)`);
       grad.addColorStop(1, `rgba(${config.rayRgb}, 0)`);
       glowCtx.fillStyle = grad;
       glowCtx.fillRect(0, 0, glowCanvas.width, glowCanvas.height);
@@ -127,20 +135,20 @@ if ("serviceWorker" in navigator) {
     const scaleConfigForViewport = () => {
       const w = window.innerWidth;
       if (w < 768) {
-        config.particleCount = 52;
-        config.lineLength = 125;
-        config.particleSpeed = 0.45;
-        mouse.radius = 150;
+        config.particleCount = 42;
+        config.lineLength = 120;
+        config.particleSpeed = 0.32;
+        mouse.radius = 140;
       } else if (w < 1024) {
-        config.particleCount = 95;
-        config.lineLength = 155;
-        config.particleSpeed = 0.55;
-        mouse.radius = 190;
+        config.particleCount = 76;
+        config.lineLength = 148;
+        config.particleSpeed = 0.40;
+        mouse.radius = 180;
       } else {
-        config.particleCount = 155;
-        config.lineLength = 170;
-        config.particleSpeed = 0.68;
-        mouse.radius = 230;
+        config.particleCount = 120;
+        config.lineLength = 165;
+        config.particleSpeed = 0.48;
+        mouse.radius = 215;
       }
     };
 
@@ -154,9 +162,9 @@ if ("serviceWorker" in navigator) {
         this.vy = Math.sin(angle) * speed;
         this.radius = Math.random() * (config.particleMaxRadius - config.particleMinRadius) + config.particleMinRadius;
       }
-      update(w, h) {
-        this.x += this.vx;
-        this.y += this.vy;
+      update(w, h, speedScale = 1) {
+        this.x += this.vx * speedScale;
+        this.y += this.vy * speedScale;
         if (this.x < 0) this.x += w;
         if (this.x > w) this.x -= w;
         if (this.y < 0) this.y += h;
@@ -178,163 +186,126 @@ if ("serviceWorker" in navigator) {
     }, { passive: true });
 
     window.addEventListener("wheel", (e) => {
-      if (isReducedMotion) return;
+      if (isMotionPausedByUser()) return;
       wheelImpulse += e.deltaY * 0.035;
       wheelImpulse = Math.max(-25, Math.min(25, wheelImpulse));
     }, { passive: true });
 
+    // Brand-new Architectural Topographic Silk Contour Wave & Floating Micro-Dust Engine
+    // (Zero spiderweb triangles — ultra-calm, flowing harmonic ribbons reacting to cursor & scroll)
+    let waveTime = 0;
+
     function renderNetwork(staticFrame = false) {
-      const displayWidth = window.innerWidth;
-      const displayHeight = window.innerHeight;
-      if (displayWidth <= 0 || displayHeight <= 0) return;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      if (w <= 0 || h <= 0) return;
 
-      let yOffset = 0;
-      let speedDrift = 0;
-
+      const speedScale = staticFrame ? 0 : getMotionScale();
       if (!staticFrame) {
         const scrollDiff = targetScrollY - currentScrollY;
         const absDiff = Math.abs(scrollDiff);
-        const adaptiveLerp = Math.min(0.28, Math.max(0.10, absDiff * 0.0006 + 0.14));
+        const adaptiveLerp = Math.min(0.24, Math.max(0.08, absDiff * 0.0005 + 0.10));
         currentScrollY += scrollDiff * adaptiveLerp;
-
         wheelImpulse *= 0.92;
-        speedDrift = Math.max(-18, Math.min(18, (scrollDiff * 0.015) + wheelImpulse));
-        yOffset = ((currentScrollY * 0.85) % displayHeight + displayHeight) % displayHeight;
-      }
+        waveTime += 0.0085 * (speedScale || 0.0001);
 
-      const screenNodes = new Array(particles.length);
-      for (let i = 0; i < particles.length; i++) {
-        if (!staticFrame) particles[i].update(displayWidth, displayHeight);
-        screenNodes[i] = particles[i].getScreenPos(yOffset, displayHeight, speedDrift);
-      }
-
-      // Smooth pointer / touch tracking and batched ray drawing
-      if (!staticFrame) {
         if (mouse.active) {
-          mouse.opacity = Math.min(1, mouse.opacity + 0.14);
+          mouse.opacity = Math.min(1, mouse.opacity + 0.10);
+          mouse.x += (mouse.targetX - mouse.x) * 0.12;
+          mouse.y += (mouse.targetY - mouse.y) * 0.12;
         } else {
           mouse.opacity = Math.max(0, mouse.opacity - 0.03);
         }
+      }
 
-        if (mouse.opacity > 0.01) {
-          mouse.x += (mouse.targetX - mouse.x) * 0.35;
-          mouse.y += (mouse.targetY - mouse.y) * 0.35;
+      const isDarkTheme = ["dark", "ocean", "forge", "slate"].includes(
+        document.documentElement.getAttribute("data-theme") || "dark"
+      );
+      const scrollPhase = currentScrollY * 0.0014;
+      const lineCount = w < 640 ? 12 : w < 1024 ? 17 : 22;
+      const stepX = w < 640 ? 28 : 22;
+      const topPad = h * 0.08;
+      const spanH = h * 0.84;
 
-          const innerRays = [];
-          const outerRays = [];
-          const mRadius = mouse.radius;
-          const mRadius2 = mRadius * mRadius;
+      // 1. Soft atmospheric topographic silk contours
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      for (let i = 0; i < lineCount; i++) {
+        const norm = i / Math.max(1, lineCount - 1);
+        const baseY = topPad + norm * spanH;
+        const freq = 0.0021 + norm * 0.0011;
+        const amp = (w < 640 ? 18 : 30) + Math.sin(norm * Math.PI) * (w < 640 ? 16 : 34);
+        const phase = waveTime * (0.85 + norm * 0.55) + norm * 2.6 + scrollPhase * (0.6 + norm * 0.8);
 
-          for (let i = 0; i < screenNodes.length; i++) {
-            const node = screenNodes[i];
-            const dx = mouse.x - node.x;
-            const dy = mouse.y - node.y;
-            const d2 = dx * dx + dy * dy;
-            if (d2 < mRadius2 && d2 > 0) {
-              const dist = Math.sqrt(d2);
-              const force = ((mRadius - dist) / mRadius) * mouse.opacity;
-              node.x -= (dx / dist) * force * 28;
-              node.y -= (dy / dist) * force * 28;
-              if (force > 0.45 * mouse.opacity) {
-                innerRays.push(node);
-              } else {
-                outerRays.push(node);
-              }
+        // Edge fade so middle lines read strongest & edges dissolve cleanly
+        const depthAlpha = (isDarkTheme ? 0.05 : 0.055) + Math.sin(norm * Math.PI) * (isDarkTheme ? 0.14 : 0.125);
+        ctx.strokeStyle = `rgba(${config.rayRgb}, ${depthAlpha.toFixed(3)})`;
+        ctx.lineWidth = i % 5 === 0 ? 1.15 : 0.65;
+
+        ctx.beginPath();
+        let started = false;
+        for (let x = -stepX; x <= w + stepX; x += stepX) {
+          let y = baseY
+            + Math.sin(x * freq + phase) * amp
+            + Math.cos(x * freq * 0.52 - phase * 0.65 + i * 0.4) * (amp * 0.42);
+
+          // Gentle liquid wave bend around cursor/touch
+          if (mouse.opacity > 0.01 && !staticFrame) {
+            const dx = x - mouse.x;
+            const dy = y - mouse.y;
+            const dist2 = dx * dx + dy * dy;
+            const r = mouse.radius * 1.15;
+            if (dist2 < r * r) {
+              const t = 1 - Math.sqrt(dist2) / r;
+              const pull = t * t * (isDarkTheme ? 42 : 34) * mouse.opacity;
+              y += (dy >= 0 ? 1 : -1) * pull;
             }
           }
 
-          ctx.lineWidth = config.rayLineWidth;
-          if (outerRays.length) {
-            ctx.beginPath();
-            for (let r = 0; r < outerRays.length; r++) {
-              ctx.moveTo(mouse.x, mouse.y);
-              ctx.lineTo(outerRays[r].x, outerRays[r].y);
-            }
-            ctx.strokeStyle = `rgba(${config.rayRgb}, ${(0.28 * mouse.opacity).toFixed(3)})`;
-            ctx.stroke();
+          if (!started) {
+            ctx.moveTo(x, y);
+            started = true;
+          } else {
+            ctx.lineTo(x, y);
           }
-          if (innerRays.length) {
-            ctx.beginPath();
-            for (let r = 0; r < innerRays.length; r++) {
-              ctx.moveTo(mouse.x, mouse.y);
-              ctx.lineTo(innerRays[r].x, innerRays[r].y);
-            }
-            ctx.strokeStyle = `rgba(${config.rayRgb}, ${(0.62 * mouse.opacity).toFixed(3)})`;
-            ctx.stroke();
-          }
-
-          // Blit cached offscreen radial glow sprite (no per-frame gradient allocation)
-          const glowRadius = Math.min(32, 14 + mouse.opacity * 18);
-          ctx.save();
-          ctx.globalAlpha = mouse.opacity;
-          ctx.drawImage(glowCanvas, mouse.x - glowRadius, mouse.y - glowRadius, glowRadius * 2, glowRadius * 2);
-          ctx.restore();
         }
+        ctx.stroke();
       }
+      ctx.restore();
 
-      // 1. Batch draw particle dots (Single draw call)
+      // 2. Sparse, ultra-refined floating micro-dust particles (no spiderweb lines!)
+      const dustLimit = Math.min(particles.length, w < 640 ? 18 : 34);
+      const yOffset = ((currentScrollY * 0.28) % h + h) % h;
       ctx.beginPath();
-      for (let i = 0; i < screenNodes.length; i++) {
-        const node = screenNodes[i];
-        ctx.moveTo(node.x + node.radius, node.y);
-        ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
+      for (let i = 0; i < dustLimit; i++) {
+        if (!staticFrame) particles[i].update(w, h, speedScale * 0.45);
+        const node = particles[i].getScreenPos(yOffset, h, 0);
+        const r = Math.min(1.65, node.radius * 0.65);
+        ctx.moveTo(node.x + r, node.y);
+        ctx.arc(node.x, node.y, r, 0, Math.PI * 2);
       }
-      ctx.fillStyle = config.dotColor;
+      ctx.fillStyle = `rgba(${config.rayRgb}, ${isDarkTheme ? "0.42" : "0.34"})`;
       ctx.fill();
 
-      // 2. Batch draw connecting mesh lines (Single draw call)
-      const maxDist2 = config.lineLength * config.lineLength;
-      ctx.beginPath();
-      for (let i = 0; i < screenNodes.length; i++) {
-        const p1 = screenNodes[i];
-        for (let j = i + 1; j < screenNodes.length; j++) {
-          const p2 = screenNodes[j];
-          const dx = p1.x - p2.x;
-          const dy = p1.y - p2.y;
-          if (dx * dx + dy * dy < maxDist2) {
-            ctx.moveTo(p1.x, p1.y);
-            ctx.lineTo(p2.x, p2.y);
-          }
-        }
+      // Subtle soft halo on 6 hero focal motes
+      for (let i = 0; i < dustLimit; i += 6) {
+        const node = particles[i].getScreenPos(yOffset, h, 0);
+        const hr = 14 + Math.sin(waveTime * 1.5 + i) * 4;
+        ctx.save();
+        ctx.globalAlpha = isDarkTheme ? 0.35 : 0.22;
+        ctx.drawImage(glowCanvas, node.x - hr, node.y - hr, hr * 2, hr * 2);
+        ctx.restore();
       }
-      ctx.strokeStyle = config.lineColor;
-      ctx.lineWidth = config.lineWidth;
-      ctx.stroke();
 
-      // 3. Batch draw delicate polygon triangles (Single draw call, capped for 60fps)
-      const maxTriangles = displayWidth < 768 ? 24 : 45;
-      let triCount = 0;
-      ctx.beginPath();
-      for (let i = 0; i < screenNodes.length && triCount < maxTriangles; i++) {
-        const p1 = screenNodes[i];
-        const close = [];
-        for (let j = i + 1; j < screenNodes.length; j++) {
-          const p2 = screenNodes[j];
-          const dx = p1.x - p2.x;
-          const dy = p1.y - p2.y;
-          if (dx * dx + dy * dy < maxDist2) {
-            close.push(p2);
-            if (close.length >= 4) break;
-          }
-        }
-        for (let k = 0; k < close.length && triCount < maxTriangles; k++) {
-          for (let m = k + 1; m < close.length && triCount < maxTriangles; m++) {
-            const p2 = close[k];
-            const p3 = close[m];
-            const dx2 = p2.x - p3.x;
-            const dy2 = p2.y - p3.y;
-            if (dx2 * dx2 + dy2 * dy2 < maxDist2) {
-              ctx.moveTo(p1.x, p1.y);
-              ctx.lineTo(p2.x, p2.y);
-              ctx.lineTo(p3.x, p3.y);
-              ctx.closePath();
-              triCount++;
-            }
-          }
-        }
+      // Soft ambient cursor sheen (no jagged ray burst)
+      if (mouse.opacity > 0.02 && !staticFrame) {
+        const cg = isDarkTheme ? 150 : 120;
+        ctx.save();
+        ctx.globalAlpha = (isDarkTheme ? 0.32 : 0.22) * mouse.opacity;
+        ctx.drawImage(glowCanvas, mouse.x - cg, mouse.y - cg, cg * 2, cg * 2);
+        ctx.restore();
       }
-      ctx.fillStyle = config.polyColor;
-      ctx.fill();
     }
 
     function init() {
@@ -359,7 +330,7 @@ if ("serviceWorker" in navigator) {
     }
 
     function shouldLoop() {
-      return !isReducedMotion && !document.hidden && !isModalOrFullscreenActive();
+      return !isMotionPausedByUser() && !document.hidden && !isModalOrFullscreenActive();
     }
 
     function drawStaticFrame() {
@@ -383,7 +354,7 @@ if ("serviceWorker" in navigator) {
 
     function startAnimation() {
       if (!shouldLoop()) {
-        if (isReducedMotion) drawStaticFrame();
+        if (isMotionPausedByUser()) drawStaticFrame();
         return;
       }
       if (isRunning) return;
@@ -446,7 +417,7 @@ if ("serviceWorker" in navigator) {
     };
 
     window.addEventListener("mousemove", (e) => {
-      if (!isReducedMotion) updatePointer(e.clientX, e.clientY);
+      if (!isMotionPausedByUser()) updatePointer(e.clientX, e.clientY);
     }, { passive: true });
 
     document.addEventListener("mouseleave", (e) => {
@@ -454,13 +425,13 @@ if ("serviceWorker" in navigator) {
     });
 
     window.addEventListener("touchstart", (e) => {
-      if (!isReducedMotion && e.touches && e.touches.length > 0) {
+      if (!isMotionPausedByUser() && e.touches && e.touches.length > 0) {
         updatePointer(e.touches[0].clientX, e.touches[0].clientY);
       }
     }, { passive: true });
 
     window.addEventListener("touchmove", (e) => {
-      if (!isReducedMotion && e.touches && e.touches.length > 0) {
+      if (!isMotionPausedByUser() && e.touches && e.touches.length > 0) {
         updatePointer(e.touches[0].clientX, e.touches[0].clientY);
       }
     }, { passive: true });
@@ -480,13 +451,8 @@ if ("serviceWorker" in navigator) {
 
     if (reducedMotionQuery) {
       const onMotionChange = (e) => {
-        isReducedMotion = e.matches;
-        if (isReducedMotion) {
-          stopAnimation();
-          drawStaticFrame();
-        } else {
-          startAnimation();
-        }
+        osReducedMotion = e.matches;
+        if (!isMotionPausedByUser()) startAnimation();
       };
       if (reducedMotionQuery.addEventListener) {
         reducedMotionQuery.addEventListener("change", onMotionChange);
@@ -497,7 +463,7 @@ if ("serviceWorker" in navigator) {
 
     const themeObserver = new MutationObserver(() => {
       updateThemeColors();
-      if (isReducedMotion || !isRunning) drawStaticFrame();
+      if (!isRunning) drawStaticFrame();
     });
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
@@ -528,25 +494,27 @@ if ("serviceWorker" in navigator) {
 })();
 
 // ============================================================
-// TIER 3 LAZY WEBGL1 DOMAIN-WARPED fBM AURORA SHADER BACKDROP
-// Runs at 0.5x DPR ONLY on desktop fine-pointer devices when
-// reduced-motion, reduced-transparency, and saveData are off.
-// Smoothly lerps active theme colors (--p1/--p2/--p3/--background)
-// and pauses on document.hidden, modal-open, and context loss.
+// TIER 3 WEBGL1 LIQUID-SILK AURORA SHADER BACKDROP
+// Flowing domain-warped fBM ribbons with luminous crest sheen,
+// live cursor distortion, smooth 13-theme color morphing, and
+// auto-pause on document.hidden, modal-open, context loss, or
+// explicit user toggle (#motionToggleBtn -> data-motion="paused").
 // ============================================================
 (function auroraShaderEngine() {
+  // Superseded by standalone 13-scene engine in scenes.js when loaded.
+  if (typeof window !== "undefined" && (window.THEME_SCENE_NAMES || document.querySelector('script[src*="scenes.js"]'))) {
+    return;
+  }
+  const isPausedByUser = () =>
+    document.documentElement.getAttribute("data-motion") === "paused";
   const canRun = () => {
-    if (!window.matchMedia) return false;
-    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const reducedTransparency = window.matchMedia("(prefers-reduced-transparency: reduce)").matches;
     const saveData = Boolean(navigator.connection && navigator.connection.saveData);
-    return finePointer && !reducedMotion && !reducedTransparency && !saveData;
+    return !saveData && !isPausedByUser();
   };
 
   const parseColorToVec3 = (str) => {
     const clean = (str || "").trim();
-    if (!clean) return [0.5, 0.55, 0.95];
+    if (!clean) return [0.83, 0.64, 0.45];
     if (clean[0] === "#") {
       let hex = clean.slice(1);
       if (hex.length === 3) hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
@@ -555,7 +523,7 @@ if ("serviceWorker" in navigator) {
     }
     const rgb = clean.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i);
     if (rgb) return [Number(rgb[1]) / 255, Number(rgb[2]) / 255, Number(rgb[3]) / 255];
-    return [0.5, 0.55, 0.95];
+    return [0.83, 0.64, 0.45];
   };
 
   const startAurora = () => {
@@ -570,51 +538,50 @@ if ("serviceWorker" in navigator) {
       void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }
     `;
     const fragSrc = `
-      precision mediump float;
+      precision highp float;
       uniform vec2 u_res;
       uniform float u_time;
+      uniform vec2 u_mouse;
       uniform vec3 u_c1;
       uniform vec3 u_c2;
       uniform vec3 u_c3;
       uniform vec3 u_bg;
       uniform float u_alpha;
 
-      float hash(vec2 p) {
-        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
-      }
-      float noise(vec2 p) {
-        vec2 i = floor(p);
-        vec2 f = fract(p);
-        vec2 u = f * f * (3.0 - 2.0 * f);
-        return mix(
-          mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
-          mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
-          u.y
-        );
-      }
-      float fbm(vec2 p) {
-        float v = 0.0;
-        float a = 0.5;
-        mat2 m = mat2(0.80, 0.60, -0.60, 0.80);
-        for (int i = 0; i < 4; i++) {
-          v += a * noise(p);
-          p = m * p * 2.02;
-          a *= 0.5;
-        }
-        return v;
-      }
+      // Pure smooth trigonometric + Gaussian atmospheric mesh lights
+      // ZERO grid/diamond value-noise seams — silky Apple/Linear/Stripe gradient!
       void main() {
         vec2 uv = gl_FragCoord.xy / max(u_res, vec2(1.0));
-        vec2 p = uv * vec2(u_res.x / max(u_res.y, 1.0), 1.0) * 1.45;
-        float t = u_time * 0.08;
-        vec2 q = vec2(fbm(p + vec2(0.0, t)), fbm(p + vec2(5.2, -t * 0.7)));
-        vec2 r = vec2(fbm(p + 2.1 * q + vec2(1.7, 9.2 + t * 0.5)), fbm(p + 2.1 * q + vec2(8.3, 2.8 - t * 0.4)));
-        float f = fbm(p + 1.8 * r);
-        vec3 col = mix(u_bg, u_c1, smoothstep(0.18, 0.78, q.x));
-        col = mix(col, u_c2, smoothstep(0.28, 0.88, r.x) * 0.72);
-        col = mix(col, u_c3, smoothstep(0.45, 0.96, f) * 0.55);
-        float mask = smoothstep(0.12, 0.75, f);
-        gl_FragColor = vec4(col, mask * u_alpha);
+        float aspect = u_res.x / max(u_res.y, 1.0);
+        vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
+        float t = u_time * 0.28;
+
+        // Subtle fluid warp
+        p.x += sin(p.y * 2.2 + t * 0.7) * 0.06;
+        p.y += cos(p.x * 1.9 - t * 0.6) * 0.05;
+
+        // 4 gracefully orbiting Gaussian light fields
+        vec2 o1 = vec2(-0.42 + sin(t * 0.55) * 0.22,  0.22 + cos(t * 0.42) * 0.16);
+        vec2 o2 = vec2( 0.44 + cos(t * 0.48) * 0.20, -0.14 + sin(t * 0.52) * 0.18);
+        vec2 o3 = vec2( 0.05 + sin(t * 0.36 + 1.4) * 0.28, -0.34 + cos(t * 0.46) * 0.14);
+        vec2 om = (u_mouse - 0.5) * vec2(aspect, 1.0);
+
+        float g1 = exp(-dot(p - o1, p - o1) * 2.6);
+        float g2 = exp(-dot(p - o2, p - o2) * 2.8);
+        float g3 = exp(-dot(p - o3, p - o3) * 2.4);
+        float gm = exp(-dot(p - om, p - om) * 4.2) * 0.55;
+
+        vec3 col = u_bg;
+        col = mix(col, mix(u_bg, u_c1, 0.72), clamp(g1 * 0.85, 0.0, 1.0));
+        col = mix(col, mix(u_bg, u_c2, 0.68), clamp(g2 * 0.75, 0.0, 1.0));
+        col = mix(col, mix(u_bg, u_c3, 0.58), clamp(g3 * 0.65, 0.0, 1.0));
+        col = mix(col, mix(u_bg, u_c2, 0.75), clamp(gm, 0.0, 1.0));
+
+        float intensity = clamp(g1 + g2 + g3 + gm * 0.8, 0.0, 1.0);
+        float vig = 1.0 - smoothstep(0.45, 1.35, length((uv - 0.5) * vec2(1.08, 1.02)));
+        // Tiny sub-LSB dither eliminates 8-bit gradient banding
+        float dither = (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
+        gl_FragColor = vec4(col + dither, intensity * u_alpha * (0.55 + 0.45 * vig));
       }
     `;
 
@@ -649,11 +616,18 @@ if ("serviceWorker" in navigator) {
 
     const uRes = gl.getUniformLocation(prog, "u_res");
     const uTime = gl.getUniformLocation(prog, "u_time");
+    const uMouse = gl.getUniformLocation(prog, "u_mouse");
     const uC1 = gl.getUniformLocation(prog, "u_c1");
     const uC2 = gl.getUniformLocation(prog, "u_c2");
     const uC3 = gl.getUniformLocation(prog, "u_c3");
     const uBg = gl.getUniformLocation(prog, "u_bg");
     const uAlpha = gl.getUniformLocation(prog, "u_alpha");
+
+    const pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
+    window.addEventListener("pointermove", (e) => {
+      pointer.tx = e.clientX / Math.max(window.innerWidth, 1);
+      pointer.ty = 1.0 - (e.clientY / Math.max(window.innerHeight, 1));
+    }, { passive: true });
 
     const readThemeTargets = () => {
       const cs = getComputedStyle(document.documentElement);
@@ -664,7 +638,7 @@ if ("serviceWorker" in navigator) {
         c2: parseColorToVec3(cs.getPropertyValue("--p2")),
         c3: parseColorToVec3(cs.getPropertyValue("--p3")),
         bg,
-        alpha: lum > 0.5 ? 0.14 : 0.22
+        alpha: lum > 0.5 ? 0.24 : 0.28
       };
     };
 
@@ -680,11 +654,13 @@ if ("serviceWorker" in navigator) {
     let rafId = null;
     let resizeRaf = null;
     let contextLost = false;
-    let startTime = performance.now();
+    let elapsed = 0;
+    let lastNow = performance.now();
 
     const resize = () => {
-      const w = Math.max(1, Math.round(window.innerWidth * 0.5));
-      const h = Math.max(1, Math.round(window.innerHeight * 0.5));
+      const scale = window.innerWidth < 768 ? 0.38 : 0.55;
+      const w = Math.max(1, Math.round(window.innerWidth * scale));
+      const h = Math.max(1, Math.round(window.innerHeight * scale));
       canvas.width = w;
       canvas.height = h;
       gl.viewport(0, 0, w, h);
@@ -709,36 +685,55 @@ if ("serviceWorker" in navigator) {
       }
     };
 
-    const frame = (now) => {
-      if (isPaused()) {
-        stop();
-        return;
-      }
-      lerpArr(cur.c1, target.c1, 0.045);
-      lerpArr(cur.c2, target.c2, 0.045);
-      lerpArr(cur.c3, target.c3, 0.045);
-      lerpArr(cur.bg, target.bg, 0.045);
-      cur.alpha += (target.alpha - cur.alpha) * 0.045;
+    const renderOnce = (dt) => {
+      elapsed += dt;
+      lerpArr(cur.c1, target.c1, 0.055);
+      lerpArr(cur.c2, target.c2, 0.055);
+      lerpArr(cur.c3, target.c3, 0.055);
+      lerpArr(cur.bg, target.bg, 0.055);
+      cur.alpha += (target.alpha - cur.alpha) * 0.055;
+      pointer.x += (pointer.tx - pointer.x) * 0.06;
+      pointer.y += (pointer.ty - pointer.y) * 0.06;
 
       gl.uniform2f(uRes, canvas.width, canvas.height);
-      gl.uniform1f(uTime, (now - startTime) * 0.001);
+      gl.uniform1f(uTime, elapsed);
+      gl.uniform2f(uMouse, pointer.x, pointer.y);
       gl.uniform3f(uC1, cur.c1[0], cur.c1[1], cur.c1[2]);
       gl.uniform3f(uC2, cur.c2[0], cur.c2[1], cur.c2[2]);
       gl.uniform3f(uC3, cur.c3[0], cur.c3[1], cur.c3[2]);
       gl.uniform3f(uBg, cur.bg[0], cur.bg[1], cur.bg[2]);
       gl.uniform1f(uAlpha, cur.alpha);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    };
 
+    const frame = (now) => {
+      if (isPaused()) {
+        stop();
+        return;
+      }
+      const rawDt = Math.min(0.05, Math.max(0.001, (now - lastNow) * 0.001));
+      lastNow = now;
+      const osRM = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      renderOnce(rawDt * (osRM ? 0.6 : 1.0));
       rafId = requestAnimationFrame(frame);
     };
 
     const start = () => {
       if (rafId || isPaused()) return;
+      lastNow = performance.now();
       rafId = requestAnimationFrame(frame);
+    };
+
+    window.auroraPause = stop;
+    window.auroraResume = () => {
+      target = readThemeTargets();
+      canvas.style.opacity = "1";
+      start();
     };
 
     resize();
     canvas.style.opacity = "1";
+    renderOnce(0.016);
     start();
 
     window.addEventListener("resize", () => {
@@ -774,32 +769,31 @@ if ("serviceWorker" in navigator) {
       else start();
     }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 
-    const rmq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const rtq = window.matchMedia("(prefers-reduced-transparency: reduce)");
-    const onPrefChange = () => {
-      if (!canRun()) {
+    new MutationObserver(() => {
+      if (isPausedByUser()) {
         stop();
-        canvas.style.opacity = "0";
-      } else {
+      } else if (canRun()) {
         canvas.style.opacity = "1";
         start();
       }
-    };
-    if (rmq.addEventListener) rmq.addEventListener("change", onPrefChange);
-    if (rtq.addEventListener) rtq.addEventListener("change", onPrefChange);
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-motion"] });
   };
 
-  const schedule = () => {
-    if (!canRun()) return;
-    if ("requestIdleCallback" in window) {
-      requestIdleCallback(startAurora, { timeout: 2000 });
-    } else {
-      setTimeout(startAurora, 900);
-    }
-  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", startAurora, { once: true });
+  } else {
+    startAurora();
+  }
+})();
 
-  if (document.readyState === "complete") schedule();
-  else window.addEventListener("load", schedule, { once: true });
+// ============================================================
+// BACKGROUND MOTION ALWAYS ON (no footer pause button)
+// ============================================================
+(function ensureBackgroundMotionOn() {
+  try { localStorage.removeItem("portfolio_motion_pref"); } catch (e) {}
+  document.documentElement.setAttribute("data-motion", "on");
+  if (window.plexusResume) window.plexusResume();
+  if (window.auroraResume) window.auroraResume();
 })();
 
 // Dynamic 13-Theme Palette Engine with rich dark/light variety:
@@ -807,19 +801,19 @@ if ("serviceWorker" in navigator) {
 // → forge → breeze → sage → slate → meadow → (loop to dark)
 const THEME_ORDER = ["dark", "light", "ocean", "sunrise", "dune", "lavender", "platinum", "bloom", "forge", "breeze", "sage", "slate", "meadow"];
 const THEME_LABELS = {
-  dark: "Dark (Indigo)",
-  light: "Light (Paper)",
-  ocean: "Ocean (Navy)",
-  sunrise: "Sunrise (Amber)",
-  dune: "Dune (Terracotta)",
-  lavender: "Lavender (Lilac)",
-  platinum: "Platinum (Silver Slate)",
-  bloom: "Bloom (Pink)",
-  forge: "Forge (Violet)",
-  breeze: "Breeze (Ice Blue)",
-  sage: "Sage (Eucalyptus)",
-  slate: "Slate (Graphite)",
-  meadow: "Meadow (Green)"
+  dark: "Obsidian Champagne",
+  light: "Warm Gallery Paper",
+  ocean: "Abyssal Slate",
+  sunrise: "Sunlit Linen",
+  dune: "Desert Terracotta",
+  lavender: "Soft Iris Mist",
+  platinum: "Architectural Silver",
+  bloom: "Dusty Rose Atelier",
+  forge: "Carbon Ember",
+  breeze: "Glacial Mist",
+  sage: "Botanical Sage",
+  slate: "Nordic Concrete",
+  meadow: "Eucalyptus Cream"
 };
 
 // 24-Hour Automatic Theme Changer Engine (Indian Standard Time - IST 12:00 Midnight)
@@ -953,6 +947,11 @@ function showThemeCelebration(theme, skipWave = false) {
   badge.classList.remove("anim");
   const badgeName = document.getElementById("themeBadgeName");
   if (badgeName) badgeName.textContent = THEME_LABELS[theme] || theme;
+  const badgeScene = document.getElementById("themeBadgeScene");
+  if (badgeScene) {
+    const sceneName = (window.THEME_SCENE_NAMES && window.THEME_SCENE_NAMES[theme]) || "";
+    badgeScene.textContent = sceneName ? `· ${sceneName}` : "";
+  }
   // Double-rAF cleanly restarts CSS animations with zero forced reflow
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
@@ -1831,10 +1830,85 @@ const educationData = [
   }
 ];
 
+// Experience Data (single source of truth)
+const experienceData = [
+  {
+    id: "ienergizer-hr-intern",
+    role: "Human Resources Intern",
+    company: "iEnergizer",
+    employmentType: "Full-time",
+    startYear: 2026,
+    startMonth: 12, // 1-indexed (Dec = 12)
+    endYear: null,  // null = Present
+    endMonth: null,
+    location: "AKR Tech Park, Kudlugate, Bengaluru",
+    workMode: "On-site",
+    logo: "assets/logos/ienergizer.svg",
+    logoAlt: "iEnergizer logo",
+    skills: ["HR Operations", "Talent Acquisition", "Employee Coordination", "On-site"]
+  }
+];
+
+const EXP_MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+const getISTYearMonth = (date = new Date()) => {
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Kolkata",
+      year: "numeric",
+      month: "numeric"
+    }).formatToParts(date);
+    const year = Number(parts.find(p => p.type === "year").value);
+    const month = Number(parts.find(p => p.type === "month").value);
+    if (Number.isFinite(year) && Number.isFinite(month) && month >= 1 && month <= 12) {
+      return { year, month };
+    }
+  } catch (e) {
+    // Fallback to manual UTC+5:30 offset if Intl timeZone is unavailable
+  }
+  const utcMs = date.getTime() + (date.getTimezoneOffset() * 60000);
+  const ist = new Date(utcMs + (3600000 * 5.5));
+  return { year: ist.getFullYear(), month: ist.getMonth() + 1 };
+};
+
+const calculateLinkedInDuration = (startYear, startMonth, endYear = null, endMonth = null, nowDate = new Date()) => {
+  const istNow = getISTYearMonth(nowDate);
+  const effEndYear = endYear != null ? endYear : istNow.year;
+  const effEndMonth = endMonth != null ? endMonth : istNow.month;
+
+  const rawMonths = (effEndYear - startYear) * 12 + (effEndMonth - startMonth) + 1;
+  const totalMonths = Math.max(1, rawMonths);
+  const years = Math.floor(totalMonths / 12);
+  const months = totalMonths % 12;
+
+  const parts = [];
+  if (years > 0) parts.push(`${years} ${years === 1 ? "yr" : "yrs"}`);
+  if (months > 0) parts.push(`${months} ${months === 1 ? "mo" : "mos"}`);
+
+  return {
+    months: totalMonths,
+    label: parts.join(" ")
+  };
+};
+
+const formatExperienceDateRange = (exp, nowDate = new Date()) => {
+  const startLabel = `${EXP_MONTH_NAMES[exp.startMonth - 1]} ${exp.startYear}`;
+  const isPresent = exp.endYear == null || exp.endMonth == null;
+  const endLabel = isPresent ? "Present" : `${EXP_MONTH_NAMES[exp.endMonth - 1]} ${exp.endYear}`;
+  const dur = calculateLinkedInDuration(exp.startYear, exp.startMonth, exp.endYear, exp.endMonth, nowDate);
+  return {
+    startLabel,
+    endLabel,
+    isPresent,
+    duration: dur,
+    text: `${startLabel} – ${endLabel} · ${dur.label}`
+  };
+};
+
 // ============================================================
 // CENTRALIZED PORTFOLIO DATA STORE
 // Single source of truth for ALL professional content:
-// Profile, Certifications, Digital Badges, Projects, Education.
+// Profile, Experience, Certifications, Digital Badges, Projects, Education.
 // Every UI renderer AND the hidden LLM plaintext fallback
 // (#llm-profile-data) is generated from this one object.
 // Add or update an entry here and it automatically flows
@@ -1844,17 +1918,102 @@ const PORTFOLIO_DATA = {
   profile: {
     name: "Nitish Kashyap R",
     // TEMPORARILY HIDDEN: title: "MBA (HR) Student | Open to HR Internships",
-    title: "MBA (HR) Student | HR & People Operations",
+    title: "Human Resources Intern at iEnergizer | MBA (HR) Student",
     email: "nitishkashyapr8@gmail.com",
     location: "Tumkur / Bengaluru, Karnataka, India",
     linkedin: "https://www.linkedin.com/in/nitishkashyapr",
     github: "https://github.com/NitishKashyapR",
     website: "https://nitishkashyapr.github.io/nitishkashyapr.com/"
   },
+  experience: experienceData,
   certifications: certCategories,
   badges: badgesData,
   projects: projectsData,
   education: educationData
+};
+
+const escapeExpHtml = (str) => String(str || "")
+  .replace(/&/g, "&amp;")
+  .replace(/</g, "&lt;")
+  .replace(/>/g, "&gt;")
+  .replace(/"/g, "&quot;");
+
+const updateExperienceDurations = () => {
+  const nowDate = new Date();
+  const list = PORTFOLIO_DATA.experience || [];
+  list.forEach((exp) => {
+    const info = formatExperienceDateRange(exp, nowDate);
+    const durEl = document.querySelector(`[data-exp-duration="${exp.id}"]`);
+    if (durEl) durEl.textContent = info.text;
+  });
+
+  const primaryExp = list.find(e => e.endYear == null) || list[0];
+  const heroDurEl = document.getElementById("heroExpDuration");
+  if (primaryExp && heroDurEl) {
+    const dur = calculateLinkedInDuration(
+      primaryExp.startYear,
+      primaryExp.startMonth,
+      primaryExp.endYear,
+      primaryExp.endMonth,
+      nowDate
+    );
+    heroDurEl.textContent = `${primaryExp.company} · ${dur.label}`;
+  }
+};
+
+const renderExperienceSection = () => {
+  const container = document.getElementById("experienceList");
+  const list = PORTFOLIO_DATA.experience || [];
+  if (!container || !list.length) {
+    updateExperienceDurations();
+    return;
+  }
+
+  const nowDate = new Date();
+  container.innerHTML = list.map((exp, idx) => {
+    const info = formatExperienceDateRange(exp, nowDate);
+    const delayClass = idx > 0 ? ` delay-${Math.min(idx + 1, 4)}` : " delay-1";
+    const metaSuffix = exp.workMode ? ` <span class="exp-mode-inline"><span class="exp-mode-sep" aria-hidden="true">· </span>${escapeExpHtml(exp.workMode)}</span>` : "";
+    const statusBadgeHtml = info.isPresent
+      ? `<span class="experience-present-pill"><span class="animate-pulse-dot status-dot" aria-hidden="true"></span>Present</span>`
+      : `<span class="status-badge-muted">Completed</span>`;
+    const pillsHtml = (exp.skills || []).map(skill =>
+      `<span class="pill-tag">${escapeExpHtml(skill)}</span>`
+    ).join("");
+
+    return `
+      <article class="experience-card ed-exp-band spotlight-surface reveal-on-scroll revealed${delayClass}" data-exp-id="${escapeExpHtml(exp.id)}">
+        <div class="experience-top-row">
+          <div class="experience-identity">
+            <div class="experience-logo-frame">
+              <img src="${escapeExpHtml(exp.logo)}" alt="${escapeExpHtml(exp.logoAlt || exp.company)}" loading="lazy" decoding="async" width="64" height="64" />
+            </div>
+            <div class="experience-info">
+              <h3 class="experience-role">${escapeExpHtml(exp.role)}</h3>
+              <div class="experience-company-row">
+                <span class="experience-company">${escapeExpHtml(exp.company)}</span>
+                <span class="experience-sep" aria-hidden="true">·</span>
+                <span class="experience-type">${escapeExpHtml(exp.employmentType)}</span>
+              </div>
+              <div class="experience-location">${escapeExpHtml(exp.location)}${metaSuffix}</div>
+            </div>
+          </div>
+          <div class="experience-status-col">
+            ${statusBadgeHtml}
+            <span class="experience-duration" data-exp-duration="${escapeExpHtml(exp.id)}">${escapeExpHtml(info.text)}</span>
+          </div>
+        </div>
+        <div class="experience-divider" aria-hidden="true"></div>
+        <div class="experience-footer-row">
+          <div class="experience-pills">
+            ${pillsHtml}
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  updateExperienceDurations();
 };
 
 // ============================================================
@@ -1890,11 +2049,21 @@ const renderLLMProfileData = () => {
     `        <li><strong>${p.title}</strong> — Status: ${p.status || "Completed"} — ${p.description}</li>`
   ).join("\n");
 
+  const experienceHtml = (PORTFOLIO_DATA.experience || []).map(exp => {
+    const info = formatExperienceDateRange(exp);
+    const meta = [exp.employmentType, exp.location, exp.workMode].filter(Boolean).join(" · ");
+    return `        <li><strong>${escapeExpHtml(exp.role)}</strong> at <strong>${escapeExpHtml(exp.company)}</strong> (${info.startLabel} – ${info.endLabel})${meta ? ` — ${escapeExpHtml(meta)}` : ""}</li>`;
+  }).join("\n");
+
   const educationHtml = PORTFOLIO_DATA.education.map(e =>
     `        <li><strong>${e.degree}</strong> — ${e.institution} — Period: ${e.period} — Status: ${e.status}${e.focus ? ` — ${e.focus}` : ''}</li>`
   ).join("\n");
 
   container.innerHTML = `
+    <h3>Professional Experience</h3>
+    <ul>
+${experienceHtml}
+    </ul>
     <h3>Verified Certifications Earned by Nitish Kashyap R</h3>
     <p>The following ${certifications.length} professional certifications were earned by Nitish Kashyap R across Coursera, LinkedIn Learning, HRCI, SHRM, NASBA, IBM, Infosys, and Google platforms:</p>
     <ol>
@@ -1928,20 +2097,29 @@ document.addEventListener("DOMContentLoaded", () => {
       const isActive = mobileOverlay.classList.toggle("active");
       toggleBtn.classList.toggle("open", isActive);
       toggleBtn.setAttribute("aria-expanded", String(isActive));
+      document.body.classList.toggle("menu-open", isActive);
+    });
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 960 && mobileOverlay.classList.contains("active")) {
+        closeMobileMenu();
+      }
     });
   }
 
   const closeMobileMenu = () => {
+    if (!mobileOverlay || !toggleBtn) return;
     mobileOverlay.classList.remove("active");
     toggleBtn.classList.remove("open");
     toggleBtn.setAttribute("aria-expanded", "false");
+    document.body.classList.remove("menu-open");
   };
 
   window.scrollToSection = (id) => {
     const el = document.getElementById(id);
     if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
       closeMobileMenu();
+      el.scrollIntoView({ behavior: "smooth" });
     }
   };
 
@@ -2003,6 +2181,13 @@ document.addEventListener("DOMContentLoaded", () => {
   // Render centralized profile data into the hidden plaintext
   // fallback container for LLM crawlers, parsers, and bots.
   renderLLMProfileData();
+
+  // Render live Experience section & keep IST duration updated
+  renderExperienceSection();
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) updateExperienceDurations();
+  });
+  setInterval(updateExperienceDurations, 3600000);
 
   // Full Screen Certifications & Badges View Logic
   const certFullView = document.getElementById("certificationsFullView");
@@ -2116,6 +2301,12 @@ document.addEventListener("DOMContentLoaded", () => {
       badgeBtn.setAttribute("tabindex", isBadges ? "0" : "-1");
     }
     if (titleEl) titleEl.innerText = isBadges ? "Earned Badges" : "All Certifications";
+    const subEl = document.querySelector("#certFullViewSubtitle .internship-alt");
+    if (subEl) {
+      subEl.innerText = isBadges
+        ? "Verified digital badges issued by Google, IBM, HRCI, and leading institutions — tap any badge to verify its credential."
+        : "A complete catalog of verified HR, people leadership, behavioral psychology, and AI-enabled workplace credentials.";
+    }
     if (contentEl) contentEl.setAttribute("aria-labelledby", isBadges ? "badgeTabBtn" : "certTabBtn");
   };
 
@@ -2165,30 +2356,56 @@ document.addEventListener("DOMContentLoaded", () => {
     window.scrollTo({ top: restoreY, behavior: "instant" });
   };
 
-  window.openCertificationsFullView = (initialTab = "certificates") => {
+  window.openCertificationsFullView = (initialTab = "certificates", skipHistory = false) => {
     if (!certFullView) return;
     activeCertTab = initialTab === "badges" ? "badges" : "certificates";
     syncCertTabState(activeCertTab);
+    if (!skipHistory) {
+      const targetHash = activeCertTab === "badges" ? "#badges" : "#certifications";
+      if (window.location.hash !== targetHash) {
+        history.pushState({ overlay: activeCertTab }, "", targetHash);
+      }
+    }
+    pushOverlay(certFullView, document.getElementById("certBackBtn"));
+    certFullView.scrollTo({ top: 0, behavior: "instant" });
     if (activeCertTab === "badges") {
-      startBadgeShuffleAnimation();
+      requestAnimationFrame(() => startBadgeShuffleAnimation());
     } else {
       renderCertFullView();
     }
-    pushOverlay(certFullView, document.getElementById("certBackBtn"));
   };
 
-  window.closeCertificationsFullView = () => {
+  window.closeCertificationsFullView = (skipHistory = false) => {
     if (!certFullView) return;
     popOverlay(certFullView);
     if (typeof closeBadgeAnimation === "function") {
       closeBadgeAnimation();
     }
+    if (!skipHistory && (window.location.hash === "#certifications" || window.location.hash === "#badges")) {
+      history.pushState({}, "", window.location.pathname + window.location.search);
+    }
+  };
+
+  let activeBadgeIssuer = "All";
+
+  window.setBadgeIssuerFilter = (issuer) => {
+    activeBadgeIssuer = issuer;
+    renderBadgesFullView(true);
+    if (certFullView) certFullView.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   window.switchCertTab = (tabName) => {
     activeCertTab = tabName === "badges" ? "badges" : "certificates";
     syncCertTabState(activeCertTab);
+    const targetHash = activeCertTab === "badges" ? "#badges" : "#certifications";
+    if (window.location.hash !== targetHash) {
+      history.replaceState({ overlay: activeCertTab }, "", targetHash);
+    }
     activeOpenBlock = null;
+    if (certFullView) {
+      certFullView.scrollTo({ top: 0, behavior: "instant" });
+      certFullView.scrollLeft = 0;
+    }
 
     if (activeCertTab === "certificates") {
       if (typeof closeBadgeAnimation === "function") {
@@ -2496,50 +2713,22 @@ document.addEventListener("DOMContentLoaded", () => {
   let lastShuffleVariant = 0;
 
   const SHUFFLE_STYLES = [
-    {
-      id: 1,
-      name: "360° Sunburst Wheel",
-      subtitle: "360° Card Rounding Pinwheel & Spin",
-      icon: "✨"
-    },
-    {
-      id: 2,
-      name: "Riffle Waterfall",
-      subtitle: "Dual Packet Interlace & Waterfall Cascade",
-      icon: "🌊"
-    },
-    {
-      id: 3,
-      name: "Overhand Mix",
-      subtitle: "Running Hand-to-Hand Packet Mix",
-      icon: "🃏"
-    },
-    {
-      id: 4,
-      name: "Card Spring",
-      subtitle: "Parabolic High-Arc Aerial Stream",
-      icon: "⚡"
-    },
-    {
-      id: 5,
-      name: "180° Pressure Fan",
-      subtitle: "Radial Peacock Spread & Snap-Close",
-      icon: "🪭"
-    },
-    {
-      id: 6,
-      name: "Casino Table Wash",
-      subtitle: "Felt Scramble & Two-Handed Gather",
-      icon: "🎲"
-    }
+    { id: 1, name: "360° Sunburst Wheel", short: "Sunburst", subtitle: "360° Card Rounding Pinwheel & Spin" },
+    { id: 2, name: "Riffle Waterfall",    short: "Riffle",   subtitle: "Dual Packet Interlace & Waterfall Cascade" },
+    { id: 3, name: "Overhand Mix",        short: "Overhand", subtitle: "Running Hand-to-Hand Packet Mix" },
+    { id: 4, name: "Card Spring",         short: "Spring",   subtitle: "Parabolic High-Arc Aerial Stream" },
+    { id: 5, name: "180° Pressure Fan",   short: "Fan",      subtitle: "Radial Peacock Spread & Snap-Close" },
+    { id: 6, name: "Casino Table Wash",   short: "Wash",     subtitle: "Felt Scramble & Two-Handed Gather" },
+    { id: 7, name: "Helix Ribbon",        short: "Helix",    subtitle: "3D Double-Helix Wave & Deck Lock" },
+    { id: 8, name: "Origami Starburst",   short: "Starburst", subtitle: "Counter-Rotating Compass Mandala" }
   ];
 
   const getShuffleVariant = (seed) => {
     let chosen;
-    if (typeof seed === "number" && seed >= 1 && seed <= 6) {
+    if (typeof seed === "number" && seed >= 1 && seed <= SHUFFLE_STYLES.length) {
       chosen = seed;
     } else {
-      const candidates = [1, 2, 3, 4, 5, 6].filter(v => v !== lastShuffleVariant);
+      const candidates = SHUFFLE_STYLES.map(s => s.id).filter(v => v !== lastShuffleVariant);
       chosen = candidates[Math.floor(Math.random() * candidates.length)] || 1;
     }
     lastShuffleVariant = chosen;
@@ -2549,31 +2738,29 @@ document.addEventListener("DOMContentLoaded", () => {
   const buildSingleBadgeCardHTML = (badge, index, isMobile = false) => {
     if (isMobile) {
       return `
-        <div class="mobile-ref-card" data-badge-index="${index}">
-          <div class="mobile-ref-card-body">
-            <div class="mobile-ref-card-thumb mobile-ref-card-thumb-badge">
+        <article class="mobile-ref-card mobile-app-card" data-badge-index="${index}">
+          <div class="mobile-app-card-head">
+            <div class="mobile-ref-card-thumb mobile-ref-card-thumb-badge mobile-app-thumb-badge">
               <img loading="lazy" decoding="async" src="${badge.badgeImg}" alt="${badge.title}" onerror="this.onerror=null; this.src='https://nitishkashyapr.github.io/nitishkashyapr.com/' + this.getAttribute('src');" />
             </div>
-            <div class="mobile-ref-card-content">
-              <div class="mobile-ref-cat-badge mobile-ref-cat-verified">
-                VERIFIED BADGE
-              </div>
-              <h3 class="mobile-ref-card-title">${badge.title}</h3>
-              <div style="font-size: 0.76rem; font-weight: 600; color: var(--p1); margin-bottom: 0.35rem;">
-                ${badge.issuer} • ${badge.platform}
-              </div>
-              <p class="mobile-ref-card-desc">${badge.description}</p>
-              <div class="mobile-ref-skills-row">
-                ${(badge.skills || []).map(s => `<span class="mobile-ref-skill-tag">${s}</span>`).join('')}
-              </div>
+            <div class="mobile-app-head-meta">
+              <div class="mobile-ref-cat-badge mobile-ref-cat-verified">VERIFIED BADGE</div>
+              <h3 class="mobile-app-card-title">${badge.title}</h3>
+              <div class="mobile-app-issuer">${badge.issuer} · ${badge.platform.replace(' Verified Badge', '')}</div>
             </div>
           </div>
-          <div style="margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px solid var(--border);">
-            <a href="${badge.badgeUrl}" target="_blank" rel="noopener" class="btn-primary" style="width: 100%; justify-content: center; font-size: 0.8rem; padding: 0.6rem 1rem; border-radius: 9999px; font-weight: 700; display: inline-flex; align-items: center; gap: 0.4rem;">
+          <p class="mobile-app-card-desc">${badge.description}</p>
+          ${(badge.skills && badge.skills.length) ? `
+            <div class="mobile-app-skills">
+              ${badge.skills.map(s => `<span class="mobile-ref-skill-tag">${s}</span>`).join('')}
+            </div>
+          ` : ''}
+          <div class="mobile-app-actions">
+            <a href="${badge.badgeUrl}" target="_blank" rel="noopener" class="btn-primary mobile-app-btn-full">
               Verify Badge ${icons.external}
             </a>
           </div>
-        </div>
+        </article>
       `;
     }
 
@@ -2603,7 +2790,7 @@ document.addEventListener("DOMContentLoaded", () => {
             ${badge.description}
           </p>
           <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem; margin-bottom: 1.35rem;">
-            ${(badge.skills || []).map(s => `<span style="font-size: 0.68rem; font-weight: 600; padding: 0.25rem 0.6rem; border-radius: 9999px; background: var(--surface-1); color: var(--ink-1); border: 1px solid rgba(99, 102, 241, 0.15);">${s}</span>`).join('')}
+            ${(badge.skills || []).map(s => `<span style="font-size: 0.68rem; font-weight: 600; padding: 0.25rem 0.6rem; border-radius: 9999px; background: var(--surface-1); color: var(--ink-1); border: 1px solid var(--border);">${s}</span>`).join('')}
           </div>
         </div>
         <a href="${badge.badgeUrl}" target="_blank" rel="noopener" class="btn-primary" style="width: fit-content; min-width: 150px; max-width: 82%; margin: 0 auto 0.4rem auto; justify-content: center; font-size: 0.78rem; padding: 0.55rem 1.15rem; font-weight: 700; border-radius: 9999px;">
@@ -2613,20 +2800,53 @@ document.addEventListener("DOMContentLoaded", () => {
     `;
   };
 
+  const buildCardistryStageCardHTML = (badge, index) => {
+    const isLightBg = badge.badgeImg && badge.badgeImg.toLowerCase().includes("google");
+    const safeTitle = badge.title || "";
+    const safeIssuer = badge.issuer || "";
+    return `
+      <div class="cardistry-face" data-cardistry-card="${index}">
+        <div class="cardistry-face-top">
+          <span class="cardistry-issuer-pill">${safeIssuer}</span>
+          <span class="cardistry-verified-dot" aria-hidden="true"></span>
+        </div>
+        <div class="cardistry-thumb ${isLightBg ? 'is-google' : ''}">
+          <img src="${badge.badgeImg}" alt="" decoding="async" loading="eager" />
+        </div>
+        <div class="cardistry-face-meta">
+          <div class="cardistry-face-title">${safeTitle}</div>
+          <div class="cardistry-face-sub">Verified Credential</div>
+        </div>
+      </div>
+    `;
+  };
+
   const buildBadgesGridHTML = () => {
+    const issuers = ["All", ...Array.from(new Set(badgesData.map(b => b.issuer)))];
+    const filteredBadges = activeBadgeIssuer === "All"
+      ? badgesData
+      : badgesData.filter(b => b.issuer === activeBadgeIssuer);
+
+    const filterRowHtml = `
+      <div class="badge-toolbar-row">
+        <div class="mobile-ref-filter-row mobile-issuer-filters" role="group" aria-label="Filter badges by issuer">
+          ${issuers.map(issuer => {
+            const count = issuer === "All" ? badgesData.length : badgesData.filter(b => b.issuer === issuer).length;
+            const isActive = activeBadgeIssuer === issuer;
+            return `<button type="button" onclick="setBadgeIssuerFilter('${issuer}')" aria-pressed="${isActive}" class="mobile-ref-filter-btn ${isActive ? 'active' : ''}">${issuer} <span class="filter-count-pill">${count}</span></button>`;
+          }).join('')}
+        </div>
+      </div>
+    `;
+
     if (window.innerWidth <= 768) {
       let mobileHtml = `
-        <div class="mobile-ref-view-header badge-header-intro">
-          <div class="mobile-ref-title-group">
-            <div class="mobile-ref-folder-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
-            </div>
-            <h2 class="mobile-ref-title">Verified Badges</h2>
-          </div>
+        <div class="badge-header-intro mobile-badge-intro is-revealed">
+          ${filterRowHtml}
         </div>
         <div class="mobile-ref-cards-container">
       `;
-      badgesData.forEach((badge, index) => {
+      filteredBadges.forEach((badge, index) => {
         mobileHtml += buildSingleBadgeCardHTML(badge, index, true);
       });
       mobileHtml += `</div>`;
@@ -2634,14 +2854,12 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     let badgesHtml = `
-      <div class="badge-header-intro" style="margin-bottom: 2.5rem; text-align: center;">
-        <p style="font-size: 0.95rem; color: var(--ink-3); max-width: 650px; margin: 0 auto; line-height: 1.7;">
-          Official verified digital credentials earned across Artificial Intelligence, HR Management, Project Leadership, and Emerging Technologies (${badgesData.length} Badges).
-        </p>
+      <div class="badge-header-intro is-revealed" style="margin-bottom: 2rem; text-align: center;">
+        ${filterRowHtml}
       </div>
       <div class="badges-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(285px, 1fr)); gap: 1.75rem;">
     `;
-    badgesData.forEach((badge, index) => {
+    filteredBadges.forEach((badge, index) => {
       badgesHtml += buildSingleBadgeCardHTML(badge, index, false);
     });
     badgesHtml += `</div>`;
@@ -2657,6 +2875,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const stage = document.getElementById("badgeShuffleStage");
     if (stage) stage.remove();
+
+    const shuffleLabel = document.getElementById("badgeShuffleLabel");
+    if (shuffleLabel) shuffleLabel.remove();
 
     const skipBtn = document.getElementById("badgeSkipBtn");
     if (skipBtn) skipBtn.remove();
@@ -2678,6 +2899,7 @@ document.addEventListener("DOMContentLoaded", () => {
         tc.style.opacity = "";
         tc.style.visibility = "";
         tc.style.transform = "";
+        tc.style.willChange = "";
       });
     }
   };
@@ -2693,13 +2915,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   window.playBadgeStyle = (styleId) => {
     if (typeof startBadgeShuffleAnimation === "function") {
-      startBadgeShuffleAnimation(styleId);
+      startBadgeShuffleAnimation(styleId, true);
     }
   };
 
   window.replayBadgeShuffle = () => {
     if (typeof startBadgeShuffleAnimation === "function") {
-      startBadgeShuffleAnimation();
+      startBadgeShuffleAnimation(null, true);
     }
   };
 
@@ -2710,6 +2932,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     const stage = document.getElementById("badgeShuffleStage");
     if (stage) stage.remove();
+    const shuffleLabel = document.getElementById("badgeShuffleLabel");
+    if (shuffleLabel) shuffleLabel.remove();
     const skipBtn = document.getElementById("badgeSkipBtn");
     if (skipBtn) skipBtn.remove();
     badgeAnimationPhase = 'IDLE';
@@ -2784,42 +3008,43 @@ document.addEventListener("DOMContentLoaded", () => {
     targetCards.forEach((targetCard, i) => {
       let delay;
       if (i === 0) {
-        delay = 0.08;
+        delay = 0.04;
       } else if (i === 1) {
-        delay = 0.35; // 270ms later: Card 2 pours into place
+        delay = 0.18;
       } else if (i === 2) {
-        delay = 0.62; // 270ms later: Card 3 pours into place
+        delay = 0.32;
       } else if (i === 3) {
-        delay = 0.86; // 240ms later: Card 4 pours into place
+        delay = 0.45;
       } else if (i === 4) {
-        delay = 1.06; // 200ms later: Card 5 pours into place
+        delay = 0.56;
       } else {
-        // Remaining cards cascade in smoothly
-        delay = 1.06 + (i - 4) * 0.055;
+        delay = 0.56 + Math.min(i - 4, 14) * 0.036;
       }
 
       const slightTilt = isMobile
-        ? (i % 2 === 0 ? -1.8 : 1.8)
-        : (i % 3 === 0 ? -2.2 : (i % 3 === 1 ? 0 : 2.2));
+        ? (i % 2 === 0 ? -1.4 : 1.4)
+        : (i % 3 === 0 ? -1.8 : (i % 3 === 1 ? 0 : 1.8));
 
       dealTimeline.fromTo(targetCard, {
         opacity: 0,
-        y: isMobile ? -32 : -42,
-        scale: 0.93,
-        rotate: slightTilt
+        y: isMobile ? -24 : -32,
+        scale: 0.94,
+        rotate: slightTilt,
+        force3D: true
       }, {
         opacity: 1,
         y: 0,
         scale: 1,
         rotate: 0,
-        duration: 0.46,
+        duration: 0.38,
         ease: "power2.out",
+        force3D: true,
+        clearProps: "transform,willChange",
         onStart: () => {
           targetCard.style.visibility = "visible";
         },
         onComplete: () => {
           targetCard.classList.add("card-arrival-gleam");
-          targetCard.style.transform = "";
         }
       }, delay);
     });
@@ -2878,37 +3103,39 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // BEAT 3: 360° Wheel Rotation (Smooth, Buttery, Hypnotic Spin)
-    const spinStart = 0.24 + (total * 0.032) + 0.45;
+    const spinStart = 0.24 + (total * 0.028) + 0.32;
     if (arena) {
       tl.to(arena, {
         rotate: 360,
-        duration: 1.85,
-        ease: "power1.inOut"
+        duration: 1.25,
+        ease: "power2.inOut",
+        force3D: true
       }, spinStart);
     } else {
-      stageCards.forEach((card, i) => {
+      stageCards.forEach((card) => {
         tl.to(card, {
           rotate: "+=360",
-          duration: 1.85,
-          ease: "power1.inOut"
+          duration: 1.25,
+          ease: "power2.inOut",
+          force3D: true
         }, spinStart);
       });
     }
 
     // Subtle breathing pulse during the spin
     tl.to(stageCards, {
-      scale: baseScale * 1.03,
-      duration: 0.92,
+      scale: baseScale * 1.04,
+      duration: 0.62,
       ease: "sine.inOut"
     }, spinStart);
     tl.to(stageCards, {
       scale: baseScale,
-      duration: 0.92,
+      duration: 0.62,
       ease: "sine.inOut"
-    }, spinStart + 0.92);
+    }, spinStart + 0.62);
 
     // BEAT 4: "Arrange Back" - Clockwise Aperture Collapse / Close
-    const collapseStart = spinStart + 1.9;
+    const collapseStart = spinStart + 1.28;
     stageCards.forEach((card, i) => {
       tl.to(card, {
         rotate: 0,
@@ -3203,16 +3430,16 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // BEAT 2: Rapid Parabolic Spring Stream
-    const apexHeight = isMobile ? -150 : -220;
+    const apexHeight = isMobile ? -64 : -145;
     stageCards.forEach((card, i) => {
       const launchDelay = 0.28 + (i * (isMobile ? 0.05 : 0.042));
       const bankAngle = (i % 2 === 0 ? 1 : -1) * (5 + (i % 3) * 2);
-      const apexLateral = (i % 2 === 0 ? 1 : -1) * (isMobile ? 12 : 20);
+      const apexLateral = (i % 2 === 0 ? 1 : -1) * (isMobile ? 10 : 20);
 
       // Launch to apex
       tl.to(card, {
         x: apexLateral,
-        y: apexHeight - (Math.sin((i / total) * Math.PI) * (isMobile ? 18 : 30)),
+        y: apexHeight - (Math.sin((i / total) * Math.PI) * (isMobile ? 12 : 24)),
         z: 80 + (i * 4),
         rotate: bankAngle,
         scaleX: 1,
@@ -3278,9 +3505,9 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // BEAT 2: 180° Radial Peacock Fan Spread
-    const totalAngle = isMobile ? 75 : 145;
-    const xSpread = isMobile ? 20 : 40;
-    const yArch = isMobile ? 10 : 20;
+    const totalAngle = isMobile ? 52 : 128;
+    const xSpread = isMobile ? 10 : 32;
+    const yArch = isMobile ? 8 : 18;
 
     stageCards.forEach((card, i) => {
       const norm = (i - (total - 1) / 2) / ((total - 1) / 2);
@@ -3427,10 +3654,176 @@ document.addEventListener("DOMContentLoaded", () => {
     tl.to({}, { duration: 0.22 });
   };
 
-  const startBadgeShuffleAnimation = (forcedVariant = null) => {
+  // --- STYLE 7: 3D Double-Helix Ribbon Wave & Lock ---
+  const playStyle6HelixRibbon = (stageCards, onFlourishDone) => {
+    const tl = gsap.timeline({ onComplete: onFlourishDone });
+    currentShuffleTimeline = tl;
+    const total = stageCards.length;
+    const isMobile = window.innerWidth <= 768;
+    const ampX = isMobile ? 74 : 210;
+    const ampY = isMobile ? 28 : 44;
+
+    gsap.set(stageCards, {
+      x: 0,
+      y: (i) => -i * 0.5,
+      z: (i) => i * 2,
+      rotate: 0,
+      rotateY: 0,
+      scale: isMobile ? 0.8 : 0.88,
+      opacity: 1,
+      force3D: true
+    });
+
+    // BEAT 1: Unfurl smoothly into alternating double-helix strands
+    stageCards.forEach((card, i) => {
+      const strand = i % 2 === 0 ? 1 : -1;
+      const frac = i / Math.max(1, total - 1);
+      const x = (frac * 2 - 1) * ampX;
+      const y = Math.sin(frac * Math.PI * 2) * ampY * strand;
+      const depthWave = Math.cos(frac * Math.PI * 2) * strand;
+      const z = (strand > 0 ? 40 : 0) + depthWave * (isMobile ? 22 : 44);
+      const scale = (isMobile ? 0.72 : 0.8) + depthWave * 0.12;
+      card.style.zIndex = String(Math.round(50 + depthWave * 30 + (strand > 0 ? 10 : -10)));
+
+      tl.to(card, {
+        x,
+        y,
+        z,
+        rotate: strand * (9 - frac * 18),
+        rotateY: Math.sin(frac * Math.PI * 2) * 14 * strand,
+        scale,
+        duration: 0.54,
+        ease: "power3.out"
+      }, i * 0.032);
+    });
+
+    // BEAT 2: Continuous helix phase twist (front strand glides behind, back sweeps forward)
+    const twistStart = 0.58 + total * 0.028;
+    stageCards.forEach((card, i) => {
+      const strand = i % 2 === 0 ? -1 : 1;
+      const frac = i / Math.max(1, total - 1);
+      const x = (frac * 2 - 1) * ampX * 0.92;
+      const y = Math.sin(frac * Math.PI * 2 + Math.PI) * ampY * -strand;
+      const depthWave = Math.cos(frac * Math.PI * 2 + Math.PI) * -strand;
+      const z = (strand > 0 ? 40 : 0) + depthWave * (isMobile ? 24 : 48);
+      const scale = (isMobile ? 0.74 : 0.82) + depthWave * 0.12;
+
+      tl.to(card, {
+        x,
+        y,
+        z,
+        rotate: -strand * 8,
+        rotateY: -Math.sin(frac * Math.PI * 2) * 14 * strand,
+        scale,
+        duration: 0.68,
+        ease: "sine.inOut",
+        onStart: () => {
+          card.style.zIndex = String(Math.round(50 + depthWave * 30 + (strand > 0 ? 10 : -10)));
+        }
+      }, twistStart + i * 0.018);
+    });
+
+    // BEAT 3: Magnetic snap-lock back into center stack + crisp dealer tap
+    const lockStart = twistStart + 0.72 + total * 0.015;
+    stageCards.forEach((card, i) => {
+      tl.to(card, {
+        x: 0,
+        y: (total - 1 - i) * -0.5,
+        z: i * 2,
+        rotate: 0,
+        rotateY: 0,
+        scale: 1,
+        duration: 0.42,
+        ease: "power3.inOut"
+      }, lockStart + i * 0.014);
+    });
+
+    tl.to({}, { duration: 0.18 });
+  };
+
+  // --- STYLE 8: Origami Starburst (Counter-Rotating Compass Mandala) ---
+  const playStyle7OrigamiStarburst = (stageCards, onFlourishDone) => {
+    const tl = gsap.timeline({ onComplete: onFlourishDone });
+    currentShuffleTimeline = tl;
+    const total = stageCards.length;
+    const isMobile = window.innerWidth <= 768;
+    const innerCount = Math.ceil(total / 2);
+    const outerCount = total - innerCount;
+    const rInner = isMobile ? 46 : 84;
+    const rOuter = isMobile ? 84 : 158;
+    const baseScale = isMobile ? 0.56 : 0.68;
+
+    gsap.set(stageCards, {
+      x: 0,
+      y: 0,
+      z: (i) => i * 2,
+      rotate: 0,
+      scale: baseScale * 0.9,
+      opacity: 1,
+      transformOrigin: "50% 50%",
+      force3D: true
+    });
+
+    // BEAT 1: Symmetrical compass expansion into inner & outer mandala rings
+    stageCards.forEach((card, i) => {
+      const isInner = i < innerCount;
+      const idx = isInner ? i : i - innerCount;
+      const count = isInner ? innerCount : outerCount;
+      const angle = (idx / Math.max(1, count)) * Math.PI * 2 + (isInner ? 0 : Math.PI / count);
+      const radius = isInner ? rInner : rOuter;
+
+      tl.to(card, {
+        x: Math.cos(angle) * radius,
+        y: Math.sin(angle) * radius * (isMobile ? 0.72 : 0.68),
+        z: isInner ? 28 + idx * 2 : idx * 2,
+        rotate: (angle * 180) / Math.PI + 90,
+        scale: isInner ? baseScale * 0.92 : baseScale * 0.82,
+        duration: 0.56,
+        ease: "back.out(1.25)"
+      }, i * 0.024);
+    });
+
+    // BEAT 2: Counter-rotating origami orbit (inner clockwise, outer counter-clockwise)
+    const spinStart = 0.58 + total * 0.02;
+    stageCards.forEach((card, i) => {
+      const isInner = i < innerCount;
+      const idx = isInner ? i : i - innerCount;
+      const count = isInner ? innerCount : outerCount;
+      const dir = isInner ? 1 : -1;
+      const nextAngle = (idx / Math.max(1, count)) * Math.PI * 2 + (isInner ? 0 : Math.PI / count) + dir * (Math.PI * 0.62);
+      const radius = (isInner ? rInner : rOuter) * 1.04;
+
+      tl.to(card, {
+        x: Math.cos(nextAngle) * radius,
+        y: Math.sin(nextAngle) * radius * (isMobile ? 0.72 : 0.68),
+        rotate: (nextAngle * 180) / Math.PI + 90,
+        duration: 0.92,
+        ease: "power2.inOut"
+      }, spinStart);
+    });
+
+    // BEAT 3: Precision origami fold straight back into squared deck
+    const foldStart = spinStart + 0.95;
+    stageCards.forEach((card, i) => {
+      tl.to(card, {
+        x: 0,
+        y: (total - 1 - i) * -0.5,
+        z: i * 2,
+        rotate: 0,
+        scale: 1,
+        duration: 0.44,
+        ease: "power3.inOut"
+      }, foldStart + i * 0.016);
+    });
+
+    tl.to({}, { duration: 0.18 });
+  };
+
+  const startBadgeShuffleAnimation = (forcedVariant = null, userInitiated = false) => {
     if (!certFullContent) return;
 
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const motionPaused = document.documentElement.getAttribute("data-motion") === "paused";
+    if (!userInitiated && motionPaused) {
       badgeAnimationPhase = 'RESOLVED';
       renderBadgesFullView(true);
       return;
@@ -3452,28 +3845,32 @@ document.addEventListener("DOMContentLoaded", () => {
     badgeAnimationPhase = 'SHUFFLING';
 
     const isMobile = window.innerWidth <= 768;
-    const flourishLimit = isMobile ? 12 : 16;
+    const flourishLimit = isMobile ? 10 : 12;
     const stageBadges = badgesData.slice(0, flourishLimit);
 
     let stageCardsHtml = "";
     stageBadges.forEach((b, i) => {
       stageCardsHtml += `
         <div class="cardistry-stage-card" data-cardistry-index="${i}" style="z-index: ${i + 1};">
-          ${buildSingleBadgeCardHTML(b, i, isMobile)}
+          ${buildCardistryStageCardHTML(b, i)}
         </div>
       `;
     });
 
     const fullMarkup = `
       <div id="badgeShuffleStage">
+        <div id="badgeShuffleLabel" class="badge-shuffle-status" aria-live="polite">
+          <span class="badge-shuffle-dot" aria-hidden="true"></span>
+          <span>${styleInfo.name}</span>
+        </div>
         <div class="badge-deck-arena" id="badgeDeckArena">
           ${stageCardsHtml}
         </div>
+        <button id="badgeSkipBtn" onclick="skipBadgeAnimation()" class="badge-skip-btn" aria-label="Skip badge shuffling animation">
+          Skip Animation
+          <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </button>
       </div>
-
-      <button id="badgeSkipBtn" onclick="skipBadgeAnimation()" class="badge-skip-btn" aria-label="Skip badge shuffling animation">
-        Skip Animation ⚡
-      </button>
 
       <div id="badgeGridContainer" class="badges-grid-container is-hidden">
         ${buildBadgesGridHTML()}
@@ -3487,7 +3884,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const stageCards = Array.from(document.querySelectorAll("#badgeDeckArena .cardistry-stage-card"));
+    gsap.set(stageCards, { force3D: true });
     const handleFlourishComplete = () => {
+      const label = document.getElementById("badgeShuffleLabel");
+      if (label) label.remove();
       dealCardsToGrid();
     };
 
@@ -3509,6 +3909,12 @@ document.addEventListener("DOMContentLoaded", () => {
         break;
       case 6:
         playStyle5TableWash(stageCards, handleFlourishComplete);
+        break;
+      case 7:
+        playStyle6HelixRibbon(stageCards, handleFlourishComplete);
+        break;
+      case 8:
+        playStyle7OrigamiStarburst(stageCards, handleFlourishComplete);
         break;
       default:
         playStyle360Wheel(stageCards, handleFlourishComplete);
@@ -3556,8 +3962,8 @@ document.addEventListener("DOMContentLoaded", () => {
     sidebarItems.forEach(item => {
       const isActive = activeCertFilter === item.id;
       sidebarHtml += `
-        <button onclick="setCertFilter('${item.id}')" style="width: 100%; display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; border-radius: 10px; border: none; background: ${isActive ? 'rgba(99,102,241,0.12)' : 'transparent'}; color: ${isActive ? 'var(--p1)' : 'var(--foreground)'}; font-family: var(--font-sans); font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; margin-bottom: 0.25rem;">
-          <span style="color: var(--p1); display: flex; align-items: center;">${icons[item.iconKey]}</span>
+        <button onclick="setCertFilter('${item.id}')" style="width: 100%; display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem; border-radius: 10px; border: none; background: ${isActive ? 'color-mix(in srgb, var(--p1) 12%, transparent)' : 'transparent'}; color: ${isActive ? 'var(--text-accent)' : 'var(--foreground)'}; font-family: var(--font-sans); font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease; margin-bottom: 0.25rem;">
+          <span style="color: var(--text-accent); display: flex; align-items: center;">${icons[item.iconKey]}</span>
           <span style="flex: 1; text-align: left;">${item.label}</span>
           <span style="font-size: 0.78rem; font-weight: 700; color: var(--ink-3);">${countCategory(certCategories.find(c => c.id === item.id))}</span>
         </button>
@@ -3578,12 +3984,12 @@ document.addEventListener("DOMContentLoaded", () => {
     let mainHtml = `<div>`;
     displayedCats.forEach(cat => {
       mainHtml += `
-        <div style="margin-bottom: 2.5rem;">
-          <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
-            <div style="width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, var(--p1), var(--p2)); display: flex; align-items: center; justify-content: center; color: #fff;">
+        <div class="cert-cat-section">
+          <div class="cert-cat-head">
+            <div class="cert-cat-icon" aria-hidden="true">
               ${icons[cat.iconKey]}
             </div>
-            <h2 style="font-family: var(--font-heading); font-size: 1.5rem; font-weight: 800; color: var(--foreground);">${cat.label}</h2>
+            <h2 class="cert-cat-title">${cat.label}</h2>
           </div>
       `;
 
@@ -3594,24 +4000,24 @@ document.addEventListener("DOMContentLoaded", () => {
           const hasExpandableContent = (sg.courses && sg.courses.length > 0) || Boolean(sg.description);
 
           mainHtml += `
-            <div class="glass-card${isOpen ? ' open' : ''}" data-accordion-block="${blockId}" style="padding: 0; margin-bottom: 0.65rem; overflow: hidden; border-radius: 16px;">
-              <div class="cert-accordion-header" style="padding: 0.65rem 1.15rem; display: flex; align-items: center; justify-content: space-between; gap: 0.85rem; ${hasExpandableContent ? 'cursor: pointer;' : ''}" ${hasExpandableContent ? `role="button" tabindex="0" aria-expanded="${isOpen}" onclick="toggleAccordionBlock('${blockId}')" onkeydown="if((event.key==='Enter'||event.key===' ')&&event.target===this){event.preventDefault();toggleAccordionBlock('${blockId}');}"` : ''}>
-                <div style="display: flex; align-items: center; gap: 0.85rem; flex: 1; min-width: 0;">
+            <div class="glass-card cert-acc-card${isOpen ? ' open' : ''}" data-accordion-block="${blockId}">
+              <div class="cert-accordion-header" ${hasExpandableContent ? `role="button" tabindex="0" aria-expanded="${isOpen}" onclick="toggleAccordionBlock('${blockId}')" onkeydown="if((event.key==='Enter'||event.key===' ')&&event.target===this){event.preventDefault();toggleAccordionBlock('${blockId}');}"` : ''}>
+                <div class="cert-acc-main">
                   ${getProviderLogo(sg.heading, sg.provider)}
-                  <div style="min-width: 0; flex: 1;">
-                    <h3 style="font-family: var(--font-heading); font-size: 0.94rem; font-weight: 700; color: var(--foreground); line-height: 1.3; margin-bottom: 0.1rem; word-break: break-word; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">${sg.heading}</h3>
-                    <div style="font-size: 0.75rem; color: var(--ink-3); font-weight: 500;">${sg.provider}</div>
+                  <div class="cert-acc-text">
+                    <h3 class="cert-acc-title">${sg.heading}</h3>
+                    <div class="cert-acc-provider">${sg.provider}</div>
                   </div>
                 </div>
 
-                <div style="display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0;" onclick="event.stopPropagation()">
+                <div class="cert-acc-actions" onclick="event.stopPropagation()">
                   ${sg.mainCertUrl ? `
-                    <a href="${sg.mainCertUrl}" target="_blank" rel="noopener" class="btn-secondary" style="padding: 0.38rem 0.85rem; font-size: 0.75rem; border-radius: 9999px; font-weight: 600; display: inline-flex; align-items: center; gap: 0.3rem;">
-                      View ${icons.external}
+                    <a href="${sg.mainCertUrl}" target="_blank" rel="noopener" class="btn-secondary cert-acc-view-btn">
+                      View Certificate ${icons.external}
                     </a>
                   ` : ''}
                   ${hasExpandableContent ? `
-                    <button type="button" class="accordion-chevron" onclick="toggleAccordionBlock('${blockId}')" aria-expanded="${isOpen}" aria-label="Toggle details for ${sg.heading}" style="width: 32px; height: 32px; border-radius: 50%; background: var(--surface-1); border: 1px solid var(--border); color: var(--ink-2); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.25s var(--ease-spring), background-color 0.2s ease; flex-shrink: 0;">
+                    <button type="button" class="accordion-chevron" onclick="toggleAccordionBlock('${blockId}')" aria-expanded="${isOpen}" aria-label="Toggle details for ${sg.heading}">
                       ${isOpen ? icons.chevronUp : icons.chevronDown}
                     </button>
                   ` : ''}
@@ -3620,15 +4026,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
               ${hasExpandableContent ? `
                 <div class="accordion-content ${isOpen ? 'open' : ''}">
-                  <div style="padding: 0.5rem 1.15rem 0.85rem 1.15rem;">
-                    ${sg.description ? `<div style="background: var(--surface-1); padding: 0.65rem 0.85rem; border-radius: 10px; font-size: 0.8rem; color: var(--ink-2); margin-bottom: ${sg.courses && sg.courses.length > 0 ? '0.65rem' : '0'};">${sg.description}</div>` : ''}
+                  <div class="cert-acc-body">
+                    ${sg.description ? `<div class="cert-acc-desc">${sg.description}</div>` : ''}
                     ${(sg.courses || []).map(c => `
-                      <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.55rem 0.75rem; background: var(--surface-1); border-radius: 8px; margin-bottom: 0.35rem;">
-                        <div style="display: flex; align-items: center; gap: 0.55rem; font-size: 0.8rem; color: var(--ink-1);">
-                          <span style="color: var(--g1); display: flex; align-items: center;">${icons.check}</span>
+                      <div class="cert-subcourse-row">
+                        <div class="cert-subcourse-name">
+                          <span class="cert-subcourse-check" aria-hidden="true">${icons.check}</span>
                           <span>${c.name}</span>
                         </div>
-                        ${c.certUrl ? `<a href="${c.certUrl}" target="_blank" rel="noopener" style="font-size: 0.73rem; font-weight: 700; color: var(--p1); text-decoration: none; display: inline-flex; align-items: center; gap: 0.2rem;">Open ${icons.external}</a>` : ''}
+                        ${c.certUrl ? `<a href="${c.certUrl}" target="_blank" rel="noopener" class="cert-subcourse-open">Open ${icons.external}</a>` : ''}
                       </div>
                     `).join('')}
                   </div>
@@ -3656,16 +4062,44 @@ document.addEventListener("DOMContentLoaded", () => {
   const projectsFullContent = document.getElementById("projectsFullContent");
   let activeProjectCategory = "All";
 
-  window.openProjectsFullView = () => {
+  window.openProjectsFullView = (skipHistory = false) => {
     if (!projectsFullView) return;
+    if (!skipHistory && window.location.hash !== "#all-projects") {
+      history.pushState({ overlay: "all-projects" }, "", "#all-projects");
+    }
     renderProjectsFullView();
     pushOverlay(projectsFullView, document.getElementById("projectsBackBtn"));
   };
 
-  window.closeProjectsFullView = () => {
+  window.closeProjectsFullView = (skipHistory = false) => {
     if (!projectsFullView) return;
     popOverlay(projectsFullView);
+    if (!skipHistory && window.location.hash === "#all-projects") {
+      history.pushState({}, "", window.location.pathname + window.location.search);
+    }
   };
+
+  // Sync clean URL hashes (#all-projects, #certifications, #badges) on Back/Forward & direct visit
+  const syncOverlayFromHash = () => {
+    const h = (window.location.hash || "").toLowerCase();
+    if (h === "#all-projects") {
+      if (certFullView && certFullView.classList.contains("active")) window.closeCertificationsFullView(true);
+      if (projectsFullView && !projectsFullView.classList.contains("active")) window.openProjectsFullView(true);
+    } else if (h === "#badges") {
+      if (projectsFullView && projectsFullView.classList.contains("active")) window.closeProjectsFullView(true);
+      if (certFullView && !certFullView.classList.contains("active")) window.openCertificationsFullView("badges", true);
+      else if (certFullView && certFullView.classList.contains("active") && activeCertTab !== "badges") window.switchCertTab("badges");
+    } else if (h === "#certifications") {
+      if (projectsFullView && projectsFullView.classList.contains("active")) window.closeProjectsFullView(true);
+      if (certFullView && !certFullView.classList.contains("active")) window.openCertificationsFullView("certificates", true);
+      else if (certFullView && certFullView.classList.contains("active") && activeCertTab !== "certificates") window.switchCertTab("certificates");
+    } else {
+      if (certFullView && certFullView.classList.contains("active")) window.closeCertificationsFullView(true);
+      if (projectsFullView && projectsFullView.classList.contains("active")) window.closeProjectsFullView(true);
+    }
+  };
+  window.addEventListener("popstate", syncOverlayFromHash);
+  setTimeout(syncOverlayFromHash, 120);
 
   window.setProjectCategory = (cat) => {
     activeProjectCategory = cat;
@@ -3757,32 +4191,29 @@ document.addEventListener("DOMContentLoaded", () => {
         const catClass = catBadgeClassMap[p.category] || 'mobile-ref-cat-academic';
 
         mobileHtml += `
-          <div class="mobile-ref-card" role="button" tabindex="0" onclick="openProjectModal('${p.id}')" onkeydown="if((event.key==='Enter'||event.key===' ')&&event.target===this){event.preventDefault();openProjectModal('${p.id}');}">
-            <div class="mobile-ref-card-body">
-              <div class="mobile-ref-card-thumb">
+          <article class="mobile-ref-card mobile-app-card" role="button" tabindex="0" onclick="openProjectModal('${p.id}')" onkeydown="if((event.key==='Enter'||event.key===' ')&&event.target===this){event.preventDefault();openProjectModal('${p.id}');}">
+            <div class="mobile-app-card-head">
+              <div class="mobile-ref-card-thumb mobile-app-thumb-proj">
                 ${getProjectMobileThumbSVG(p.id)}
               </div>
-              <div class="mobile-ref-card-content">
-                <div class="mobile-ref-cat-badge ${catClass}">
-                  ${p.category.toUpperCase()}
-                </div>
-                <h3 class="mobile-ref-card-title">${p.title}</h3>
-                <p class="mobile-ref-card-desc">${p.description}</p>
-                <div class="mobile-ref-skills-row">
-                  ${p.skills.map(s => `<span class="mobile-ref-skill-tag">${s}</span>`).join('')}
-                </div>
+              <div class="mobile-app-head-meta">
+                <div class="mobile-ref-cat-badge ${catClass}">${p.category.toUpperCase()}</div>
+                <h3 class="mobile-app-card-title">${p.title}</h3>
               </div>
             </div>
-
-            <div style="display: flex; gap: 0.45rem; flex-wrap: wrap; margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px solid var(--border);">
-              ${p.live ? `<a href="${p.live}" ${p.live.startsWith('http') ? 'target="_blank" rel="noopener"' : ''} onclick="event.stopPropagation()" class="btn-primary" style="padding: 0.45rem 0.85rem; font-size: 0.75rem; border-radius: 9999px; display: inline-flex; align-items: center; gap: 0.35rem;">View ${icons.external}</a>` : ''}
-              ${p.github ? `<a href="${p.github}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="btn-secondary" style="padding: 0.45rem 0.85rem; font-size: 0.75rem; border-radius: 9999px; display: inline-flex; align-items: center; gap: 0.35rem;">GitHub ${icons.external}</a>` : ''}
-              ${p.pdf && p.id !== 'union-bank' ? `<a href="${p.pdf}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="btn-secondary" style="padding: 0.45rem 0.85rem; font-size: 0.75rem; border-radius: 9999px; display: inline-flex; align-items: center; gap: 0.35rem;">View ${icons.file}</a>` : ''}
-              <button onclick="event.stopPropagation(); openProjectModal('${p.id}')" class="btn-secondary" style="padding: 0.45rem 0.85rem; font-size: 0.75rem; border-radius: 9999px; display: inline-flex; align-items: center; gap: 0.35rem;">
+            <p class="mobile-app-card-desc">${p.description}</p>
+            <div class="mobile-app-skills">
+              ${p.skills.map(s => `<span class="mobile-ref-skill-tag">${s}</span>`).join('')}
+            </div>
+            <div class="mobile-app-actions">
+              ${p.live ? `<a href="${p.live}" ${p.live.startsWith('http') ? 'target="_blank" rel="noopener"' : ''} onclick="event.stopPropagation()" class="btn-primary mobile-app-btn">View ${icons.external}</a>` : ''}
+              ${p.github ? `<a href="${p.github}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="btn-secondary mobile-app-btn">GitHub ${icons.external}</a>` : ''}
+              ${p.pdf && p.id !== 'union-bank' ? `<a href="${p.pdf}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="btn-secondary mobile-app-btn">PDF ${icons.file}</a>` : ''}
+              <button type="button" onclick="event.stopPropagation(); openProjectModal('${p.id}')" class="btn-secondary mobile-app-btn">
                 Details ${icons.info}
               </button>
             </div>
-          </div>
+          </article>
         `;
       });
 
@@ -3793,9 +4224,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // On Desktop, ensure desktop elements are restored
     const oldBackBtn = document.getElementById("projectsBackBtn");
-    if (oldBackBtn) oldBackBtn.style.display = "inline-flex";
+    if (oldBackBtn) oldBackBtn.style.display = "";
     const oldTitle = document.getElementById("projectsFullViewTitle");
-    if (oldTitle) oldTitle.style.display = "block";
+    if (oldTitle) oldTitle.style.display = "";
 
     const categories = ["All", ...Array.from(new Set(projectsData.map(p => p.category)))];
     const filteredProjects = activeProjectCategory === "All"
@@ -3849,29 +4280,38 @@ document.addEventListener("DOMContentLoaded", () => {
     projectsFullContent.innerHTML = tabsHtml + gridHtml;
   };
 
-  // Smooth Sticky & Left-Gliding Back to Home Buttons
+  // Smooth Sticky & Left-Gliding Back to Home Buttons (Desktop only; clean static bar on mobile!)
   const setupStickyBackButton = (btn) => {
     if (!btn) return;
     const view = btn.closest(".fullscreen-view");
     const container = btn.closest(".container");
     if (!view || !container) return;
 
-    btn.style.position = "sticky";
-    btn.style.top = "1.25rem";
-    btn.style.zIndex = "500";
-    btn.style.display = "inline-flex";
-    btn.style.willChange = "transform";
-
     let maxShift = 0;
 
     const update = () => {
+      if (window.innerWidth <= 900) {
+        btn.style.position = "relative";
+        btn.style.top = "auto";
+        btn.style.transform = "none";
+        return;
+      }
+      btn.style.position = "sticky";
+      btn.style.top = "1.25rem";
+      btn.style.zIndex = "500";
+      btn.style.display = "inline-flex";
+      btn.style.willChange = "transform";
       const progress = Math.min(1, view.scrollTop / 250);
       const eased = 1 - Math.pow(1 - progress, 2);
       btn.style.transform = `translateX(${-maxShift * eased}px)`;
     };
 
     const measure = () => {
-      const containerLeft = container.getBoundingClientRect().left;
+      if (window.innerWidth <= 900) {
+        maxShift = 0;
+        update();
+        return;
+      }
       const btnLeft = btn.getBoundingClientRect().left;
       maxShift = Math.max(0, btnLeft - 16);
       update();
@@ -3885,6 +4325,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   setupStickyBackButton(document.getElementById("certBackBtn"));
   setupStickyBackButton(document.getElementById("projectsBackBtn"));
+
+  // Scrolled navbar frosted backing toggle
+  const siteNavbar = document.querySelector("nav.navbar");
+  if (siteNavbar) {
+    const syncNavbarScrolled = () => {
+      siteNavbar.classList.toggle("scrolled", (window.scrollY || 0) > 24);
+    };
+    window.addEventListener("scroll", syncNavbarScrolled, { passive: true });
+    syncNavbarScrolled();
+  }
 
   // Single Unified Back to Top floating button supporting Home, Certifications, Badges & Projects views
   const backToTopBtn = document.getElementById("backToTopBtn");
@@ -4287,14 +4737,14 @@ document.addEventListener("DOMContentLoaded", () => {
             <div style="background: var(--surface-1); border: 1px solid var(--border); border-radius: 18px; padding: 1.35rem;">
               <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 0.9rem; border-bottom: 1px solid var(--border); margin-bottom: 0.9rem;">
                 <div style="display: flex; align-items: center; gap: 0.85rem;">
-                  <div style="width: 40px; height: 40px; border-radius: 12px; background: rgba(245, 158, 11, 0.15); color: #d97706; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                  <div style="width: 40px; height: 40px; border-radius: 12px; background: color-mix(in srgb, var(--p1) 12%, transparent); color: var(--text-accent); border: 1px solid color-mix(in srgb, var(--p1) 20%, transparent); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                   </div>
                   <div style="font-family: var(--font-heading); font-size: 1.05rem; font-weight: 800; color: var(--foreground);">
                     Union Bank of India
                   </div>
                 </div>
-                <a href="${p.pdf}" target="_blank" rel="noopener" class="btn-primary" style="padding: 0.45rem 1.1rem; font-size: 0.82rem; background: rgba(99, 102, 241, 0.15); color: var(--p1); border: 1px solid rgba(99, 102, 241, 0.25); text-decoration: none; border-radius: 10px;">
+                <a href="${p.pdf}" target="_blank" rel="noopener" class="btn-primary" style="padding: 0.45rem 1.1rem; font-size: 0.82rem; background: color-mix(in srgb, var(--p1) 14%, transparent); color: var(--text-accent); border: 1px solid color-mix(in srgb, var(--p1) 28%, transparent); text-decoration: none; border-radius: 10px;">
                   View ↗
                 </a>
               </div>
@@ -4307,14 +4757,14 @@ document.addEventListener("DOMContentLoaded", () => {
             <div style="background: var(--surface-1); border: 1px solid var(--border); border-radius: 18px; padding: 1.35rem;">
               <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 0.9rem; border-bottom: 1px solid var(--border); margin-bottom: 0.9rem;">
                 <div style="display: flex; align-items: center; gap: 0.85rem;">
-                  <div style="width: 40px; height: 40px; border-radius: 12px; background: rgba(14, 165, 233, 0.15); color: #0284c7; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                  <div style="width: 40px; height: 40px; border-radius: 12px; background: color-mix(in srgb, var(--p1) 12%, transparent); color: var(--text-accent); border: 1px solid color-mix(in srgb, var(--p1) 20%, transparent); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                   </div>
                   <div style="font-family: var(--font-heading); font-size: 1.05rem; font-weight: 800; color: var(--foreground);">
                     Semiconductor Industry Analysis
                   </div>
                 </div>
-                <a href="pdfs/Semicondustor%20Industory%20Analysis.pdf" target="_blank" rel="noopener" class="btn-primary" style="padding: 0.45rem 1.1rem; font-size: 0.82rem; background: rgba(99, 102, 241, 0.15); color: var(--p1); border: 1px solid rgba(99, 102, 241, 0.25); text-decoration: none; border-radius: 10px;">
+                <a href="pdfs/Semicondustor%20Industory%20Analysis.pdf" target="_blank" rel="noopener" class="btn-primary" style="padding: 0.45rem 1.1rem; font-size: 0.82rem; background: color-mix(in srgb, var(--p1) 14%, transparent); color: var(--text-accent); border: 1px solid color-mix(in srgb, var(--p1) 28%, transparent); text-decoration: none; border-radius: 10px;">
                   View ↗
                 </a>
               </div>
@@ -4326,7 +4776,7 @@ document.addEventListener("DOMContentLoaded", () => {
               <div style="margin-top: 1.35rem; padding-top: 1rem; border-top: 1px solid var(--border);">
                 <div id="audioToggleBanner" class="audio-toggle-banner" role="button" tabindex="0" aria-expanded="false" aria-controls="audioChaptersContainer" onclick="toggleAudioChaptersAccordion()" onkeydown="if((event.key==='Enter'||event.key===' ')&&event.target===this){event.preventDefault();toggleAudioChaptersAccordion();}" style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem; border-radius: 12px; background: var(--surface-1, rgba(255, 255, 255, 0.03)); border: 1px solid var(--border); cursor: pointer;">
                   <div style="display: flex; align-items: center; gap: 0.65rem;">
-                    <div style="width: 28px; height: 28px; border-radius: 8px; background: rgba(6, 182, 212, 0.15); color: #06b6d4; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                    <div style="width: 28px; height: 28px; border-radius: 8px; background: color-mix(in srgb, var(--p1) 12%, transparent); color: var(--text-accent); border: 1px solid color-mix(in srgb, var(--p1) 20%, transparent); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                       <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
                     </div>
                     <div>
@@ -4340,7 +4790,7 @@ document.addEventListener("DOMContentLoaded", () => {
                   </div>
                   
                   <div style="display: flex; align-items: center; gap: 0.5rem;">
-                    <span style="font-size: 0.68rem; font-weight: 700; color: #0284c7; background: rgba(2, 132, 199, 0.12); padding: 0.25rem 0.65rem; border-radius: 9999px; border: 1px solid rgba(2, 132, 199, 0.25);">
+                    <span style="font-size: 0.68rem; font-weight: 700; color: var(--text-accent); background: color-mix(in srgb, var(--p1) 12%, transparent); padding: 0.25rem 0.65rem; border-radius: 9999px; border: 1px solid color-mix(in srgb, var(--p1) 24%, transparent);">
                       6 Audio Chapters
                     </span>
                     <span class="audio-toggle-btn" id="audioChaptersToggleBtn" aria-hidden="true" style="background: var(--surface-2, rgba(255,255,255,0.06)); border: 1px solid var(--border); color: var(--foreground); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
@@ -4363,7 +4813,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <button type="button" class="modal-close-btn" aria-label="Close modal" onclick="closeModal()">${icons.close}</button>
       <div style="font-size: 0.72rem; font-weight: 700; color: var(--text-accent); text-transform: uppercase; margin-bottom: 0.4rem;">${p.category} Project</div>
       <h2 id="modalTitle" style="font-family: var(--font-heading); font-size: 1.6rem; font-weight: 800; color: var(--foreground); margin-bottom: 0.25rem;">${p.title}</h2>
-      ${p.id !== 'union-bank' && p.subtitle ? `<div style="font-size: 0.9rem; font-weight: 600; color: var(--p2); margin-bottom: 1.25rem;">${p.subtitle}</div>` : ''}
+      ${p.id !== 'union-bank' && p.subtitle ? `<div style="font-size: 0.9rem; font-weight: 600; color: var(--text-accent); margin-bottom: 1.25rem;">${p.subtitle}</div>` : ''}
       
       ${p.details && p.details.about ? `
       <div style="font-size: 0.85rem; color: var(--ink-2); line-height: 1.7; margin-bottom: 1.25rem;">
@@ -4424,7 +4874,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       });
     },
-    { threshold: 0.05, rootMargin: "0px 0px -30px 0px" }
+    { threshold: 0.01, rootMargin: "0px 0px 80px 0px" }
   );
 
   revealTargets.forEach((el) => revealObserver.observe(el));
@@ -4435,7 +4885,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const el = revealTargets[i];
       if (el.classList.contains("revealed")) continue;
       const rect = el.getBoundingClientRect();
-      if (rect.top <= vh + 24) {
+      if (rect.top <= vh + 80) {
         el.classList.add("revealed");
         revealObserver.unobserve(el);
       }
@@ -4443,11 +4893,15 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   // Immediate reveal for above-the-fold hero elements & current scroll position
-  document.querySelectorAll(".hero-grid .reveal-on-scroll, .hero-grid .stagger-children, .hero-grid").forEach((el) => {
+  document.querySelectorAll(".hero-grid .reveal-on-scroll, .hero-grid .stagger-children, .hero-grid, .hero-cover .reveal-on-scroll, .hero-cover .stagger-children, .hero-cover, .experience-card.reveal-on-scroll").forEach((el) => {
     el.classList.add("revealed");
     revealObserver.unobserve(el);
   });
   revealPassedElements();
+  // Safety net: 2-rAF reveal + delayed passes so no visible element stalls at opacity: 0
+  requestAnimationFrame(() => requestAnimationFrame(revealPassedElements));
+  setTimeout(revealPassedElements, 250);
+  setTimeout(revealPassedElements, 900);
 
   let revealScrollRaf = null;
   const scheduleRevealFallback = () => {
@@ -4457,7 +4911,16 @@ document.addEventListener("DOMContentLoaded", () => {
       revealPassedElements();
     });
   };
+  // Also ensure clicking any nav/anchor button immediately sweeps reveals cleanly
+  document.addEventListener("click", (e) => {
+    if (e.target && e.target.closest && e.target.closest('button[onclick*="scrollToSection"], a[href^="#"]')) {
+      setTimeout(revealPassedElements, 120);
+      setTimeout(revealPassedElements, 480);
+      setTimeout(revealPassedElements, 900);
+    }
+  });
   window.addEventListener("scroll", scheduleRevealFallback, { passive: true });
+  window.addEventListener("scrollend", revealPassedElements, { passive: true });
   window.addEventListener("resize", scheduleRevealFallback, { passive: true });
   window.addEventListener("hashchange", scheduleRevealFallback, { passive: true });
 
@@ -4498,21 +4961,40 @@ document.addEventListener("DOMContentLoaded", () => {
       .map((btn) => document.getElementById(btn.dataset.navSection))
       .filter(Boolean);
 
-    const navObserver = new IntersectionObserver(
-      (entries) => {
-        let best = null;
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            if (!best || entry.intersectionRatio > best.intersectionRatio) best = entry;
-          }
-        });
-        if (best && best.target && best.target.id) {
-          setActiveNav(best.target.id);
+    // Deterministic single-active scroll-spy (impossible to double-highlight two nav buttons)
+    let spyRaf = null;
+    const updateScrollSpy = () => {
+      spyRaf = null;
+      const sy = window.scrollY || 0;
+      if (sy < 220) {
+        setActiveNav(null);
+        return;
+      }
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      const probe = vh * 0.34;
+      let activeId = null;
+      let bestTop = -Infinity;
+      navSections.forEach((sec) => {
+        const top = sec.getBoundingClientRect().top;
+        if (top <= probe && top > bestTop) {
+          bestTop = top;
+          activeId = sec.id;
         }
-      },
-      { rootMargin: "-30% 0px -55% 0px", threshold: [0.05, 0.25, 0.5] }
-    );
-    navSections.forEach((sec) => navObserver.observe(sec));
+      });
+      // Near bottom of page, ensure Contact highlights cleanly
+      if (sy + vh >= document.documentElement.scrollHeight - 60) {
+        activeId = navSections[navSections.length - 1]?.id || activeId;
+      }
+      setActiveNav(activeId);
+    };
+    const scheduleScrollSpy = () => {
+      if (spyRaf) return;
+      spyRaf = requestAnimationFrame(updateScrollSpy);
+    };
+    updateScrollSpy();
+    window.addEventListener("scroll", scheduleScrollSpy, { passive: true });
+    window.addEventListener("resize", scheduleScrollSpy, { passive: true });
+    window.addEventListener("hashchange", scheduleScrollSpy, { passive: true });
   }
 
   // ============================================================
@@ -4670,23 +5152,23 @@ document.addEventListener("DOMContentLoaded", () => {
     let cardsHtml = "";
     testimonialsData.forEach(item => {
       cardsHtml += `
-        <div class="testimonial-card-slide glass-card" style="padding: 1.75rem; border-radius: 20px; background: var(--card); border: 1px solid var(--border); box-shadow: var(--card-shadow);">
+        <div class="testimonial-card-slide ed-quote-card">
           <div>
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
-              <div style="width: 38px; height: 38px; border-radius: 50%; background: ${item.bg}; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #ffffff; font-size: 0.95rem; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" aria-hidden="true">
+            <div class="ed-quote-top">
+              <div class="ed-quote-avatar" aria-hidden="true">
                 ${item.initial}
               </div>
-              <div style="color: #f59e0b; font-size: 0.85rem; letter-spacing: 2px;" role="img" aria-label="5 out of 5 stars">
+              <div class="ed-quote-stars" role="img" aria-label="5 out of 5 stars">
                 ★★★★★
               </div>
             </div>
-            <p style="font-size: 0.88rem; font-style: italic; color: var(--foreground); line-height: 1.6; margin-bottom: 1.5rem;">
+            <p class="ed-quote-text">
               "${item.text}"
             </p>
           </div>
-          <div style="border-top: 1px solid var(--border); padding-top: 1rem;">
-            <div style="font-weight: 800; color: var(--foreground); font-size: 0.9rem; font-family: var(--font-heading);">${item.name}</div>
-            <div style="font-size: 0.75rem; color: var(--ink-3); font-weight: 500;">${item.role}</div>
+          <div class="ed-quote-author">
+            <div class="ed-quote-name">${item.name}</div>
+            <div class="ed-quote-role">${item.role}</div>
           </div>
         </div>
       `;
@@ -4805,10 +5287,18 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  let lastBadgesLayoutIsMobile = window.innerWidth <= 768;
   window.addEventListener("resize", () => {
     updateTestimonialsSlide();
-    if (typeof renderProjectsFullView === "function" && projectsFullView && projectsFullView.classList.contains("active")) renderProjectsFullView();
-    if (typeof renderBadgesFullView === "function" && certFullView && certFullView.classList.contains("active") && activeCertTab === "badges") renderBadgesFullView(true);
+    const nowMobile = window.innerWidth <= 768;
+    const crossedBreakpoint = nowMobile !== lastBadgesLayoutIsMobile;
+    lastBadgesLayoutIsMobile = nowMobile;
+    if (crossedBreakpoint && typeof renderProjectsFullView === "function" && projectsFullView && projectsFullView.classList.contains("active")) {
+      renderProjectsFullView();
+    }
+    if (crossedBreakpoint && badgeAnimationPhase === 'RESOLVED' && typeof renderBadgesFullView === "function" && certFullView && certFullView.classList.contains("active") && activeCertTab === "badges") {
+      renderBadgesFullView(true);
+    }
   });
 
   initTestimonialsTrack();
@@ -5597,6 +6087,171 @@ function initMobileCardSwipeEngines() {
   updateStrengthsReelStack();
   initStrengthsRolodexGesture();
 }
+
+// One-click email copy pill for closing poster contact section
+window.copyContactEmail = (btn) => {
+  const email = "nitishkashyapr8@gmail.com";
+  const statusEl = btn ? btn.querySelector(".ed-copy-status") : null;
+  const markCopied = () => {
+    if (statusEl) statusEl.textContent = "Copied ✓";
+    if (btn) btn.classList.add("is-copied");
+    setTimeout(() => {
+      if (statusEl) statusEl.textContent = "Copy";
+      if (btn) btn.classList.remove("is-copied");
+    }, 2200);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(email).then(markCopied).catch(markCopied);
+  } else {
+    const ta = document.createElement("textarea");
+    ta.value = email;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+    markCopied();
+  }
+};
+
+// Keep hero scene indicator pill synced with active theme scene
+(function syncHeroScenePill() {
+  const update = () => {
+    const el = document.getElementById("heroActiveSceneName");
+    if (!el) return;
+    const t = document.documentElement.getAttribute("data-theme") || "dark";
+    const s = (window.THEME_SCENE_NAMES && window.THEME_SCENE_NAMES[t]) || t;
+    el.textContent = s;
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", update, { once: true });
+  } else {
+    update();
+  }
+  new MutationObserver(update).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+})();
+
+// Executive Monograph Enhancements:
+// 1. Orvante-style scroll-linked manifesto word reveal (passive rAF, reduced-motion safe)
+// 2. Hero entrance .is-in release so animations never clash with hover/parallax
+// 3. Subtle desktop portrait parallax
+(function initMonographMotion() {
+  const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isMotionPaused = () => prefersReduced || document.documentElement.getAttribute("data-motion") === "paused";
+
+  const setupHeroRelease = () => {
+    const heroCopy = document.querySelector(".mono-hero-copy");
+    const portraitFrame = document.querySelector(".mono-portrait-frame");
+    const release = () => {
+      if (heroCopy) heroCopy.classList.add("is-in");
+      if (portraitFrame) portraitFrame.classList.add("is-in");
+    };
+    if (isMotionPaused()) {
+      release();
+    } else {
+      setTimeout(release, 1650);
+    }
+  };
+
+  const setupManifestoReveal = () => {
+    const block = document.querySelector("[data-manifesto-reveal]");
+    if (!block) return;
+
+    const rawText = (block.textContent || "").replace(/\s+/g, " ").trim();
+    if (!rawText) return;
+    const words = rawText.split(" ");
+    block.innerHTML = words
+      .map((w) => `<span class="manifesto-word">${w.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</span>`)
+      .join(" ");
+
+    const spans = Array.from(block.querySelectorAll(".manifesto-word"));
+    if (!spans.length) return;
+
+    const lightAll = () => {
+      spans.forEach((s) => {
+        s.style.opacity = "1";
+        s.classList.add("is-lit");
+      });
+    };
+
+    if (isMotionPaused()) {
+      lightAll();
+      return;
+    }
+
+    let rafId = null;
+    const update = () => {
+      rafId = null;
+      if (isMotionPaused()) {
+        lightAll();
+        return;
+      }
+      const rect = block.getBoundingClientRect();
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      const startY = vh * 0.94;
+      const endY = vh * 0.52;
+      const progress = Math.max(0, Math.min(1, (startY - rect.top) / Math.max(1, startY - endY)));
+      const total = spans.length;
+      const feather = 2.8;
+
+      for (let i = 0; i < total; i++) {
+        const wordPos = i / Math.max(1, total - 1);
+        const lit = Math.max(0, Math.min(1, (progress * (total + feather) - i) / feather));
+        const op = wordPos <= 1 ? (0.42 + 0.58 * lit) : 1;
+        spans[i].style.opacity = op.toFixed(3);
+      }
+    };
+
+    const schedule = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+    new MutationObserver(schedule).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-motion"]
+    });
+  };
+
+  const setupPortraitParallax = () => {
+    const col = document.querySelector(".mono-hero-portrait-col");
+    if (!col || isMotionPaused()) return;
+    if (window.matchMedia && !window.matchMedia("(min-width: 941px)").matches) return;
+
+    let rafId = null;
+    const update = () => {
+      rafId = null;
+      if (isMotionPaused() || window.innerWidth <= 940) {
+        col.style.transform = "";
+        return;
+      }
+      const y = Math.min(28, Math.max(-28, (window.scrollY || 0) * 0.05));
+      col.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
+    };
+    const schedule = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", schedule, { passive: true });
+  };
+
+  const init = () => {
+    setupHeroRelease();
+    setupManifestoReveal();
+    setupPortraitParallax();
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init, { once: true });
+  } else {
+    init();
+  }
+})();
 
 // Guarantee smooth scroll to section hash on initial load or back navigation
 window.addEventListener("load", () => {
