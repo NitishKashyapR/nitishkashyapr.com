@@ -108,7 +108,7 @@ if ("serviceWorker" in navigator) {
       breeze:   { dot: "rgba(13, 104, 140, 0.56)",  line: "rgba(13, 104, 140, 0.14)",  poly: "rgba(13, 104, 140, 0.018)",  ray: "13, 104, 140" },
       sage:     { dot: "rgba(42, 94, 58, 0.56)",    line: "rgba(42, 94, 58, 0.14)",    poly: "rgba(42, 94, 58, 0.018)",    ray: "42, 94, 58" },
       slate:    { dot: "rgba(138, 176, 204, 0.64)", line: "rgba(138, 176, 204, 0.16)", poly: "rgba(138, 176, 204, 0.022)", ray: "138, 176, 204" },
-      meadow:   { dot: "rgba(53, 100, 42, 0.56)",   line: "rgba(53, 100, 42, 0.14)",   poly: "rgba(53, 100, 42, 0.018)",   ray: "53, 100, 42" }
+      meadow:   { dot: "rgba(216, 132, 136, 0.56)", line: "rgba(228, 191, 151, 0.14)", poly: "rgba(154, 42, 72, 0.025)", ray: "216, 132, 136" }
     };
 
     function rebuildGlowSprite() {
@@ -218,7 +218,7 @@ if ("serviceWorker" in navigator) {
         }
       }
 
-      const isDarkTheme = ["dark", "ocean", "forge", "slate"].includes(
+      const isDarkTheme = ["dark", "ocean", "forge", "slate", "meadow"].includes(
         document.documentElement.getAttribute("data-theme") || "dark"
       );
       const scrollPhase = currentScrollY * 0.0014;
@@ -813,7 +813,7 @@ const THEME_LABELS = {
   breeze: "Glacial Mist",
   sage: "Botanical Sage",
   slate: "Nordic Concrete",
-  meadow: "Eucalyptus Cream"
+  meadow: "Bordeaux Velvet"
 };
 
 // 24-Hour Automatic Theme Changer Engine (Indian Standard Time - IST 12:00 Midnight)
@@ -1919,7 +1919,7 @@ const PORTFOLIO_DATA = {
     name: "Nitish Kashyap R",
     // TEMPORARILY HIDDEN: title: "MBA (HR) Student | Open to HR Internships",
     title: "Human Resources Intern at iEnergizer | MBA (HR) Student",
-    email: "nitishkashyapr8@gmail.com",
+    email: "nitishkashyapr4@gmail.com",
     location: "Tumkur / Bengaluru, Karnataka, India",
     linkedin: "https://www.linkedin.com/in/nitishkashyapr",
     github: "https://github.com/NitishKashyapR",
@@ -6090,7 +6090,7 @@ function initMobileCardSwipeEngines() {
 
 // One-click email copy pill for closing poster contact section
 window.copyContactEmail = (btn) => {
-  const email = "nitishkashyapr8@gmail.com";
+  const email = "nitishkashyapr4@gmail.com";
   const statusEl = btn ? btn.querySelector(".ed-copy-status") : null;
   const markCopied = () => {
     if (statusEl) statusEl.textContent = "Copied ✓";
@@ -6264,4 +6264,152 @@ window.addEventListener("load", () => {
     }
   }
 });
+
+// 13-Theme Signature Cursive Writer:
+// Loads the active theme's unique cursive font and replays a fast left-to-right
+// slanted fountain-pen writing animation on initial load & every theme switch.
+(function initThemeSignatureWriter() {
+  const THEME_SIGNATURE_FONTS = {
+    dark: { family: "Great Vibes", weight: "400" },
+    light: { family: "Parisienne", weight: "400" },
+    ocean: { family: "Alex Brush", weight: "400" },
+    sunrise: { family: "Sacramento", weight: "400" },
+    lavender: { family: "Pinyon Script", weight: "400" },
+    bloom: { family: "MonteCarlo", weight: "400" },
+    forge: { family: "Kaushan Script", weight: "400" },
+    breeze: { family: "Niconne", weight: "400" },
+    slate: { family: "Bad Script", weight: "400" },
+    meadow: { family: "Style Script", weight: "400" },
+    dune: { family: "Marck Script", weight: "400" },
+    platinum: { family: "Petit Formal Script", weight: "400" },
+    sage: { family: "Satisfy", weight: "400" }
+  };
+
+  const prefersReduced = () =>
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  let runToken = 0;
+  let clearTimer = null;
+  let lastTheme = null;
+  let contactWrittenOnce = false;
+
+  const waitForThemeFont = (theme) => {
+    const spec = THEME_SIGNATURE_FONTS[theme] || THEME_SIGNATURE_FONTS.light;
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    const loadPromise = document.fonts
+      .load(`${spec.weight} 64px "${spec.family}"`, "Nitish Kashyap R Let's talk.")
+      .catch(() => {});
+    const cap = new Promise((resolve) => setTimeout(resolve, 320));
+    return Promise.race([loadPromise, cap]);
+  };
+
+  const isInViewport = (el) => {
+    if (!el) return false;
+    const r = el.getBoundingClientRect();
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    return r.bottom > 0 && r.top < vh;
+  };
+
+  const playWriting = (includeContact) => {
+    const heroLines = Array.from(document.querySelectorAll(".mono-hero-title .hero-line-inner"));
+    const contactEl = document.querySelector(".ed-contact-headline");
+    const theme = document.documentElement.getAttribute("data-theme") || "dark";
+
+    if (!heroLines.length && !contactEl) return;
+
+    const myToken = ++runToken;
+    if (clearTimer) {
+      clearTimeout(clearTimer);
+      clearTimer = null;
+    }
+
+    if (prefersReduced()) {
+      heroLines.forEach((el) => el.classList.remove("is-writing", "is-writing-prep"));
+      if (contactEl) contactEl.classList.remove("is-writing", "is-writing-prep");
+      return;
+    }
+
+    // Hold cleanly while incoming font resolves (capped at 320ms so never blank)
+    heroLines.forEach((el) => {
+      el.classList.remove("is-writing");
+      el.classList.add("is-writing-prep");
+    });
+    const animateContact = Boolean(includeContact && contactEl && isInViewport(contactEl));
+    if (animateContact) {
+      contactEl.classList.remove("is-writing");
+      contactEl.classList.add("is-writing-prep");
+    }
+
+    waitForThemeFont(theme).then(() => {
+      if (myToken !== runToken) return;
+      requestAnimationFrame(() => {
+        if (myToken !== runToken) return;
+        requestAnimationFrame(() => {
+          if (myToken !== runToken) return;
+          heroLines.forEach((el) => {
+            el.classList.remove("is-writing-prep");
+            el.classList.add("is-writing");
+          });
+          if (animateContact) {
+            contactEl.classList.remove("is-writing-prep");
+            contactEl.classList.add("is-writing");
+          }
+          // Release mask-image cleanly once the fast signature completes (~1160ms)
+          clearTimer = setTimeout(() => {
+            if (myToken !== runToken) return;
+            heroLines.forEach((el) => el.classList.remove("is-writing", "is-writing-prep"));
+            if (contactEl) contactEl.classList.remove("is-writing", "is-writing-prep");
+          }, 1360);
+        });
+      });
+    });
+  };
+
+  const setup = () => {
+    lastTheme = document.documentElement.getAttribute("data-theme") || "dark";
+    playWriting(false);
+
+    // Trigger "Let's talk." handwriting once on scroll-in
+    const contactEl = document.querySelector(".ed-contact-headline");
+    if (contactEl && "IntersectionObserver" in window && !prefersReduced()) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting && !contactWrittenOnce) {
+              contactWrittenOnce = true;
+              const t = document.documentElement.getAttribute("data-theme") || "dark";
+              waitForThemeFont(t).then(() => {
+                contactEl.classList.remove("is-writing", "is-writing-prep");
+                requestAnimationFrame(() => {
+                  contactEl.classList.add("is-writing");
+                  setTimeout(() => contactEl.classList.remove("is-writing"), 820);
+                });
+              });
+              io.disconnect();
+            }
+          }
+        },
+        { threshold: 0.25 }
+      );
+      io.observe(contactEl);
+    }
+
+    // Watch EVERY data-theme change (button click, picker, midnight switch)
+    new MutationObserver(() => {
+      const nextTheme = document.documentElement.getAttribute("data-theme") || "dark";
+      if (nextTheme === lastTheme) return;
+      lastTheme = nextTheme;
+      playWriting(true);
+    }).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"]
+    });
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", setup, { once: true });
+  } else {
+    setup();
+  }
+})();
 

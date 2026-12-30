@@ -23,5 +23,5 @@ Pure HTML5, Vanilla CSS, and Vanilla JavaScript static site deployed via GitHub 
 - `llms.txt`, `llms-full.txt`, `sitemap.xml`, `robots.txt` — crawler & AI indexing metadata
 
 ## Contact
-- Email: nitishkashyapr8@gmail.com
+- Email: nitishkashyapr4@gmail.com
 - Live Website: https://nitishkashyapr.github.io/nitishkashyapr.com/

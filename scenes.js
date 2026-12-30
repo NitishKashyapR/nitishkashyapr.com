@@ -21,10 +21,10 @@
       dark: true
     },
     light: {
-      name: "Ink Contours",
-      accent: [140, 98, 57],
-      secondary: [46, 42, 37],
-      deep: [180, 148, 112],
+      name: "Sunlit Atrium",
+      accent: [168, 118, 62],
+      secondary: [52, 46, 39],
+      deep: [212, 174, 120],
       dark: false
     },
     ocean: {
@@ -56,7 +56,7 @@
       dark: false
     },
     platinum: {
-      name: "Brushed Matrix",
+      name: "Chrome Louvers",
       accent: [82, 96, 114],
       secondary: [148, 163, 184],
       deep: [47, 56, 69],
@@ -77,7 +77,7 @@
       dark: true
     },
     breeze: {
-      name: "Glacial Prism",
+      name: "Arctic Icefall",
       accent: [26, 135, 176],
       secondary: [120, 184, 210],
       deep: [13, 104, 140],
@@ -98,11 +98,11 @@
       dark: true
     },
     meadow: {
-      name: "Kinetic Mobile",
-      accent: [75, 130, 61],
-      secondary: [140, 178, 126],
-      deep: [196, 164, 58],
-      dark: false
+      name: "Velvet Eclipse",
+      accent: [216, 132, 136],
+      secondary: [228, 191, 151],
+      deep: [148, 36, 66],
+      dark: true
     }
   };
 
@@ -129,6 +129,207 @@
     gctx.fillStyle = g;
     gctx.fillRect(0, 0, size, size);
     return c;
+  }
+
+  // Offscreen soft diamond-facet crystal bokeh sprite (breeze — Arctic Icefall)
+  function createDiamondFacetSprite(rgb, coreAlpha, edgeAlpha) {
+    const size = 128;
+    const c = document.createElement("canvas");
+    c.width = size;
+    c.height = size;
+    const gctx = c.getContext("2d");
+    const cx = size * 0.5;
+    const cy = size * 0.5;
+
+    // Soft outer optical halo
+    const halo = gctx.createRadialGradient(cx, cy, 2, cx, cy, size * 0.48);
+    halo.addColorStop(0, rgba(rgb, coreAlpha * 0.42));
+    halo.addColorStop(0.55, rgba(rgb, coreAlpha * 0.14));
+    halo.addColorStop(1, rgba(rgb, 0));
+    gctx.fillStyle = halo;
+    gctx.fillRect(0, 0, size, size);
+
+    // Layered soft-focus rotated diamond facets (no dynamic filter: blur)
+    const passes = [
+      { scale: 1.12, alpha: 0.22 },
+      { scale: 1.0, alpha: 0.36 },
+      { scale: 0.88, alpha: 0.5 }
+    ];
+    for (let p = 0; p < passes.length; p++) {
+      const rw = size * 0.28 * passes[p].scale;
+      const rh = size * 0.36 * passes[p].scale;
+      gctx.beginPath();
+      gctx.moveTo(cx, cy - rh);
+      gctx.lineTo(cx + rw, cy);
+      gctx.lineTo(cx, cy + rh);
+      gctx.lineTo(cx - rw, cy);
+      gctx.closePath();
+      gctx.fillStyle = rgba(rgb, coreAlpha * passes[p].alpha);
+      gctx.fill();
+      if (p === 1) {
+        gctx.strokeStyle = rgba([255, 255, 255], edgeAlpha);
+        gctx.lineWidth = 1.6;
+        gctx.stroke();
+      }
+    }
+
+    // Crisp diagonal internal ice-refraction facet split
+    gctx.beginPath();
+    gctx.moveTo(cx, cy - size * 0.35);
+    gctx.lineTo(cx + size * 0.27, cy);
+    gctx.lineTo(cx, cy + size * 0.08);
+    gctx.lineTo(cx - size * 0.27, cy);
+    gctx.closePath();
+    gctx.fillStyle = rgba([255, 255, 255], coreAlpha * 0.45);
+    gctx.fill();
+    gctx.strokeStyle = rgba(rgb, edgeAlpha * 0.32);
+    gctx.lineWidth = 1.0;
+    gctx.beginPath();
+    gctx.moveTo(cx, cy - size * 0.35);
+    gctx.lineTo(cx, cy + size * 0.35);
+    gctx.stroke();
+    return c;
+  }
+
+  // Offscreen softly blurred botanical leaf-shadow sprite (light — Sunlit Atrium)
+  function createLeafShadowSprite(rgb, variant) {
+    const w = 360;
+    const h = 360;
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const gctx = c.getContext("2d");
+
+    const drawBranchCluster = (sx, sy, ox, oy, a) => {
+      gctx.save();
+      gctx.translate(ox, oy);
+      gctx.scale(sx, sy);
+      gctx.fillStyle = rgba(rgb, a);
+      gctx.strokeStyle = rgba(rgb, a * 0.85);
+      gctx.lineCap = "round";
+
+      if (variant === 0) {
+        // Upper-right overhanging courtyard olive/ficus branch
+        gctx.lineWidth = 5;
+        gctx.beginPath();
+        gctx.moveTo(w + 20, -10);
+        gctx.quadraticCurveTo(w * 0.64, h * 0.24, w * 0.26, h * 0.66);
+        gctx.stroke();
+
+        gctx.lineWidth = 3;
+        gctx.beginPath();
+        gctx.moveTo(w * 0.72, h * 0.16);
+        gctx.quadraticCurveTo(w * 0.44, h * 0.12, w * 0.22, h * 0.22);
+        gctx.moveTo(w * 0.52, h * 0.36);
+        gctx.quadraticCurveTo(w * 0.66, h * 0.56, w * 0.56, h * 0.82);
+        gctx.stroke();
+
+        const leaves = [
+          [w * 0.84, h * 0.08, 44, 15, -2.55],
+          [w * 0.74, h * 0.18, 52, 17, 2.7],
+          [w * 0.64, h * 0.14, 46, 15, -2.8],
+          [w * 0.52, h * 0.16, 48, 16, 2.88],
+          [w * 0.38, h * 0.16, 42, 14, -2.92],
+          [w * 0.26, h * 0.22, 40, 12, 2.95],
+          [w * 0.58, h * 0.3, 56, 19, 2.35],
+          [w * 0.46, h * 0.42, 54, 18, -2.1],
+          [w * 0.56, h * 0.5, 48, 16, 1.85],
+          [w * 0.62, h * 0.64, 52, 17, 1.65],
+          [w * 0.56, h * 0.78, 44, 14, 1.55],
+          [w * 0.38, h * 0.54, 50, 17, 2.25],
+          [w * 0.29, h * 0.66, 46, 15, 2.48]
+        ];
+        for (const [lx, ly, rx, ry, rot] of leaves) {
+          gctx.save();
+          gctx.translate(lx, ly);
+          gctx.rotate(rot);
+          gctx.beginPath();
+          gctx.moveTo(-rx, 0);
+          gctx.quadraticCurveTo(0, -ry * 1.45, rx, 0);
+          gctx.quadraticCurveTo(0, ry * 1.45, -rx, 0);
+          gctx.closePath();
+          gctx.fill();
+          gctx.restore();
+        }
+      } else {
+        // Lower-left soft botanical frond shadow silhouette
+        gctx.lineWidth = 4.5;
+        gctx.beginPath();
+        gctx.moveTo(-16, h + 16);
+        gctx.quadraticCurveTo(w * 0.28, h * 0.72, w * 0.72, h * 0.34);
+        gctx.stroke();
+
+        const leaves = [
+          [w * 0.16, h * 0.82, 58, 22, -0.95],
+          [w * 0.26, h * 0.7, 62, 21, -0.45],
+          [w * 0.38, h * 0.64, 54, 19, -1.18],
+          [w * 0.46, h * 0.52, 56, 18, -0.35],
+          [w * 0.56, h * 0.46, 50, 16, -1.02],
+          [w * 0.68, h * 0.36, 46, 14, -0.68],
+          [w * 0.12, h * 0.62, 52, 18, -1.42],
+          [w * 0.34, h * 0.84, 50, 17, -0.22]
+        ];
+        for (const [lx, ly, rx, ry, rot] of leaves) {
+          gctx.save();
+          gctx.translate(lx, ly);
+          gctx.rotate(rot);
+          gctx.beginPath();
+          gctx.moveTo(-rx, 0);
+          gctx.quadraticCurveTo(0, -ry * 1.5, rx, 0);
+          gctx.quadraticCurveTo(0, ry * 1.5, -rx, 0);
+          gctx.closePath();
+          gctx.fill();
+          gctx.restore();
+        }
+      }
+      gctx.restore();
+    };
+
+    // Multi-pass offset optical penumbra (authentic soft sunlight shadow without ctx.filter)
+    const rings = [
+      { r: 16, s: 1.04, a: 0.045, n: 8 },
+      { r: 9, s: 1.015, a: 0.08, n: 6 },
+      { r: 3.5, s: 1.0, a: 0.16, n: 4 }
+    ];
+    for (const ring of rings) {
+      for (let i = 0; i < ring.n; i++) {
+        const ang = (i / ring.n) * Math.PI * 2;
+        drawBranchCluster(
+          ring.s,
+          ring.s,
+          Math.cos(ang) * ring.r,
+          Math.sin(ang) * ring.r,
+          ring.a
+        );
+      }
+    }
+    drawBranchCluster(1.0, 1.0, 0, 0, 0.24);
+    return c;
+  }
+
+  // Smooth organic watercolor blob path (meadow — Painted Canopy)
+  function traceOrganicBlob(ctx, cx, cy, rx, ry, seed, time, wobble, pts = 16) {
+    const coords = [];
+    for (let i = 0; i < pts; i++) {
+      const a = (i / pts) * Math.PI * 2;
+      const mod =
+        1 +
+        wobble * Math.sin(a * 2 + time * 0.28 + seed) +
+        wobble * 0.65 * Math.cos(a * 3 - time * 0.22 + seed * 1.73) +
+        wobble * 0.35 * Math.sin(a * 5 + time * 0.19 + seed * 2.91);
+      coords.push([cx + Math.cos(a) * rx * mod, cy + Math.sin(a) * ry * mod]);
+    }
+    ctx.beginPath();
+    const startX = (coords[pts - 1][0] + coords[0][0]) * 0.5;
+    const startY = (coords[pts - 1][1] + coords[0][1]) * 0.5;
+    ctx.moveTo(startX, startY);
+    for (let i = 0; i < pts; i++) {
+      const next = coords[(i + 1) % pts];
+      const midX = (coords[i][0] + next[0]) * 0.5;
+      const midY = (coords[i][1] + next[1]) * 0.5;
+      ctx.quadraticCurveTo(coords[i][0], coords[i][1], midX, midY);
+    }
+    ctx.closePath();
   }
 
   function injectSpotlightStyles() {
@@ -443,6 +644,14 @@
           [1, 0]
         ])
       };
+      if (theme === "breeze") {
+        spriteCache.diamondWhite = createDiamondFacetSprite([255, 255, 255], 0.85, 0.92);
+        spriteCache.diamondCyan = createDiamondFacetSprite(meta.secondary, 0.68, 0.78);
+        spriteCache.diamondAccent = createDiamondFacetSprite(meta.accent, 0.52, 0.65);
+      } else if (theme === "light") {
+        spriteCache.leafShadowTop = createLeafShadowSprite(meta.secondary, 0);
+        spriteCache.leafShadowBot = createLeafShadowSprite(meta.secondary, 1);
+      }
     };
 
     const drawSprite = (sprite, x, y, radius, alpha) => {
@@ -493,19 +702,20 @@
           });
         }
       } else if (theme === "light") {
-        // Archival ink motes floating over liquid-ink contour ribbons
-        const d = mobile ? 18 : 34;
+        // Sunlit Atrium: warm golden dust motes drifting across the room (clipped to sunbeams!)
+        const d = mobile ? 34 : 68;
         for (let i = 0; i < d; i++) {
-          const depth = rand(0.25, 1);
+          const depth = rand(0.28, 1);
           entities.push({
             x: rand(0, W),
             y: rand(0, H),
-            r: 1.0 + depth * 2.2,
-            vx: rand(-0.12, 0.16),
-            vy: rand(-0.18, -0.04),
+            r: 0.95 + depth * 2.1,
+            vx: rand(0.08, 0.28) * (0.5 + depth * 0.5),
+            vy: rand(-0.22, 0.14) * (0.45 + depth * 0.6),
             depth,
             phase: rand(0, Math.PI * 2),
-            alpha: rand(0.08, 0.22)
+            twinkle: rand(0.9, 2.3),
+            alpha: rand(0.45, 0.9) * (0.45 + depth * 0.55)
           });
         }
       } else if (theme === "ocean") {
@@ -635,16 +845,25 @@
           });
         }
       } else if (theme === "platinum") {
-        // Diagonal brushed-titanium light sweep planes
-        const n = mobile ? 3 : 5;
-        for (let i = 0; i < n; i++) {
+        // Chrome Louvers: sculptural layered diagonal brushed-aluminum & frosted-glass ribbons
+        const diag = Math.hypot(W, H);
+        const count = mobile ? 6 : 9;
+        for (let i = 0; i < count; i++) {
+          const frac = i / Math.max(1, count - 1) - 0.5;
+          const depth = 0.42 + (i % 3) * 0.28;
           entities.push({
-            x: (i / n) * (W + H * 0.5) - H * 0.3,
-            speed: rand(0.45, 0.9),
-            width: rand(95, 220),
-            alpha: rand(0.045, 0.095)
+            offset: frac * diag * 0.88,
+            baseWidth: (mobile ? 56 : 74) + (i % 3) * (mobile ? 28 : 42),
+            depth,
+            phase: i * 1.15 + rand(0, 0.6),
+            speed: 0.22 + (i % 3) * 0.08,
+            sheenPos: rand(-0.45, 0.45),
+            sheenSpeed: rand(0.07, 0.15) * (i % 2 === 0 ? 1 : -1),
+            brushed: i % 2 === 0,
+            alpha: 0.58 + depth * 0.4
           });
         }
+        entities.sort((a, b) => a.depth - b.depth);
       } else if (theme === "bloom") {
         // Silk Guilloché: sculptural couture Lissajous/rose thread loops
         const baseScale = Math.min(W, H);
@@ -726,36 +945,46 @@
           });
         }
       } else if (theme === "breeze") {
-        // Geometric ice-crystal prisms (mid/near) + soft snow depth (far/mid)
-        const n = mobile ? 14 : 26;
-        for (let i = 0; i < n; i++) {
-          const depth = rand(0.35, 1);
-          entities.push({
-            x: rand(0, W),
-            y: rand(0, H),
-            r: (mobile ? 5 : 6) + depth * 9,
-            vy: rand(0.28, 0.72) * (0.5 + depth * 0.55),
-            vx: rand(-0.22, 0.28),
-            rot: rand(0, Math.PI * 2),
-            vrot: rand(-0.012, 0.012),
-            depth,
-            phase: rand(0, Math.PI * 2),
-            sides: Math.random() > 0.45 ? 6 : 4,
-            alpha: rand(0.2, 0.44) * (0.55 + depth * 0.45)
-          });
-        }
-        const s = mobile ? 24 : 46;
-        for (let i = 0; i < s; i++) {
-          const depth = rand(0.2, 0.9);
+        // Arctic Icefall: 5 sweeping crystalline glacial silk veils
+        entities = [
+          { xFrac: 0.06, width: mobile ? 0.34 : 0.26, len: 1.06, sway: 28, speed: 0.2,  phase: 0.3, depth: 0.58, alpha: 0.56 },
+          { xFrac: 0.27, width: mobile ? 0.38 : 0.29, len: 0.96, sway: 34, speed: -0.17, phase: 1.8, depth: 0.78, alpha: 0.64 },
+          { xFrac: 0.50, width: mobile ? 0.34 : 0.24, len: 0.88, sway: 26, speed: 0.24, phase: 3.1, depth: 0.52, alpha: 0.46 },
+          { xFrac: 0.72, width: mobile ? 0.40 : 0.30, len: 1.04, sway: 36, speed: -0.21, phase: 4.2, depth: 0.88, alpha: 0.68 },
+          { xFrac: 0.91, width: mobile ? 0.32 : 0.25, len: 0.98, sway: 24, speed: 0.16, phase: 5.4, depth: 0.66, alpha: 0.54 }
+        ];
+        // Layered soft-focus diamond-facet refraction bokeh
+        const bokehCount = mobile ? 9 : 16;
+        for (let i = 0; i < bokehCount; i++) {
+          const depth = rand(0.32, 1);
           secondaryEntities.push({
             x: rand(0, W),
             y: rand(0, H),
-            r: 1.4 + depth * 3.4,
-            vy: rand(0.35, 0.95) * (0.45 + depth * 0.6),
-            vx: rand(-0.24, 0.24),
+            r: (mobile ? 26 : 36) + depth * (mobile ? 48 : 74),
+            vx: rand(-0.14, 0.22) * (0.5 + depth * 0.5),
+            vy: rand(-0.22, -0.05) * (0.45 + depth * 0.6),
+            rot: rand(-0.35, 0.35),
+            vrot: rand(-0.08, 0.08),
             depth,
             phase: rand(0, Math.PI * 2),
-            alpha: rand(0.16, 0.36) * depth
+            kind: i % 3, // 0: white, 1: cyan, 2: accent
+            alpha: rand(0.24, 0.52) * (0.55 + depth * 0.45)
+          });
+        }
+        // Gentle rising ice-mist shimmer glints
+        const mistCount = mobile ? 26 : 48;
+        for (let i = 0; i < mistCount; i++) {
+          const depth = rand(0.25, 1);
+          ripples.push({
+            x: rand(0, W),
+            y: rand(0, H),
+            r: 0.9 + depth * 1.9,
+            vx: rand(-0.16, 0.2),
+            vy: rand(-0.48, -0.14) * (0.45 + depth * 0.7),
+            depth,
+            phase: rand(0, Math.PI * 2),
+            twinkle: rand(1.1, 2.7),
+            alpha: rand(0.32, 0.78)
           });
         }
       } else if (theme === "sage") {
@@ -800,34 +1029,36 @@
           });
         }
       } else if (theme === "meadow") {
-        // Kinetic Mobile: Calder-inspired sculptural hanging mobiles framing outer margins cleanly
-        const s = Math.min(W, H);
-        entities = [
-          {
-            anchorX: mobile ? 0.14 : 0.085,
-            stemLen: H * (mobile ? 0.13 : 0.17),
-            barSpan: s * (mobile ? 0.24 : 0.2),
-            armDropL: s * (mobile ? 0.11 : 0.12),
-            armDropR: s * (mobile ? 0.17 : 0.18),
-            subSpan: s * (mobile ? 0.14 : 0.115),
-            phase: 0.2,
-            freq: 0.42,
-            amp: 0.1,
-            depth: 1
-          },
-          {
-            anchorX: mobile ? 0.87 : 0.905,
-            stemLen: H * (mobile ? 0.18 : 0.23),
-            barSpan: s * (mobile ? 0.22 : 0.21),
-            armDropL: s * (mobile ? 0.15 : 0.18),
-            armDropR: s * (mobile ? 0.11 : 0.12),
-            subSpan: s * (mobile ? 0.12 : 0.115),
-            phase: 2.3,
-            freq: 0.34,
-            amp: 0.09,
-            depth: 0.86
-          }
-        ];
+        // Velvet Eclipse: sculptural counter-rotating rose-gold & ruby orbital rings + champagne starlight
+        const minSide = Math.min(W, H);
+        const ringCount = mobile ? 4 : 6;
+        for (let i = 0; i < ringCount; i++) {
+          const frac = i / Math.max(1, ringCount - 1);
+          entities.push({
+            cx: 0.56 + (i % 2 === 0 ? -0.04 : 0.05),
+            cy: 0.48 + (frac - 0.5) * 0.14,
+            rx: minSide * (0.34 + frac * 0.52),
+            ry: minSide * (0.14 + frac * 0.23),
+            tilt: -0.26 + frac * 0.16,
+            speed: (i % 2 === 0 ? 1 : -1) * (0.20 + (i % 3) * 0.06),
+            phase: i * 1.15,
+            width: 0.9 + (1 - frac) * 0.85,
+            alpha: 0.18 + (1 - frac) * 0.24,
+            isGold: i % 2 === 1
+          });
+        }
+        const dustCount = mobile ? 26 : 52;
+        for (let i = 0; i < dustCount; i++) {
+          secondaryEntities.push({
+            x: Math.random(),
+            y: Math.random(),
+            r: rand(0.9, 2.3),
+            speed: rand(0.008, 0.022),
+            phase: rand(0, Math.PI * 2),
+            twinkle: rand(1.1, 2.6),
+            gold: Math.random() > 0.42
+          });
+        }
       }
     };
 
@@ -925,74 +1156,163 @@
       }
     };
 
-    // 2. light — Gallery Paper Ink: breathing radial warmth + undulating liquid-ink ribbon contours
+    // 2. light — Sunlit Atrium: architectural skylight shadow shafts + swaying corner leaf shadows + clipped dust motes
     const drawLight = (meta, dt) => {
-      // Layer 1: Soft breathing gallery paper radial warmth
-      const rWash = Math.max(W, H) * 0.56;
-      const breath = 0.9 + 0.1 * Math.sin(t * 0.28);
-      drawSprite(spriteCache.deepGlow, W * 0.2 + Math.sin(t * 0.15) * 60 + mouse.nx * 18, H * 0.26 + mouse.ny * 14, rWash * breath, 0.12);
-      drawSprite(spriteCache.accentGlow, W * 0.8 + Math.cos(t * 0.14) * 55 - mouse.nx * 16, H * 0.72 - mouse.ny * 12, rWash * 0.92, 0.09);
+      const mobile = W < 700;
+      const cols = mobile ? 2 : 3;
+      const rows = 2;
 
-      // Layer 2: Slow undulating liquid-ink contour ribbons
+      // Gentle solar drift + subtle pointer/scroll parallax
+      const driftX = Math.sin(t * 0.11) * W * 0.026 + mouse.nx * 18 - smoothScroll * 0.014;
+      const driftY = Math.cos(t * 0.09) * H * 0.015 + mouse.ny * 10;
+
+      const topY = -H * 0.06;
+      const botY = H * 1.06;
+      const topLeftX = W * (mobile ? -0.02 : 0.05) + driftX;
+      const topRightX = W * (mobile ? 0.82 : 0.78) + driftX;
+      const botLeftX = W * (mobile ? 0.22 : 0.26) + driftX * 1.18;
+      const botRightX = W * (mobile ? 1.14 : 1.08) + driftX * 1.18;
+
+      const quadPt = (u, v) => {
+        const lx = topLeftX + (botLeftX - topLeftX) * v;
+        const rx = topRightX + (botRightX - topRightX) * v;
+        const y = topY + (botY - topY) * v + driftY * (0.35 + 0.65 * v);
+        return [lx + (rx - lx) * u, y];
+      };
+
+      const mullionU = mobile ? 0.065 : 0.052;
+      const transomV = 0.078;
+      const panes = [];
+      for (let r = 0; r < rows; r++) {
+        const v0 = r / rows + (r > 0 ? transomV * 0.5 : 0);
+        const v1 = (r + 1) / rows - (r < rows - 1 ? transomV * 0.5 : 0);
+        for (let c = 0; c < cols; c++) {
+          const u0 = c / cols + (c > 0 ? mullionU * 0.5 : 0);
+          const u1 = (c + 1) / cols - (c < cols - 1 ? mullionU * 0.5 : 0);
+          panes.push([
+            quadPt(u0, v0),
+            quadPt(u1, v0),
+            quadPt(u1, v1),
+            quadPt(u0, v1)
+          ]);
+        }
+      }
+
+      const tracePane = (q, inset = 0) => {
+        // Compute centroid for slight penumbra expansion/contraction
+        const cx = (q[0][0] + q[1][0] + q[2][0] + q[3][0]) * 0.25;
+        const cy = (q[0][1] + q[1][1] + q[2][1] + q[3][1]) * 0.25;
+        const s = 1 - inset;
+        const p0x = cx + (q[0][0] - cx) * s;
+        const p0y = cy + (q[0][1] - cy) * s;
+        ctx.moveTo(p0x, p0y);
+        for (let i = 1; i < 4; i++) {
+          ctx.lineTo(cx + (q[i][0] - cx) * s, cy + (q[i][1] - cy) * s);
+        }
+        ctx.closePath();
+      };
+
+      // Layer 1: Warm gallery shadow field with skylight panes cut out (soft double-pass penumbra!)
       ctx.save();
-      ctx.lineCap = "round";
-      const ribbonCount = 7;
-      for (let r = 0; r < ribbonCount; r++) {
-        const baseY = H * (0.1 + r * 0.13);
-        const isPrimary = r % 2 === 0;
-        const col = isPrimary ? meta.accent : meta.secondary;
-        const scrollShift = smoothScroll * (0.015 + r * 0.004);
+      const shadowOuterGrad = ctx.createLinearGradient(0, 0, W, H);
+      shadowOuterGrad.addColorStop(0, rgba(meta.secondary, 0.085));
+      shadowOuterGrad.addColorStop(0.55, rgba(meta.secondary, 0.11));
+      shadowOuterGrad.addColorStop(1, rgba(meta.secondary, 0.145));
+
+      // Outer shadow pass (wider mullions -> soft penumbra transition)
+      ctx.beginPath();
+      ctx.rect(-10, -10, W + 20, H + 20);
+      for (const q of panes) tracePane(q, -0.025);
+      ctx.fillStyle = shadowOuterGrad;
+      ctx.fill("evenodd");
+
+      // Crisp inner shadow core pass (gives architectural mullion bar definition)
+      ctx.beginPath();
+      ctx.rect(-10, -10, W + 20, H + 20);
+      for (const q of panes) tracePane(q, 0.025);
+      ctx.fillStyle = rgba(meta.secondary, 0.048);
+      ctx.fill("evenodd");
+      ctx.restore();
+
+      // Layer 2a: Luminous warm morning sunlight wash filling each open window pane
+      ctx.save();
+      for (let i = 0; i < panes.length; i++) {
+        const q = panes[i];
+        const pGrad = ctx.createLinearGradient(q[0][0], q[0][1], q[2][0], q[2][1]);
+        const isTop = i < cols;
+        pGrad.addColorStop(0, rgba([255, 249, 232], isTop ? 0.62 : 0.44));
+        pGrad.addColorStop(0.45, rgba([255, 240, 206], isTop ? 0.38 : 0.26));
+        pGrad.addColorStop(1, rgba(meta.deep, 0.12));
 
         ctx.beginPath();
-        for (let x = -24; x <= W + 24; x += 18) {
-          const dx = x - mouse.x;
-          const dy = baseY - mouse.y;
-          const dist = Math.hypot(dx, dy);
-          const ripple = dist < 240 ? Math.sin(dist * 0.018 - t * 1.4) * (1 - dist / 240) * 14 : 0;
-          const y =
-            baseY +
-            Math.sin(x * 0.0028 + t * (0.38 + r * 0.055) + r * 1.15) * (32 + r * 5) +
-            Math.cos(x * 0.0014 - t * 0.28 + scrollShift * 0.02 + r) * 22 +
-            ripple;
-          if (x === -24) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.strokeStyle = rgba(col, isPrimary ? 0.115 : 0.075);
-        ctx.lineWidth = isPrimary ? 1.8 : 0.95;
-        ctx.stroke();
+        tracePane(q, -0.02);
+        ctx.fillStyle = pGrad;
+        ctx.fill();
 
-        // Subtle companion hairline contour echo for luxury engraved feel
-        if (isPrimary) {
-          ctx.beginPath();
-          for (let x = -24; x <= W + 24; x += 24) {
-            const y =
-              baseY +
-              11 +
-              Math.sin(x * 0.0028 + t * (0.38 + r * 0.055) + r * 1.15 - 0.18) * (32 + r * 5) +
-              Math.cos(x * 0.0014 - t * 0.28 + scrollShift * 0.02 + r) * 22;
-            if (x === -24) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          }
-          ctx.strokeStyle = rgba(meta.deep, 0.055);
-          ctx.lineWidth = 0.75;
-          ctx.stroke();
-        }
+        // Delicate warm optical edge glow lining upper-left sunlit sill
+        ctx.strokeStyle = rgba([255, 250, 235], isTop ? 0.5 : 0.32);
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(q[0][0], q[0][1]);
+        ctx.lineTo(q[1][0], q[1][1]);
+        ctx.stroke();
       }
       ctx.restore();
 
-      // Layer 3: Archival drifting dust motes
+      // Layer 2b: Warm ambient sunlight bounce glow near upper atrium entry
+      drawSprite(spriteCache.warmCore, W * 0.34 + driftX * 0.5, H * 0.02, Math.max(W, H) * 0.48, 0.22);
+      drawSprite(spriteCache.deepGlow, W * 0.62 + driftX * 0.7, H * 0.48, Math.max(W, H) * 0.54, 0.12);
+
+      // Layer 2c: Softly swaying blurred botanical leaf-shadow silhouettes in far corners
+      if (spriteCache.leafShadowTop) {
+        const swayTop = Math.sin(t * 0.42) * 0.048 + Math.sin(t * 0.27 + 1.2) * 0.022;
+        const sizeTop = clamp(Math.min(W, H) * (mobile ? 0.58 : 0.48), 260, 480);
+        ctx.save();
+        ctx.translate(W + 18 + mouse.nx * 10, -24 + mouse.ny * 6);
+        ctx.rotate(swayTop);
+        ctx.globalAlpha = 0.26;
+        ctx.drawImage(spriteCache.leafShadowTop, -sizeTop * 0.92, -sizeTop * 0.04, sizeTop, sizeTop);
+        ctx.restore();
+      }
+      if (spriteCache.leafShadowBot) {
+        const swayBot = Math.sin(t * 0.36 + 2.1) * 0.042 + Math.cos(t * 0.22) * 0.02;
+        const sizeBot = clamp(Math.min(W, H) * (mobile ? 0.5 : 0.4), 220, 420);
+        ctx.save();
+        ctx.translate(-18 - mouse.nx * 8, H + 18 - mouse.ny * 6);
+        ctx.rotate(swayBot);
+        ctx.globalAlpha = 0.22;
+        ctx.drawImage(spriteCache.leafShadowBot, -sizeBot * 0.08, -sizeBot * 0.92, sizeBot, sizeBot);
+        ctx.restore();
+      }
+
+      // Layer 3: Sunlit dust motes glowing STRICTLY inside the sunlit window panes!
+      ctx.save();
+      ctx.beginPath();
+      for (const q of panes) tracePane(q, -0.01);
+      ctx.clip();
+
       for (const e of entities) {
-        e.x += e.vx * dt * 45;
-        e.y += e.vy * dt * 45;
-        if (e.y < -12) { e.y = H + 12; e.x = rand(0, W); }
-        if (e.x < -12) e.x = W + 12;
-        if (e.x > W + 12) e.x = -12;
-        const tw = 0.55 + 0.45 * Math.sin(t * 1.1 + e.phase);
-        ctx.fillStyle = rgba(meta.accent, e.alpha * tw);
+        e.x += e.vx * dt * 42;
+        e.y += (e.vy + Math.sin(t * 0.72 + e.phase) * 0.14) * dt * 42;
+        if (e.x > W + 16) e.x = -16;
+        if (e.y < -16) e.y = H + 16;
+        if (e.y > H + 16) e.y = -16;
+
+        const tw = 0.38 + 0.62 * Math.pow(0.5 + 0.5 * Math.sin(t * e.twinkle + e.phase), 1.5);
+        const px = e.x + mouse.nx * 14 * e.depth;
+        const py = e.y + mouse.ny * 10 * e.depth;
+
+        drawSprite(spriteCache.warmCore, px, py, e.r * 3.8, e.alpha * tw * 0.58);
+        ctx.fillStyle = rgba(meta.accent, e.alpha * tw * 0.48);
         ctx.beginPath();
-        ctx.arc(e.x + mouse.nx * 10 * e.depth, e.y + mouse.ny * 8 * e.depth, e.r, 0, Math.PI * 2);
+        ctx.arc(px, py, e.r * 0.62, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = rgba([255, 252, 240], e.alpha * tw * 0.85);
+        ctx.beginPath();
+        ctx.arc(px, py, e.r * 0.34, 0, Math.PI * 2);
         ctx.fill();
       }
+      ctx.restore();
     };
 
     // 3. ocean — Pelagic Currents: bioluminescent curl-field streamlines + subtle sonar echo rings
@@ -1289,57 +1609,115 @@
       }
     };
 
-    // 7. platinum — Brushed Matrix: reactive architectural dot-matrix + diagonal brushed-titanium light sweep
+    // 7. platinum — Chrome Louvers: sculptural layered brushed-aluminum & frosted-glass kinetic louver ribbons
     const drawPlatinum = (meta, dt) => {
-      // Layer 1: Quiet studio silver glow following pointer very softly
-      drawSprite(spriteCache.secondaryGlow, mouse.x, mouse.y, Math.max(W, H) * 0.36, 0.11);
+      // Layer 1: Crisp studio skylight wash & subtle anodized depth corner
+      const glowR = Math.max(W, H) * 0.65;
+      drawSprite(spriteCache.secondaryGlow, W * 0.85 - mouse.nx * 18, H * 0.82 - mouse.ny * 12, glowR, 0.16);
+      drawSprite(spriteCache.deepGlow, W * 0.14 + mouse.nx * 22, H * 0.16 + mouse.ny * 14, glowR * 0.8, 0.06);
 
-      // Layer 2: Precision architectural dot-matrix reacting smoothly to cursor proximity
-      const gap = W < 640 ? 40 : 48;
-      const radius = 210;
-      const radiusSq = radius * radius;
-      const offsetX = -mouse.nx * 5;
-      const offsetY = -mouse.ny * 4;
+      const angle = 0.43; // Architectural diagonal slope (upper-left → lower-right)
+      const ribbonLen = Math.hypot(W, H) * 1.32;
+      const halfLen = ribbonLen * 0.5;
 
-      for (let y = gap * 0.5 + offsetY; y < H + gap; y += gap) {
-        for (let x = gap * 0.5 + offsetX; x < W + gap; x += gap) {
-          const dx = x - mouse.x;
-          const dy = y - mouse.y;
-          const dSq = dx * dx + dy * dy;
-          let r = 1.15;
-          let a = 0.16;
-          if (dSq < radiusSq) {
-            const p = 1 - Math.sqrt(dSq) / radius;
-            const eased = p * p;
-            r += eased * 2.1;
-            a += eased * 0.34;
-          }
-          ctx.fillStyle = rgba(dSq < radiusSq ? meta.deep : meta.accent, a);
-          ctx.beginPath();
-          ctx.arc(x, y, r, 0, Math.PI * 2);
-          ctx.fill();
+      // Layer 2 & 3: Rotating sculptural louver stack with parallax, cast bevel shadows & specular sweeps
+      ctx.save();
+      ctx.translate(W * 0.5, H * 0.5);
+      ctx.rotate(angle);
+
+      for (let i = 0; i < entities.length; i++) {
+        const b = entities[i];
+        // Continuous kinetic specular sweep along each aluminum blade
+        b.sheenPos += b.sheenSpeed * dt;
+        if (b.sheenPos > 0.72) b.sheenPos = -0.72;
+        if (b.sheenPos < -0.72) b.sheenPos = 0.72;
+
+        const breathe = Math.sin(t * b.speed + b.phase);
+        const glideY =
+          b.offset +
+          breathe * (18 * b.depth) +
+          mouse.ny * (22 * b.depth) -
+          (smoothScroll * 0.032 * b.depth);
+        const w = b.baseWidth * (0.9 + 0.14 * Math.sin(t * (b.speed * 0.78) + b.phase + 0.9));
+        const halfW = w * 0.5;
+
+        // 1. Soft cast bevel shadow wedge below trailing edge
+        const shadowH = w * 0.56;
+        const shGrad = ctx.createLinearGradient(0, glideY + halfW * 0.88, 0, glideY + halfW + shadowH);
+        shGrad.addColorStop(0, rgba(meta.deep, 0.115 * b.depth));
+        shGrad.addColorStop(0.55, rgba(meta.accent, 0.048 * b.depth));
+        shGrad.addColorStop(1, rgba(meta.accent, 0));
+        ctx.fillStyle = shGrad;
+        ctx.fillRect(-halfLen, glideY + halfW * 0.88, ribbonLen, shadowH);
+
+        // 2. Sculptural brushed-aluminum / frosted-glass ribbon body
+        const bodyGrad = ctx.createLinearGradient(0, glideY - halfW, 0, glideY + halfW);
+        if (b.brushed) {
+          bodyGrad.addColorStop(0, rgba([255, 255, 255], 0.68 * b.alpha));
+          bodyGrad.addColorStop(0.16, rgba([230, 235, 242], 0.42 * b.alpha));
+          bodyGrad.addColorStop(0.52, rgba(meta.secondary, 0.2 * b.alpha));
+          bodyGrad.addColorStop(0.84, rgba(meta.accent, 0.16 * b.alpha));
+          bodyGrad.addColorStop(1, rgba(meta.deep, 0.24 * b.alpha));
+        } else {
+          // Frosted architectural glass louver variant for layered depth contrast
+          bodyGrad.addColorStop(0, rgba([255, 255, 255], 0.52 * b.alpha));
+          bodyGrad.addColorStop(0.32, rgba([236, 240, 246], 0.28 * b.alpha));
+          bodyGrad.addColorStop(0.75, rgba(meta.secondary, 0.12 * b.alpha));
+          bodyGrad.addColorStop(1, rgba(meta.accent, 0.17 * b.alpha));
         }
-      }
+        ctx.fillStyle = bodyGrad;
+        ctx.fillRect(-halfLen, glideY - halfW, ribbonLen, w);
 
-      // Layer 3: Diagonal brushed-titanium light sweep planes
-      for (const b of entities) {
-        b.x += b.speed * dt * 52;
-        if (b.x > W + b.width * 2 + H * 0.45) b.x = -b.width * 2 - H * 0.4;
-        const slant = H * 0.38;
-        const g = ctx.createLinearGradient(b.x - b.width, 0, b.x + b.width, 0);
-        g.addColorStop(0, rgba(meta.secondary, 0));
-        g.addColorStop(0.45, rgba([255, 255, 255], b.alpha * 1.45));
-        g.addColorStop(0.55, rgba(meta.secondary, b.alpha * 1.1));
-        g.addColorStop(1, rgba(meta.secondary, 0));
-        ctx.fillStyle = g;
+        // 3. Moving anisotropic specular light sweep across the blade (reacts to pointer!)
+        const sheenCenter = (b.sheenPos + mouse.nx * 0.22) * ribbonLen;
+        const sheenWidth = ribbonLen * 0.22;
+        const sheenGrad = ctx.createLinearGradient(
+          sheenCenter - sheenWidth,
+          0,
+          sheenCenter + sheenWidth,
+          0
+        );
+        sheenGrad.addColorStop(0, "rgba(255, 255, 255, 0)");
+        sheenGrad.addColorStop(0.45, rgba([255, 255, 255], 0.32 * b.depth));
+        sheenGrad.addColorStop(0.55, rgba([245, 248, 252], 0.24 * b.depth));
+        sheenGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+        ctx.fillStyle = sheenGrad;
+        ctx.fillRect(sheenCenter - sheenWidth, glideY - halfW, sheenWidth * 2, w);
+
+        // 4. Micro-brushed grain hairlines inside thicker brushed aluminum blades
+        if (b.brushed && b.depth > 0.55) {
+          ctx.strokeStyle = rgba([255, 255, 255], 0.28 * b.depth);
+          ctx.lineWidth = 0.7;
+          ctx.beginPath();
+          ctx.moveTo(-halfLen, glideY - w * 0.22);
+          ctx.lineTo(halfLen, glideY - w * 0.22);
+          ctx.moveTo(-halfLen, glideY + w * 0.08);
+          ctx.lineTo(halfLen, glideY + w * 0.08);
+          ctx.stroke();
+
+          ctx.strokeStyle = rgba(meta.accent, 0.1 * b.depth);
+          ctx.beginPath();
+          ctx.moveTo(-halfLen, glideY + w * 0.28);
+          ctx.lineTo(halfLen, glideY + w * 0.28);
+          ctx.stroke();
+        }
+
+        // 5. Razor-crisp specular leading lip & anodized trailing bevel edge
+        ctx.strokeStyle = rgba([255, 255, 255], 0.78 * b.depth);
+        ctx.lineWidth = b.depth > 0.8 ? 1.5 : 1.0;
         ctx.beginPath();
-        ctx.moveTo(b.x - b.width, 0);
-        ctx.lineTo(b.x + b.width, 0);
-        ctx.lineTo(b.x + b.width - slant, H);
-        ctx.lineTo(b.x - b.width - slant, H);
-        ctx.closePath();
-        ctx.fill();
+        ctx.moveTo(-halfLen, glideY - halfW + 0.5);
+        ctx.lineTo(halfLen, glideY - halfW + 0.5);
+        ctx.stroke();
+
+        ctx.strokeStyle = rgba(meta.deep, 0.26 * b.depth);
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(-halfLen, glideY + halfW);
+        ctx.lineTo(halfLen, glideY + halfW);
+        ctx.stroke();
       }
+      ctx.restore();
     };
 
     // 8. bloom — Silk Guilloché: couture parametric Lissajous silk ribbons + subtle diamond glints
@@ -1452,67 +1830,170 @@
       }
     };
 
-    // 10. breeze — Glacial Prism: cool skylight wash + geometric ice-crystal prisms + soft snow depth
+    // 10. breeze — Arctic Icefall: sweeping crystalline glacial silk veils + diamond-facet bokeh + rising ice-mist shimmer
     const drawBreeze = (meta, dt) => {
-      // Layer 1: Cool glacial skylight wash
-      const rTop = Math.max(W, H) * 0.58;
-      drawSprite(spriteCache.secondaryGlow, W * 0.24 + mouse.nx * 18, H * 0.08, rTop, 0.22);
-      drawSprite(spriteCache.accentGlow, W * 0.78 - mouse.nx * 16, H * 0.14, rTop * 0.82, 0.1);
+      // Layer 1: Cool glacial zenith skylight + lower frost-mist horizon bed
+      const rTop = Math.max(W, H) * 0.62;
+      drawSprite(spriteCache.secondaryGlow, W * 0.22 + mouse.nx * 18, H * 0.04, rTop, 0.28);
+      drawSprite(spriteCache.accentGlow, W * 0.78 - mouse.nx * 16, H * 0.14, rTop * 0.85, 0.15);
 
-      // Layer 2: Soft snow depth spheres (far/mid)
-      for (const s of secondaryEntities) {
-        s.y += s.vy * dt * 48;
-        s.x += (s.vx + Math.sin(t * 0.75 + s.phase) * 0.28) * dt * 48;
-        if (s.y > H + 16) { s.y = -16; s.x = rand(0, W); }
-        if (s.x > W + 16) s.x = -16;
-        if (s.x < -16) s.x = W + 16;
-        drawSprite(spriteCache.secondaryGlow, s.x + mouse.nx * 12 * s.depth, s.y, s.r * 2.4, s.alpha * 0.9);
+      // Soft back-layer glacial mist glow near lower horizon
+      const mistGrad = ctx.createLinearGradient(0, H * 0.56, 0, H);
+      mistGrad.addColorStop(0, "rgba(255, 255, 255, 0)");
+      mistGrad.addColorStop(0.6, rgba([255, 255, 255], 0.34));
+      mistGrad.addColorStop(1, rgba(meta.secondary, 0.18));
+      ctx.fillStyle = mistGrad;
+      ctx.fillRect(0, H * 0.56, W, H * 0.44);
+
+      // Layer 2: Back-depth diamond-facet refraction bokeh (behind front silk veils)
+      for (const b of secondaryEntities) {
+        if (b.depth >= 0.62) continue;
+        b.x += b.vx * dt * 45;
+        b.y += b.vy * dt * 45;
+        b.rot += b.vrot * dt * 0.8;
+        if (b.y < -b.r * 1.4) { b.y = H + b.r * 1.2; b.x = rand(0, W); }
+        if (b.x < -b.r * 1.4) b.x = W + b.r * 1.2;
+        if (b.x > W + b.r * 1.4) b.x = -b.r * 1.2;
+
+        const sp = b.kind === 0 ? spriteCache.diamondWhite : b.kind === 1 ? spriteCache.diamondCyan : spriteCache.diamondAccent;
+        const pulse = 0.72 + 0.28 * Math.sin(t * 0.75 + b.phase);
+        ctx.save();
+        ctx.translate(b.x + mouse.nx * 18 * b.depth, b.y + mouse.ny * 12 * b.depth);
+        ctx.rotate(b.rot);
+        ctx.globalAlpha = b.alpha * pulse;
+        ctx.drawImage(sp, -b.r, -b.r, b.r * 2, b.r * 2);
+        ctx.restore();
       }
 
-      // Layer 3: Drifting faceted geometric ice-crystal prisms
-      for (const e of entities) {
-        e.y += e.vy * dt * 50;
-        e.x += (e.vx + Math.sin(t * 0.65 + e.phase) * 0.34) * dt * 50;
-        e.rot += e.vrot * dt * 50;
-        if (e.y > H + 26) { e.y = -26; e.x = rand(0, W); }
-        if (e.x > W + 26) e.x = -26;
-        if (e.x < -26) e.x = W + 26;
+      // Layer 3: Sweeping translucent crystalline glacial silk veils
+      const steps = W < 700 ? 18 : 26;
+      for (const v of entities) {
+        const cx = W * v.xFrac + mouse.nx * (24 * v.depth);
+        const veilW = W * v.width;
+        const veilH = H * v.len;
+        const leftPts = [];
+        const rightPts = [];
+        const creasePts = [];
 
-        const px = e.x + mouse.nx * 18 * e.depth;
-        const py = e.y + mouse.ny * 12 * e.depth;
-        const glint = 0.7 + 0.3 * Math.sin(t * 1.4 + e.phase);
-
-        ctx.save();
-        ctx.translate(px, py);
-        ctx.rotate(e.rot);
-        ctx.beginPath();
-        for (let i = 0; i < e.sides; i++) {
-          const a = (i / e.sides) * Math.PI * 2;
-          const rad = e.sides === 4 ? (i % 2 === 0 ? e.r * 1.15 : e.r * 0.65) : e.r;
-          const vx = Math.cos(a) * rad;
-          const vy = Math.sin(a) * rad;
-          if (i === 0) ctx.moveTo(vx, vy);
-          else ctx.lineTo(vx, vy);
+        for (let i = 0; i <= steps; i++) {
+          const f = i / steps;
+          const y = -28 + f * (veilH + 28);
+          const taper = 1 - f * 0.22;
+          const drift =
+            Math.sin(f * Math.PI * 1.7 + t * v.speed + v.phase) * v.sway +
+            Math.cos(f * Math.PI * 0.9 - t * v.speed * 0.65 + v.phase) * (v.sway * 0.45) +
+            f * W * 0.08;
+          const hw = veilW * 0.5 * taper * (0.86 + 0.14 * Math.sin(f * 3.1 + t * 0.3 + v.phase));
+          leftPts.push([cx + drift - hw, y]);
+          rightPts.push([cx + drift + hw, y]);
+          creasePts.push([cx + drift - hw * 0.22 + Math.sin(f * 4.5 + t * 0.45 + v.phase) * 8, y]);
         }
+
+        // Cross-silk gradient weighted vertically so icefall cascades clearly from zenith
+        const topP = leftPts[0];
+        const botP = rightPts[steps];
+        const vg = ctx.createLinearGradient(topP[0], 0, botP[0], veilH);
+        vg.addColorStop(0, rgba(meta.accent, 0.22 * v.alpha));
+        vg.addColorStop(0.28, rgba(meta.secondary, 0.26 * v.alpha));
+        vg.addColorStop(0.62, rgba([255, 255, 255], 0.34 * v.alpha));
+        vg.addColorStop(1, rgba(meta.secondary, 0));
+
+        ctx.beginPath();
+        ctx.moveTo(leftPts[0][0], leftPts[0][1]);
+        for (let i = 1; i <= steps; i++) ctx.lineTo(leftPts[i][0], leftPts[i][1]);
+        for (let i = steps; i >= 0; i--) ctx.lineTo(rightPts[i][0], rightPts[i][1]);
         ctx.closePath();
-        ctx.fillStyle = rgba(meta.secondary, e.alpha * 0.32 * glint);
-        ctx.strokeStyle = rgba(meta.accent, e.alpha * 0.72 * glint);
-        ctx.lineWidth = 0.9;
+        ctx.fillStyle = vg;
         ctx.fill();
+
+        // Crisp crystalline cyan leading-edge refraction shadow
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          if (i === 0) ctx.moveTo(leftPts[i][0] + 2, leftPts[i][1]);
+          else ctx.lineTo(leftPts[i][0] + 2, leftPts[i][1]);
+        }
+        const edgeFade = ctx.createLinearGradient(0, 0, 0, veilH);
+        edgeFade.addColorStop(0, rgba(meta.deep, 0.24 * v.alpha));
+        edgeFade.addColorStop(0.55, rgba(meta.accent, 0.16 * v.alpha));
+        edgeFade.addColorStop(1, rgba(meta.accent, 0));
+        ctx.strokeStyle = edgeFade;
+        ctx.lineWidth = 1.6;
         ctx.stroke();
 
-        // Crisp internal bevel facet line
-        ctx.strokeStyle = rgba([255, 255, 255], e.alpha * 0.85 * glint);
-        ctx.lineWidth = 0.75;
+        // Crisp frosted white ridge highlight along leading silk fold
         ctx.beginPath();
-        ctx.moveTo(0, -e.r * 0.82);
-        ctx.lineTo(0, e.r * 0.82);
-        if (e.sides === 6) {
-          ctx.moveTo(-e.r * 0.72, -e.r * 0.42);
-          ctx.lineTo(e.r * 0.72, e.r * 0.42);
+        for (let i = 0; i <= steps; i++) {
+          if (i === 0) ctx.moveTo(leftPts[i][0], leftPts[i][1]);
+          else ctx.lineTo(leftPts[i][0], leftPts[i][1]);
         }
+        const hiFade = ctx.createLinearGradient(0, 0, 0, veilH);
+        hiFade.addColorStop(0, rgba([255, 255, 255], 0.78 * v.alpha));
+        hiFade.addColorStop(0.5, rgba([255, 255, 255], 0.48 * v.alpha));
+        hiFade.addColorStop(1, "rgba(255, 255, 255, 0)");
+        ctx.strokeStyle = hiFade;
+        ctx.lineWidth = 1.4;
         ctx.stroke();
+
+        // Delicate secondary inner silk crease
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          if (i === 0) ctx.moveTo(creasePts[i][0], creasePts[i][1]);
+          else ctx.lineTo(creasePts[i][0], creasePts[i][1]);
+        }
+        ctx.strokeStyle = hiFade;
+        ctx.lineWidth = 0.85;
+        ctx.stroke();
+      }
+
+      // Layer 4: Foreground diamond-facet refraction bokeh (in front of silk veils)
+      for (const b of secondaryEntities) {
+        if (b.depth < 0.62) continue;
+        b.x += b.vx * dt * 45;
+        b.y += b.vy * dt * 45;
+        b.rot += b.vrot * dt * 0.8;
+        if (b.y < -b.r * 1.4) { b.y = H + b.r * 1.2; b.x = rand(0, W); }
+        if (b.x < -b.r * 1.4) b.x = W + b.r * 1.2;
+        if (b.x > W + b.r * 1.4) b.x = -b.r * 1.2;
+
+        const sp = b.kind === 0 ? spriteCache.diamondWhite : b.kind === 1 ? spriteCache.diamondCyan : spriteCache.diamondAccent;
+        const pulse = 0.72 + 0.28 * Math.sin(t * 0.75 + b.phase);
+        ctx.save();
+        ctx.translate(b.x + mouse.nx * 24 * b.depth, b.y + mouse.ny * 16 * b.depth);
+        ctx.rotate(b.rot);
+        ctx.globalAlpha = b.alpha * pulse;
+        ctx.drawImage(sp, -b.r, -b.r, b.r * 2, b.r * 2);
         ctx.restore();
+      }
+
+      // Layer 5: Gentle rising ice-mist shimmer motes + delicate diamond-dust flashes
+      for (const m of ripples) {
+        m.x += (m.vx + Math.sin(t * 0.8 + m.phase) * 0.18) * dt * 46;
+        m.y += m.vy * dt * 46;
+        if (m.y < -16) { m.y = H + 14; m.x = rand(0, W); }
+        if (m.x < -16) m.x = W + 14;
+        if (m.x > W + 16) m.x = -14;
+
+        const tw = Math.pow(0.5 + 0.5 * Math.sin(t * m.twinkle + m.phase), 2.1);
+        const px = m.x + mouse.nx * 14 * m.depth;
+        const py = m.y + mouse.ny * 10 * m.depth;
+        drawSprite(spriteCache.secondaryGlow, px, py, m.r * 4.2, m.alpha * (0.28 + tw * 0.45));
+
+        ctx.fillStyle = rgba([255, 255, 255], m.alpha * (0.42 + tw * 0.58));
+        ctx.beginPath();
+        ctx.arc(px, py, m.r * 0.65, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (tw > 0.72) {
+          const ray = m.r * (2.6 + tw * 2.2);
+          ctx.strokeStyle = rgba(meta.accent, (tw - 0.72) * 1.45);
+          ctx.lineWidth = 0.75;
+          ctx.beginPath();
+          ctx.moveTo(px - ray, py);
+          ctx.lineTo(px + ray, py);
+          ctx.moveTo(px, py - ray);
+          ctx.lineTo(px, py + ray);
+          ctx.stroke();
+        }
       }
     };
 
@@ -1707,117 +2188,93 @@
       ctx.restore();
     };
 
-    // 13. meadow — Kinetic Mobile: Calder-inspired hanging brass arcs & swaying jade/gold counterweights
-    const drawMeadow = (meta, _dt) => {
-      // Layer 1: Warm sunlit gallery wash
-      drawSprite(spriteCache.deepGlow, W * 0.78 + mouse.nx * 14, H * 0.12, Math.max(W, H) * 0.48, 0.11);
-      drawSprite(spriteCache.secondaryGlow, W * 0.22 - mouse.nx * 14, H * 0.85, Math.max(W, H) * 0.5, 0.12);
+    // 13. meadow (Bordeaux Velvet) — Velvet Eclipse: deep merlot silk halo + counter-rotating rose-gold/ruby orbital arcs + champagne starlight
+    const drawMeadow = (meta, dt) => {
+      const mx = mouse.nx * 24;
+      const my = mouse.ny * 16 - smoothScroll * 0.02;
 
-      const brass = meta.deep;       // Antique sunlit gold wire (#c4a43a)
-      const jade = meta.accent;      // Botanical leaf green (#4b823d)
-      const sage = meta.secondary;   // Translucent soft sage (#8cb27e)
+      // Layer 1: Rich velvet ruby-merlot atmospheric glows (left & portrait corona)
+      const glowMax = Math.max(W, H);
+      drawSprite(spriteCache.deepGlow, W * 0.72 + mx * 0.8, H * 0.42 + my * 0.5, glowMax * 0.58, 0.42);
+      drawSprite(spriteCache.accentGlow, W * 0.22 - mx * 0.6, H * 0.68 + my * 0.4, glowMax * 0.52, 0.22);
+      drawSprite(spriteCache.secondaryGlow, W * 0.58 + mx * 0.4, H * 0.18, glowMax * 0.34, 0.14);
 
-      const drawWeightDisc = (x, y, r, color, alpha, isCrescent = false) => {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.fillStyle = rgba(color, alpha);
-        ctx.strokeStyle = rgba(color, Math.min(0.65, alpha * 1.4));
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        if (isCrescent) {
-          ctx.arc(0, 0, r, Math.PI * 0.25, Math.PI * 1.45, false);
-          ctx.quadraticCurveTo(-r * 0.35, -r * 0.1, Math.cos(Math.PI * 0.25) * r, Math.sin(Math.PI * 0.25) * r);
-        } else {
-          ctx.ellipse(0, 0, r, r * 0.78, Math.sin(t * 0.35 + x * 0.01) * 0.22, 0, Math.PI * 2);
-        }
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-      };
-
-      // Layer 2 & 3: Coupled harmonic pendulum sculpture mobiles framing left & right edges
+      // Layer 2: Soft translucent diagonal velvet light fold across the dark backdrop
       ctx.save();
+      ctx.translate(W * 0.52 + mx * 0.45, H * 0.5 + my * 0.25);
+      ctx.rotate(-0.34 + Math.sin(t * 0.14) * 0.02);
+      const foldGrad = ctx.createLinearGradient(-W * 0.45, 0, W * 0.45, 0);
+      foldGrad.addColorStop(0, "rgba(148, 36, 66, 0)");
+      foldGrad.addColorStop(0.45, "rgba(162, 42, 74, 0.09)");
+      foldGrad.addColorStop(0.55, "rgba(228, 191, 151, 0.05)");
+      foldGrad.addColorStop(1, "rgba(148, 36, 66, 0)");
+      ctx.fillStyle = foldGrad;
+      ctx.fillRect(-W * 0.65, -H * 0.85, W * 1.3, H * 1.7);
+      ctx.restore();
+
+      // Layer 3: Sculptural counter-rotating tilted rose-gold & ruby orbital eclipse rings
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
       ctx.lineCap = "round";
-      for (const m of entities) {
-        const ax = W * m.anchorX;
-        const ay = -12;
-        const breeze = mouse.nx * 0.14;
-        const tilt1 = Math.sin(t * m.freq + m.phase) * m.amp + breeze * 0.6;
-        const tilt2 = Math.sin(t * (m.freq * 1.38) + m.phase + 1.4) * (m.amp * 1.35) + breeze;
+      for (const ring of entities) {
+        const cx = W * ring.cx + mx * (0.45 + ring.width * 0.25);
+        const cy = H * ring.cy + my * 0.35;
+        const col = ring.isGold ? meta.secondary : meta.accent;
 
-        const pivotY = ay + m.stemLen - (smoothScroll * 0.018 * m.depth);
-
-        // Main vertical suspension wire
-        ctx.strokeStyle = rgba(brass, 0.38 * m.depth);
-        ctx.lineWidth = 1.2;
+        // Subtle continuous satin ring hairline
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(ring.tilt + Math.sin(t * 0.16 + ring.phase) * 0.025);
+        ctx.strokeStyle = rgba(col, ring.alpha * 0.42);
+        ctx.lineWidth = ring.width * 0.85;
         ctx.beginPath();
-        ctx.moveTo(ax, ay);
-        ctx.lineTo(ax, pivotY);
+        ctx.ellipse(0, 0, ring.rx, ring.ry, 0, 0, Math.PI * 2);
         ctx.stroke();
 
-        // Primary curved balance beam
-        const span = m.barSpan;
-        const lx = ax - Math.cos(tilt1) * span * 0.56;
-        const ly = pivotY - Math.sin(tilt1) * span * 0.56;
-        const rx = ax + Math.cos(tilt1) * span * 0.44;
-        const ry = pivotY + Math.sin(tilt1) * span * 0.44;
+        // Traveling luminous eclipse shimmer arc
+        const head = t * ring.speed + ring.phase;
+        const arcSpan = 0.82;
+        const segs = 8;
+        for (let s = 0; s < segs; s++) {
+          const f0 = s / segs;
+          const f1 = (s + 1) / segs;
+          ctx.strokeStyle = rgba(col, ring.alpha * Math.pow(f1, 1.65) * 1.35);
+          ctx.lineWidth = ring.width * (0.9 + f1 * 1.25);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, ring.rx, ring.ry, 0, head - arcSpan * (1 - f0), head - arcSpan * (1 - f1));
+          ctx.stroke();
+        }
 
-        ctx.strokeStyle = rgba(brass, 0.44 * m.depth);
-        ctx.lineWidth = 1.35;
+        // Crisp glowing orbital bead at leading shimmer tip
+        const tx = Math.cos(head) * ring.rx;
+        const ty = Math.sin(head) * ring.ry;
+        drawSprite(spriteCache.warmCore, tx, ty, 12, ring.alpha * 1.15);
+        ctx.fillStyle = rgba([255, 244, 236], Math.min(0.95, ring.alpha * 2.1));
         ctx.beginPath();
-        ctx.moveTo(lx, ly);
-        ctx.quadraticCurveTo(ax, pivotY - 18, rx, ry);
-        ctx.stroke();
-
-        // Brass pivot node
-        ctx.fillStyle = rgba(brass, 0.65);
-        ctx.beginPath();
-        ctx.arc(ax, pivotY, 3.2, 0, Math.PI * 2);
+        ctx.arc(tx, ty, 1.8, 0, Math.PI * 2);
         ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
 
-        // Left hanger dropping to large translucent sage disc
-        const dropLX = lx + Math.sin(tilt2 * 0.6) * 14;
-        const dropLY = ly + m.armDropL;
-        ctx.strokeStyle = rgba(brass, 0.34 * m.depth);
-        ctx.lineWidth = 1.0;
+      // Layer 4: Delicate floating champagne-rose micro-stardust
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      for (const p of secondaryEntities) {
+        p.y -= p.speed * dt;
+        if (p.y < -0.04) {
+          p.y = 1.04;
+          p.x = Math.random();
+        }
+        const px = p.x * W + Math.sin(t * 0.4 + p.phase) * 8 + mx * 0.3;
+        const py = p.y * H + my * 0.25;
+        const pulse = 0.28 + 0.72 * (0.5 + 0.5 * Math.sin(t * p.twinkle + p.phase));
+        const col = p.gold ? meta.secondary : meta.accent;
+        drawSprite(spriteCache.warmCore, px, py, p.r * 4.2, pulse * 0.32);
+        ctx.fillStyle = rgba(col, pulse * 0.62);
         ctx.beginPath();
-        ctx.moveTo(lx, ly);
-        ctx.lineTo(dropLX, dropLY);
-        ctx.stroke();
-        drawWeightDisc(dropLX, dropLY, span * 0.16, sage, 0.28 * m.depth, false);
-
-        // Right hanger dropping to secondary sub-beam
-        const subPX = rx + Math.sin(tilt2 * 0.45) * 10;
-        const subPY = ry + m.armDropR;
-        ctx.strokeStyle = rgba(brass, 0.34 * m.depth);
-        ctx.lineWidth = 1.0;
-        ctx.beginPath();
-        ctx.moveTo(rx, ry);
-        ctx.lineTo(subPX, subPY);
-        ctx.stroke();
-
-        const sub = m.subSpan;
-        const slx = subPX - Math.cos(tilt2) * sub * 0.52;
-        const sly = subPY - Math.sin(tilt2) * sub * 0.52;
-        const srx = subPX + Math.cos(tilt2) * sub * 0.48;
-        const sry = subPY + Math.sin(tilt2) * sub * 0.48;
-
-        ctx.strokeStyle = rgba(brass, 0.4 * m.depth);
-        ctx.lineWidth = 1.1;
-        ctx.beginPath();
-        ctx.moveTo(slx, sly);
-        ctx.quadraticCurveTo(subPX, subPY - 10, srx, sry);
-        ctx.stroke();
-
-        ctx.fillStyle = rgba(brass, 0.58);
-        ctx.beginPath();
-        ctx.arc(subPX, subPY, 2.6, 0, Math.PI * 2);
+        ctx.arc(px, py, p.r * 0.75, 0, Math.PI * 2);
         ctx.fill();
-
-        // Sub-weights: deep botanical jade disc + delicate golden crescent
-        drawWeightDisc(slx, sly + 18, sub * 0.17, jade, 0.24 * m.depth, false);
-        drawWeightDisc(srx, sry + 16, sub * 0.15, brass, 0.24 * m.depth, true);
       }
       ctx.restore();
     };
@@ -2033,8 +2490,51 @@
           ctx.fill();
         }
       } else if (theme === "light") {
-        // Engraved fine-line fountain-pen ribbon curves
-        drawWaves(meta, 5, 11, 0.007, 0.55, false, 0.34, 1.15);
+        // Sunlit Atrium: diagonal warm skylight shafts with mullion shadow bars & clipped golden motes
+        ctx.fillStyle = rgba(meta.secondary, 0.1);
+        ctx.fillRect(0, 0, W, H);
+        const cols = W < 640 ? 3 : 5;
+        const slant = H * 0.62;
+        const step = (W + slant) / cols;
+        ctx.save();
+        for (let i = -1; i <= cols; i++) {
+          const x0 = i * step + Math.sin(t * 0.28) * 26;
+          const pw = step * 0.72;
+          const g = ctx.createLinearGradient(x0, 0, x0 + slant, H);
+          g.addColorStop(0, rgba([255, 248, 224], 0.76));
+          g.addColorStop(0.55, rgba([255, 238, 198], 0.44));
+          g.addColorStop(1, rgba(meta.deep, 0.16));
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.moveTo(x0, 0);
+          ctx.lineTo(x0 + pw, 0);
+          ctx.lineTo(x0 + pw + slant, H);
+          ctx.lineTo(x0 + slant, H);
+          ctx.closePath();
+          ctx.fill();
+        }
+        // Clip dust motes strictly inside sunlit bands
+        ctx.beginPath();
+        for (let i = -1; i <= cols; i++) {
+          const x0 = i * step + Math.sin(t * 0.28) * 26;
+          const pw = step * 0.72;
+          ctx.moveTo(x0, 0);
+          ctx.lineTo(x0 + pw, 0);
+          ctx.lineTo(x0 + pw + slant, H);
+          ctx.lineTo(x0 + slant, H);
+          ctx.closePath();
+        }
+        ctx.clip();
+        for (let i = 0; i < 20; i++) {
+          const mx = ((i * 89 + t * (9 + (i % 3) * 4)) % (W + 16)) - 8;
+          const my = H * (0.14 + 0.76 * ((i * 53) % 100) / 100) + Math.sin(t * 1.1 + i) * 6;
+          const tw = 0.4 + 0.6 * Math.sin(t * 2.1 + i * 1.7);
+          ctx.fillStyle = rgba(meta.accent, tw * 0.55);
+          ctx.beginPath();
+          ctx.arc(mx, my, 1.3 + (i % 2) * 0.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
       } else if (theme === "ocean") {
         // Deep bioluminescent rolling tidal wave ribbons + luminous crest dots
         drawWaves(meta, 4, 12, 0.0075, 1.05, true, 0.28);
@@ -2071,15 +2571,40 @@
           ctx.stroke();
         }
       } else if (theme === "platinum") {
-        // Architectural dot equalizer bar gently breathing across the footer
-        const gap = W < 640 ? 22 : 28;
-        const cols = Math.floor(W / gap);
-        for (let i = 0; i <= cols; i++) {
-          const x = i * gap + 8;
-          const h = 10 + (Math.sin(i * 0.42 + t * 1.6) * 0.5 + 0.5) * (H * 0.52);
-          const col = i % 2 === 0 ? meta.accent : meta.secondary;
-          ctx.fillStyle = rgba(col, 0.26);
-          ctx.fillRect(x, H - h, 2.5, h);
+        // Chrome Louvers: angled brushed-aluminum louver slats gliding with specular edge highlights
+        const slats = W < 640 ? 5 : 8;
+        const slant = H * 0.48;
+        const spacing = (W + slant + 120) / slats;
+        for (let i = -1; i <= slats; i++) {
+          const shift = ((t * 16 + i * spacing) % (W + slant + spacing)) - spacing * 0.5 - slant * 0.3;
+          const bw = spacing * (i % 2 === 0 ? 0.52 : 0.36);
+          const g = ctx.createLinearGradient(shift, 0, shift + bw, 0);
+          g.addColorStop(0, rgba([255, 255, 255], 0.62));
+          g.addColorStop(0.28, rgba(meta.secondary, 0.24));
+          g.addColorStop(0.82, rgba(meta.accent, 0.18));
+          g.addColorStop(1, rgba(meta.deep, 0.24));
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.moveTo(shift, 0);
+          ctx.lineTo(shift + bw, 0);
+          ctx.lineTo(shift + bw + slant, H);
+          ctx.lineTo(shift + slant, H);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = rgba([255, 255, 255], 0.85);
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.moveTo(shift, 0);
+          ctx.lineTo(shift + slant, H);
+          ctx.stroke();
+
+          ctx.strokeStyle = rgba(meta.deep, 0.28);
+          ctx.lineWidth = 0.85;
+          ctx.beginPath();
+          ctx.moveTo(shift + bw, 0);
+          ctx.lineTo(shift + bw + slant, H);
+          ctx.stroke();
         }
       } else if (theme === "bloom") {
         // Delicate rose silk guilloché infinity braids
@@ -2101,21 +2626,38 @@
           ctx.fill();
         }
       } else if (theme === "breeze") {
-        // Crystalline geometric frost peaks softly shimmering
-        const seg = W < 640 ? 48 : 68;
-        ctx.beginPath();
-        ctx.moveTo(0, H);
-        for (let x = 0; x <= W + seg; x += seg) {
-          const y = H * 0.45 + Math.sin(x * 0.015 + t * 0.9) * 18 + ((Math.round(x / seg) % 2 === 0) ? -10 : 12);
-          ctx.lineTo(x, y);
+        // Arctic Icefall: cascading translucent glacial silk waves + shimmering diamond glints & rising ice mist
+        drawWaves(meta, 3, 14, 0.0085, 0.72, true, 0.28);
+        drawWaves(meta, 2, 14, 0.0085, 0.72, false, 0.58, 1.25);
+        const diamonds = W < 640 ? 5 : 9;
+        for (let i = 0; i < diamonds; i++) {
+          const px = ((i + 0.5) / diamonds) * W + Math.sin(t * 0.65 + i * 1.6) * 14;
+          const py = H * (0.28 + 0.45 * (0.5 + 0.5 * Math.sin(t * 0.85 + i * 2.1)));
+          const r = 6 + (i % 3) * 3.5;
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(Math.sin(t * 0.4 + i) * 0.22);
+          ctx.fillStyle = rgba([255, 255, 255], 0.46);
+          ctx.strokeStyle = rgba(meta.accent, 0.42);
+          ctx.lineWidth = 0.9;
+          ctx.beginPath();
+          ctx.moveTo(0, -r * 1.25);
+          ctx.lineTo(r * 0.9, 0);
+          ctx.lineTo(0, r * 1.25);
+          ctx.lineTo(-r * 0.9, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
         }
-        ctx.lineTo(W + seg, H);
-        ctx.closePath();
-        ctx.fillStyle = rgba(meta.secondary, 0.22);
-        ctx.strokeStyle = rgba(meta.accent, 0.36);
-        ctx.lineWidth = 1.2;
-        ctx.fill();
-        ctx.stroke();
+        for (let i = 0; i < 16; i++) {
+          const mx = ((i * 79) % W) + Math.sin(t * 0.9 + i) * 10;
+          const my = H - ((t * (12 + (i % 4) * 5) + i * 23) % H);
+          ctx.fillStyle = rgba([255, 255, 255], 0.72 * (my / H));
+          ctx.beginPath();
+          ctx.arc(mx, my, 1.1 + (i % 2) * 0.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
       } else if (theme === "sage") {
         // Gentle swaying botanical meadow blades
         const blades = W < 640 ? 28 : 54;
@@ -2138,25 +2680,40 @@
         drawWaves(meta, 3, 15, 0.0065, 0.85, true, 0.34);
         ctx.restore();
       } else {
-        // meadow — Golden kinetic harmonic pendulum arcs
-        const count = W < 640 ? 5 : 9;
-        for (let i = 0; i < count; i++) {
-          const cx = ((i + 0.5) / count) * W;
-          const ang = Math.sin(t * 0.8 + i * 0.7) * 0.45;
-          const r = 24 + (i % 3) * 10;
-          const px = cx + Math.sin(ang) * r * 1.4;
-          const py = H - 22 - Math.cos(ang) * r * 0.85;
-          ctx.strokeStyle = rgba(meta.deep, 0.36);
-          ctx.lineWidth = 1.1;
+        // meadow (Bordeaux Velvet) — Velvet Eclipse: cresting rose-gold & ruby orbital arcs + champagne glints
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+        const glow = ctx.createRadialGradient(W * 0.5, H * 1.05, 8, W * 0.5, H * 1.05, Math.max(W * 0.48, 220));
+        glow.addColorStop(0, rgba(meta.deep, 0.34));
+        glow.addColorStop(0.55, rgba(meta.accent, 0.12));
+        glow.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, W, H);
+        ctx.lineCap = "round";
+        for (let i = 0; i < 4; i++) {
+          const cx = W * (0.28 + i * 0.15);
+          const cy = H * 1.24;
+          const rx = W * (0.24 + i * 0.11);
+          const ry = H * (0.82 + i * 0.22);
+          const col = i % 2 === 0 ? meta.secondary : meta.accent;
+          ctx.strokeStyle = rgba(col, 0.28 - i * 0.04);
+          ctx.lineWidth = 1.25;
           ctx.beginPath();
-          ctx.moveTo(cx, H);
-          ctx.lineTo(px, py);
+          ctx.ellipse(cx, cy, rx, ry, -0.06 + i * 0.04, Math.PI * 1.04, Math.PI * 1.96);
           ctx.stroke();
-          ctx.fillStyle = rgba(i % 2 === 0 ? meta.accent : meta.secondary, 0.42);
+
+          const a = Math.PI + ((t * (0.28 + i * 0.05) + i * 0.4) % Math.PI);
+          const rot = -0.06 + i * 0.04;
+          const lx = Math.cos(a) * rx;
+          const ly = Math.sin(a) * ry;
+          const gx = cx + lx * Math.cos(rot) - ly * Math.sin(rot);
+          const gy = cy + lx * Math.sin(rot) + ly * Math.cos(rot);
+          ctx.fillStyle = rgba([255, 240, 228], 0.85);
           ctx.beginPath();
-          ctx.arc(px, py, 7 + (i % 2) * 3, 0, Math.PI * 2);
+          ctx.arc(gx, gy, 2.0, 0, Math.PI * 2);
           ctx.fill();
         }
+        ctx.restore();
       }
     };
 
