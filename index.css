@@ -2987,44 +2987,398 @@ section,
 }
 
 /* ==========================================================================
-   BADGES VIEW GRID, METALLIC RIM, SQUARE GOOGLE PNG FRAMING & CARDISTRY
+   BADGES PLAYING-CARD SYSTEM (GRID + #badgeShuffleStage 1:1 PARITY)
+   Classic 2.5 × 3.5 poker proportions, straight edges, subtle rounded corners,
+   tactile cardstock frame & corner indices harmonized across all 13 themes.
    ========================================================================== */
+:root {
+  --pc-width: 268px;
+  --pc-height: 376px;
+  --pc-radius: 15px;
+  --pc-inner-inset: 8px;
+  --pc-inner-radius: 9px;
+  --pc-thumb-size: 132px;
+  --pc-card-bg: linear-gradient(
+    158deg,
+    color-mix(in srgb, #ffffff 7%, var(--card-solid)) 0%,
+    var(--card-solid) 46%,
+    color-mix(in srgb, var(--p1) 4%, var(--card-solid)) 100%
+  );
+  --pc-edge-border: color-mix(in srgb, var(--p1) 24%, var(--border-strong));
+  --pc-frame-border: color-mix(in srgb, var(--p1) 22%, transparent);
+  --pc-diamond-color: var(--p1);
+  --pc-diamond-opacity: 0.065;
+  --pc-shadow-rest:
+    0 1px 0 color-mix(in srgb, var(--glass-specular) 85%, transparent) inset,
+    0 -1px 0 color-mix(in srgb, #000000 7%, transparent) inset,
+    0 1px 2px rgba(0, 0, 0, 0.10),
+    0 6px 14px -4px rgba(0, 0, 0, 0.16),
+    0 16px 32px -14px rgba(0, 0, 0, 0.22);
+  --pc-shadow-hover:
+    0 1px 0 color-mix(in srgb, var(--glass-specular) 95%, transparent) inset,
+    0 -1px 0 color-mix(in srgb, #000000 8%, transparent) inset,
+    0 2px 4px rgba(0, 0, 0, 0.12),
+    0 14px 28px -8px rgba(0, 0, 0, 0.24),
+    0 26px 46px -18px rgba(0, 0, 0, 0.30);
+  --pc-suit-ink: var(--foreground);
+  --pc-suit-accent: var(--text-accent);
+}
+
+/* Dark theme cardstock polish (5 dark themes: dark, ocean, forge, slate, meadow) */
+:root[data-theme="dark"],
+:root[data-theme="ocean"],
+:root[data-theme="forge"],
+:root[data-theme="slate"],
+:root[data-theme="meadow"] {
+  --pc-card-bg: linear-gradient(
+    158deg,
+    color-mix(in srgb, var(--foreground) 5.5%, var(--card-solid)) 0%,
+    var(--card-solid) 48%,
+    color-mix(in srgb, #000000 22%, var(--card-solid)) 100%
+  );
+  --pc-edge-border: color-mix(in srgb, var(--p1) 30%, var(--border-strong));
+  --pc-frame-border: color-mix(in srgb, var(--p1) 24%, var(--border));
+  --pc-diamond-color: color-mix(in srgb, var(--p1) 78%, var(--foreground));
+  --pc-diamond-opacity: 0.18;
+  --pc-shadow-rest:
+    0 1px 0 color-mix(in srgb, var(--foreground) 12%, transparent) inset,
+    0 -1px 0 rgba(0, 0, 0, 0.45) inset,
+    0 2px 4px rgba(0, 0, 0, 0.36),
+    0 10px 22px -6px rgba(0, 0, 0, 0.48),
+    0 22px 40px -16px rgba(0, 0, 0, 0.58);
+  --pc-shadow-hover:
+    0 1px 0 color-mix(in srgb, var(--p1) 28%, transparent) inset,
+    0 -1px 0 rgba(0, 0, 0, 0.45) inset,
+    0 4px 8px rgba(0, 0, 0, 0.42),
+    0 18px 34px -10px rgba(0, 0, 0, 0.56),
+    0 30px 54px -18px rgba(0, 0, 0, 0.66);
+}
+
+/* Light theme cardstock crispness (8 light themes) */
+:root[data-theme="light"],
+:root[data-theme="sunrise"],
+:root[data-theme="lavender"],
+:root[data-theme="bloom"],
+:root[data-theme="breeze"],
+:root[data-theme="dune"],
+:root[data-theme="platinum"],
+:root[data-theme="sage"] {
+  --pc-card-bg: linear-gradient(
+    162deg,
+    #ffffff 0%,
+    var(--card-solid) 56%,
+    color-mix(in srgb, var(--p1) 4.5%, var(--card-solid)) 100%
+  );
+  --pc-edge-border: color-mix(in srgb, var(--p1) 24%, color-mix(in srgb, var(--foreground) 12%, transparent));
+  --pc-frame-border: color-mix(in srgb, var(--p1) 20%, transparent);
+  --pc-diamond-color: var(--p1);
+  --pc-diamond-opacity: 0.07;
+}
+
 .badges-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
-  gap: 1.75rem;
+  grid-template-columns: repeat(auto-fit, var(--pc-width));
+  justify-content: center;
+  gap: 1.5rem;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.25rem 0 0.75rem;
+}
+
+/* Unified physical playing card — shared by grid .badge-card AND stage .cardistry-face */
+.playing-card,
+.badge-card,
+.cardistry-face {
+  position: relative;
+  width: var(--pc-width);
+  height: var(--pc-height);
+  border-radius: var(--pc-radius);
+  box-sizing: border-box;
+  background-color: var(--card-solid);
+  background-image: var(--pc-card-bg);
+  opacity: 1;
+  border: 1.5px solid var(--pc-edge-border);
+  box-shadow: var(--pc-shadow-rest);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+  transition: transform 0.32s var(--ease-butter), box-shadow 0.32s var(--ease-butter), border-color 0.28s var(--ease-butter);
 }
 
 .badge-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  height: 100%;
-  box-shadow:
-    var(--card-shadow),
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.08);
-  transition: transform 0.35s var(--ease-butter), border-color 0.3s var(--ease-butter);
-}
-
-/* Clean white inner framing for square Google Cloud / Credly badge PNGs */
-.badge-img-frame,
-.badge-card > div:first-child > div:first-child {
-  background: #ffffff !important;
-  border: 2px solid var(--border-strong);
-  padding: 10px;
-}
-
-.badge-card img {
-  border-radius: 14px;
-  background: #ffffff;
-  padding: 6px;
+  margin: 0;
+  padding: 0;
+  justify-self: center;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .badge-card:hover {
-    transform: perspective(900px) rotateX(2deg) rotateY(-3deg) translateY(-4px);
+    transform: perspective(1000px) rotateX(1.5deg) rotateY(-2deg) translateY(-6px);
+    border-color: color-mix(in srgb, var(--p1) 52%, var(--pc-edge-border));
+    box-shadow: var(--pc-shadow-hover);
   }
+}
+
+/* Subtle inner printed playing-card border frame + ultra-light theme-adaptive diamond pattern */
+.playing-card-frame {
+  position: absolute;
+  inset: var(--pc-inner-inset);
+  border-radius: var(--pc-inner-radius);
+  border: 1px solid var(--pc-frame-border);
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.playing-card-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: var(--pc-diamond-color);
+  opacity: var(--pc-diamond-opacity);
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M12 1 L23 12 L12 23 L1 12 Z' fill='none' stroke='%23000' stroke-width='0.9'/%3E%3Cpath d='M12 7.2 L16.8 12 L12 16.8 L7.2 12 Z' fill='%23000' fill-opacity='0.3'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M12 1 L23 12 L12 23 L1 12 Z' fill='none' stroke='%23000' stroke-width='0.9'/%3E%3Cpath d='M12 7.2 L16.8 12 L12 16.8 L7.2 12 Z' fill='%23000' fill-opacity='0.3'/%3E%3C/svg%3E");
+  -webkit-mask-size: 24px 24px;
+  mask-size: 24px 24px;
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+  pointer-events: none;
+}
+
+/* Classic opposite-corner playing-card rank + suit indices */
+.pc-corner {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  gap: 3px;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: var(--font-heading);
+  color: var(--pc-suit-ink);
+}
+
+.playing-card[data-suit-tone="accent"] .pc-corner {
+  color: var(--pc-suit-accent);
+}
+
+.pc-corner-tl {
+  top: 14px;
+  left: 14px;
+}
+
+.pc-corner-br {
+  bottom: 14px;
+  right: 14px;
+  transform: rotate(180deg);
+}
+
+.pc-rank {
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.pc-suit {
+  font-size: 1.35rem;
+  line-height: 0.95;
+}
+
+/* Interior safe layout */
+.pc-body {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 28px 24px 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Clean white inner medallion for badge artwork PNGs */
+.badge-img-frame,
+.pc-art {
+  width: var(--pc-thumb-size);
+  height: var(--pc-thumb-size);
+  flex-shrink: 0;
+  border-radius: 16px;
+  background: #ffffff !important;
+  border: 1px solid color-mix(in srgb, #0f172a 11%, transparent);
+  padding: 9px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow:
+    0 4px 12px -4px rgba(0, 0, 0, 0.14),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+}
+
+.pc-art img,
+.badge-card img,
+.cardistry-thumb img {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+  border-radius: 8px;
+  background: transparent;
+  padding: 0;
+  transform: none;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.10));
+}
+
+/* Verified PNG pixel-bound modifiers (aligned with script.js) */
+.pc-art.is-zoom-xl img {
+  transform: scale(2.12);
+}
+
+.pc-art.is-zoom-lg img {
+  transform: scale(1.78);
+}
+
+.pc-art.is-credly img {
+  transform: scale(1.52);
+}
+
+.pc-art.is-square-tile img {
+  transform: scale(1.38);
+}
+
+.pc-art.is-gcsb img,
+.cardistry-thumb.is-gcsb img {
+  transform: scale(1);
+}
+
+.pc-meta {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 4px;
+  box-sizing: border-box;
+}
+
+.pc-verified-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.28rem 0.62rem;
+  border-radius: 9999px;
+  background: var(--surface-2);
+  color: var(--g1);
+  border: 1px solid color-mix(in srgb, var(--g1) 28%, transparent);
+}
+
+.pc-verified-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--g1);
+  flex-shrink: 0;
+}
+
+.pc-title,
+.cardistry-face-title {
+  font-family: var(--font-heading);
+  font-size: 0.90rem;
+  font-weight: 700;
+  line-height: 1.26;
+  color: var(--foreground);
+  margin: 0;
+  width: 100%;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: break-word;
+}
+
+.pc-issuer,
+.cardistry-face-sub {
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text-accent);
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pc-verify-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  width: auto;
+  max-width: calc(100% - 28px);
+  min-width: 136px;
+  min-height: 40px;
+  padding: 0 1.05rem;
+  border-radius: 9999px;
+  background: var(--p1);
+  color: var(--on-primary);
+  border: 1px solid transparent;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--p1) 36%, transparent);
+  transition: transform 0.2s var(--ease-butter), opacity 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pc-verify-btn svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+@media (hover: hover) {
+  .badge-card .pc-verify-btn:hover {
+    transform: translateY(-1px);
+    opacity: 0.94;
+    box-shadow: 0 6px 16px -4px color-mix(in srgb, var(--p1) 46%, transparent);
+  }
+}
+
+.pc-verify-btn:focus-visible {
+  outline: 2px solid var(--p1);
+  outline-offset: 2px;
+}
+
+.pc-verify-btn--static {
+  pointer-events: none;
+  cursor: default;
 }
 
 .badges-grid-container {
@@ -3058,7 +3412,7 @@ section,
 #badgeShuffleStage {
   position: relative;
   width: 100%;
-  min-height: 490px;
+  min-height: 600px;
   perspective: 1400px;
   -webkit-perspective: 1400px;
   perspective-origin: 50% 50%;
@@ -3066,8 +3420,8 @@ section,
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2.25rem;
-  padding: 1.5rem 0 2.75rem 0;
+  gap: 4.5rem;
+  padding: 1rem 0 2.75rem 0;
   margin-bottom: 1.5rem;
   overflow: visible;
   user-select: none;
@@ -3085,8 +3439,8 @@ section,
   top: 58%;
   left: 50%;
   transform: translate(-50%, -50%) rotateX(68deg);
-  width: 480px;
-  height: 310px;
+  width: 520px;
+  height: 320px;
   border-radius: 50%;
   background: radial-gradient(circle, color-mix(in srgb, var(--p1) 18%, transparent) 0%, color-mix(in srgb, var(--p2) 7%, transparent) 48%, transparent 72%);
   filter: blur(22px);
@@ -3098,7 +3452,7 @@ section,
 .badge-shuffle-status {
   position: relative;
   z-index: 999;
-  transform: translateZ(260px);
+  margin-bottom: 0.45rem;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -3122,12 +3476,18 @@ section,
   box-shadow: 0 0 8px color-mix(in srgb, var(--p1) 65%, transparent);
 }
 
+/* Exact 1:1 physical card dimensions matching .badge-card in grid.
+   transform-style: flat + perspective enforces crisp 3D tilt with strict
+   z-index painter ordering (zero mid-plane card slicing / z-fighting). */
 .badge-deck-arena {
   position: relative;
-  width: 248px;
-  height: 320px;
-  transform-style: preserve-3d;
-  -webkit-transform-style: preserve-3d;
+  width: var(--pc-width);
+  height: var(--pc-height);
+  perspective: 1400px;
+  -webkit-perspective: 1400px;
+  perspective-origin: 50% 50%;
+  transform-style: flat;
+  -webkit-transform-style: flat;
   margin: 0 auto;
   will-change: transform;
 }
@@ -3136,8 +3496,8 @@ section,
   position: absolute;
   top: 0;
   left: 0;
-  width: 248px;
-  height: 320px;
+  width: var(--pc-width);
+  height: var(--pc-height);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   will-change: transform, opacity;
@@ -3146,114 +3506,21 @@ section,
   pointer-events: none;
 }
 
-.cardistry-face {
+.cardistry-stage-card .cardistry-face {
   width: 100%;
   height: 100%;
-  box-sizing: border-box;
-  border-radius: 20px;
-  background: var(--card-solid);
-  border: 1px solid color-mix(in srgb, var(--p1) 34%, var(--border-strong));
-  box-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.38), inset 0 1px 0 color-mix(in srgb, var(--glass-specular) 80%, transparent);
-  padding: 0.9rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.65rem;
-  overflow: hidden;
-}
-
-.cardistry-face-top {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.cardistry-issuer-pill {
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding: 0.22rem 0.55rem;
-  border-radius: 9999px;
-  background: color-mix(in srgb, var(--p1) 14%, transparent);
-  color: var(--text-accent);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 165px;
-}
-
-.cardistry-verified-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--g1);
-  flex-shrink: 0;
-}
-
-.cardistry-thumb {
-  width: 108px;
-  height: 108px;
-  border-radius: 18px;
-  background: #ffffff;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8px;
-  box-sizing: border-box;
-  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.14);
-}
-
-.cardistry-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-}
-
-.cardistry-thumb.is-google img {
-  transform: scale(1.08);
-}
-
-.cardistry-face-meta {
-  width: 100%;
-  text-align: center;
-}
-
-.cardistry-face-title {
-  font-family: var(--font-heading);
-  font-size: 0.92rem;
-  font-weight: 600;
-  line-height: 1.25;
-  color: var(--foreground);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  margin-bottom: 0.22rem;
-}
-
-.cardistry-face-sub {
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--ink-3);
-  text-transform: uppercase;
+  transition: none;
 }
 
 @keyframes card-arrival-pulse {
   0% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--p1) 36%, transparent);
+    box-shadow: var(--pc-shadow-rest), 0 0 0 0 color-mix(in srgb, var(--p1) 36%, transparent);
   }
   50% {
-    box-shadow: 0 0 0 6px transparent;
+    box-shadow: var(--pc-shadow-rest), 0 0 0 6px transparent;
   }
   100% {
-    box-shadow: none;
+    box-shadow: var(--pc-shadow-rest);
   }
 }
 
@@ -4056,28 +4323,8 @@ section,
   }
 
   #badgeShuffleStage {
-    min-height: 440px;
-    padding: 1rem 0 2rem 0;
-  }
-
-  .badge-deck-arena {
-    width: 320px;
-    max-width: 90vw;
-    height: 260px;
-  }
-
-  .cardistry-stage-card {
-    width: 320px;
-    max-width: 90vw;
-    height: 260px;
-  }
-
-  .cardistry-stage-card .mobile-ref-card {
-    width: 100% !important;
-    height: 100% !important;
-    box-sizing: border-box !important;
-    margin: 0 !important;
-    pointer-events: none !important;
+    min-height: 460px;
+    padding: 1.25rem 0 2.25rem 0;
   }
 
   .badge-skip-btn {
@@ -5600,11 +5847,14 @@ section,
   .floating-glowing-btn-linkedin,
   .audio-chapter-card.is-playing .audio-wave-bar.played,
   .audio-chapter-card.is-playing::after,
-  .badge-skip-btn {
+  .badge-skip-btn,
+  #badgeShuffleStage::before,
+  .card-arrival-gleam {
     animation: none !important;
   }
 
-  .experience-card:hover {
+  .experience-card:hover,
+  .badge-card:hover {
     transform: none !important;
   }
 
@@ -10178,6 +10428,12 @@ body:has(.fullscreen-view.active) .navbar {
   overflow-x: hidden !important;
 }
 
+/* Allow full-size playing cards to fan/spring cleanly during shuffle stage
+   while parent .fullscreen-view continues to prevent horizontal scrollbars. */
+#certificationsFullView .container:has(#badgeShuffleStage) {
+  overflow: visible !important;
+}
+
 /* Keep main-page #certifications strictly within viewport width on phones */
 #certifications,
 .ed-vault,
@@ -10580,39 +10836,88 @@ body:has(.fullscreen-view.active) .navbar {
     margin-bottom: 1.1rem !important;
   }
 
-  /* Compact GPU-friendly mobile cardistry deck */
+  /* Unified playing-card dimensions on mobile (matches #badgeShuffleStage 1:1) */
+  :root {
+    --pc-width: 220px;
+    --pc-height: 308px;
+    --pc-radius: 13px;
+    --pc-inner-inset: 7px;
+    --pc-inner-radius: 8px;
+    --pc-thumb-size: 100px;
+  }
+
+  .badges-grid {
+    gap: 1.25rem;
+  }
+
+  .pc-corner-tl {
+    top: 11px;
+    left: 11px;
+  }
+
+  .pc-corner-br {
+    bottom: 11px;
+    right: 11px;
+  }
+
+  .pc-rank {
+    font-size: 0.82rem;
+  }
+
+  .pc-suit {
+    font-size: 1.15rem;
+    line-height: 0.95;
+  }
+
+  .pc-body {
+    padding: 20px 18px 18px;
+    gap: 7px;
+  }
+
+  .pc-art {
+    border-radius: 13px;
+    padding: 7px;
+  }
+
+  .pc-meta {
+    gap: 4px;
+    padding: 0 2px;
+  }
+
+  .pc-verified-chip {
+    font-size: 0.58rem;
+    padding: 0.22rem 0.52rem;
+  }
+
+  .pc-title,
+  .cardistry-face-title {
+    font-size: 0.80rem;
+    line-height: 1.22;
+  }
+
+  .pc-issuer,
+  .cardistry-face-sub {
+    font-size: 0.65rem;
+  }
+
+  .pc-verify-btn {
+    min-width: 120px;
+    min-height: 44px;
+    font-size: 0.72rem;
+    padding: 0 0.88rem;
+    max-width: calc(100% - 24px);
+  }
+
   #badgeShuffleStage {
-    min-height: 390px !important;
-    gap: 1.85rem !important;
-    padding: 1rem 0 2.25rem !important;
+    min-height: 495px;
+    gap: 2.75rem;
+    padding: 1rem 0 1.75rem;
+    overflow: visible;
   }
 
   #badgeShuffleStage::before {
-    width: 280px !important;
-    height: 200px !important;
-  }
-
-  .badge-deck-arena,
-  .cardistry-stage-card {
-    width: 176px !important;
-    height: 234px !important;
-    max-width: 62vw !important;
-  }
-
-  .cardistry-face {
-    padding: 0.75rem !important;
-    border-radius: 16px !important;
-    gap: 0.45rem !important;
-  }
-
-  .cardistry-thumb {
-    width: 82px !important;
-    height: 82px !important;
-    border-radius: 14px !important;
-  }
-
-  .cardistry-face-title {
-    font-size: 0.82rem !important;
+    width: 300px;
+    height: 210px;
   }
 
   .badge-skip-btn {
@@ -10766,15 +11071,32 @@ body:has(.fullscreen-view.active) .navbar {
     align-self: flex-end;
   }
 
-  .badge-deck-arena,
-  .cardistry-stage-card {
-    width: 176px !important;
-    height: 232px !important;
+  /* Extra-narrow phone playing-card dimensions (<= 360px, e.g. 320px / 344px) */
+  :root {
+    --pc-width: 204px;
+    --pc-height: 286px;
+    --pc-radius: 12px;
+    --pc-inner-inset: 6px;
+    --pc-inner-radius: 7px;
+    --pc-thumb-size: 90px;
   }
 
-  .cardistry-thumb {
-    width: 72px !important;
-    height: 72px !important;
+  .pc-body {
+    padding: 17px 16px 16px;
+    gap: 6px;
+  }
+
+  .pc-title,
+  .cardistry-face-title {
+    font-size: 0.76rem;
+    line-height: 1.2;
+  }
+
+  .pc-verify-btn {
+    min-width: 112px;
+    min-height: 40px;
+    font-size: 0.70rem;
+    padding: 0 0.78rem;
   }
 }
 

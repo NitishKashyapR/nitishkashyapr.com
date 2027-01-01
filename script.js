@@ -2699,13 +2699,8 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   // ==========================================================================
-  // EASTER EGG BADGE SHUFFLING & CARDISTRY ANIMATION SYSTEM
-  // 5 Distinct Cardistry / Magic Flourish Choreographies:
-  // 1. "The Magician's Card Spring" (High-Arc Fountain)
-  // 2. "The Giant Faro Fan" (Circular Radial Spread & Clockwise Peel)
-  // 3. "The 3D Riffle & Cascade Waterfall" (Dual Packet Interlace)
-  // 4. "The Orbital Deck Burst" (Cosmic 360° Scatter & 3D Flip)
-  // 5. "The Casino Rapid Deal" (High-Speed Snap Deal)
+  // EASTER EGG BADGE SHUFFLING & PLAYING-CARD CARDISTRY ANIMATION SYSTEM
+  // 8 Distinct Rigid Playing-Card Flourish Choreographies (Full-Scale 0.92-1.04)
   // ==========================================================================
 
   let badgeAnimationPhase = 'IDLE'; // 'IDLE' | 'SHUFFLING' | 'DEALING' | 'RESOLVED'
@@ -2735,87 +2730,122 @@ document.addEventListener("DOMContentLoaded", () => {
     return chosen;
   };
 
-  const buildSingleBadgeCardHTML = (badge, index, isMobile = false) => {
-    if (isMobile) {
-      return `
-        <article class="mobile-ref-card mobile-app-card" data-badge-index="${index}">
-          <div class="mobile-app-card-head">
-            <div class="mobile-ref-card-thumb mobile-ref-card-thumb-badge mobile-app-thumb-badge">
-              <img loading="lazy" decoding="async" src="${badge.badgeImg}" alt="${badge.title}" onerror="this.onerror=null; this.src='https://nitishkashyapr.github.io/nitishkashyapr.com/' + this.getAttribute('src');" />
-            </div>
-            <div class="mobile-app-head-meta">
-              <div class="mobile-ref-cat-badge mobile-ref-cat-verified">VERIFIED BADGE</div>
-              <h3 class="mobile-app-card-title">${badge.title}</h3>
-              <div class="mobile-app-issuer">${badge.issuer} · ${badge.platform.replace(' Verified Badge', '')}</div>
-            </div>
-          </div>
-          <p class="mobile-app-card-desc">${badge.description}</p>
-          ${(badge.skills && badge.skills.length) ? `
-            <div class="mobile-app-skills">
-              ${badge.skills.map(s => `<span class="mobile-ref-skill-tag">${s}</span>`).join('')}
-            </div>
-          ` : ''}
-          <div class="mobile-app-actions">
-            <a href="${badge.badgeUrl}" target="_blank" rel="noopener" class="btn-primary mobile-app-btn-full">
-              Verify Badge ${icons.external}
-            </a>
-          </div>
-        </article>
-      `;
+  const getBadgePlayingCardMeta = (badge, fallbackIndex = 0) => {
+    const deckIndex = badgesData.indexOf(badge);
+    const cardNumber = (deckIndex >= 0 ? deckIndex : fallbackIndex) + 1;
+    const rank = String(cardNumber).padStart(2, "0");
+
+    const issuer = String(badge.issuer || "").trim();
+    const platform = String(badge.platform || "").toLowerCase();
+    const lowerTitle = String(badge.title || "").toLowerCase();
+
+    let suit = "♦";
+    let tone = "accent";
+    if (platform.includes("skills boost")) {
+      suit = "♠";
+      tone = "ink";
+    } else if (issuer === "HRCI") {
+      suit = "♥";
+      tone = "accent";
+    } else if (issuer === "IBM") {
+      suit = "♣";
+      tone = "ink";
     }
 
-    let imgScale = "scale(1.48)";
-    if (badge.title.toLowerCase().includes("people management") || badge.title.toLowerCase().includes("project management") || badge.title.toLowerCase().includes("prompting")) {
-      imgScale = "scale(1.58)";
+    let imgMod = "is-credly";
+    if (platform.includes("skills boost")) {
+      imgMod = "is-gcsb";
+    } else if (lowerTitle.includes("people management")) {
+      imgMod = "is-zoom-xl";
+    } else if (
+      lowerTitle.includes("project management") ||
+      lowerTitle.includes("prompting")
+    ) {
+      imgMod = "is-zoom-lg";
+    } else if (
+      issuer === "IBM" ||
+      lowerTitle.includes("genai for exec") ||
+      lowerTitle.includes("generative ai for business leaders")
+    ) {
+      imgMod = "is-square-tile";
     }
+
+    return { rank, suit, tone, imgMod };
+  };
+
+  const escapeBadgeAttr = (value) => String(value || "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+
+  const buildSingleBadgeCardHTML = (badge, index) => {
+    const { rank, suit, tone, imgMod } = getBadgePlayingCardMeta(badge, index);
+    const safeTitleAttr = escapeBadgeAttr(badge.title);
+    const safeImgSrc = escapeBadgeAttr(badge.badgeImg);
+    const safeUrl = escapeBadgeAttr(badge.badgeUrl);
 
     return `
-      <div class="glass-card badge-card" data-badge-index="${index}" style="padding: 2.25rem 1.6rem 2rem 1.6rem; border-radius: 140px; display: flex; flex-direction: column; justify-content: space-between; text-align: center; border: 1.5px solid var(--border-strong); background: var(--card); overflow: hidden;">
-        <div>
-          <div class="badge-img-frame" style="width: 175px; height: 175px; border-radius: 50%; margin: 0 auto 1.35rem auto; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08); position: relative; overflow: hidden;">
-            <img loading="lazy" decoding="async" src="${badge.badgeImg}" alt="${badge.title}" style="max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; transform: ${imgScale}; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.12));" onerror="this.onerror=null; this.src='https://nitishkashyapr.github.io/nitishkashyapr.com/' + this.getAttribute('src');" />
-          </div>
-          <h3 style="font-family: var(--font-heading); font-size: 1.08rem; font-weight: 800; color: var(--foreground); line-height: 1.3; margin-bottom: 0.35rem;">
-            ${badge.title}
-          </h3>
-          <div style="font-size: 0.8rem; font-weight: 600; color: var(--p1); margin-bottom: 0.75rem;">
-            ${badge.issuer} • ${badge.platform}
-          </div>
-          <div style="margin-bottom: 0.85rem;">
-            <span style="font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 0.32rem 0.75rem; border-radius: 9999px; background: rgba(16, 185, 129, 0.15); color: var(--g1); border: 1px solid rgba(16, 185, 129, 0.3); display: inline-flex; align-items: center; gap: 0.35rem;">
-              <span style="width: 6px; height: 6px; border-radius: 50%; background: var(--g1); box-shadow: 0 0 8px var(--g1);"></span> Verified Badge
-            </span>
-          </div>
-          <p style="font-size: 0.82rem; color: var(--ink-2); line-height: 1.6; margin-bottom: 1.15rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis;">
-            ${badge.description}
-          </p>
-          <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem; margin-bottom: 1.35rem;">
-            ${(badge.skills || []).map(s => `<span style="font-size: 0.68rem; font-weight: 600; padding: 0.25rem 0.6rem; border-radius: 9999px; background: var(--surface-1); color: var(--ink-1); border: 1px solid var(--border);">${s}</span>`).join('')}
-          </div>
+      <article class="badge-card playing-card" data-badge-index="${index}" data-suit-tone="${tone}">
+        <div class="playing-card-frame" aria-hidden="true"></div>
+        <div class="pc-corner pc-corner-tl" aria-hidden="true">
+          <span class="pc-rank">${rank}</span>
+          <span class="pc-suit">${suit}</span>
         </div>
-        <a href="${badge.badgeUrl}" target="_blank" rel="noopener" class="btn-primary" style="width: fit-content; min-width: 150px; max-width: 82%; margin: 0 auto 0.4rem auto; justify-content: center; font-size: 0.78rem; padding: 0.55rem 1.15rem; font-weight: 700; border-radius: 9999px;">
-          Verify Badge ${icons.external}
-        </a>
-      </div>
+        <div class="pc-corner pc-corner-br" aria-hidden="true">
+          <span class="pc-rank">${rank}</span>
+          <span class="pc-suit">${suit}</span>
+        </div>
+        <div class="pc-body">
+          <div class="badge-img-frame pc-art ${imgMod}">
+            <img loading="lazy" decoding="async" src="${safeImgSrc}" alt="${safeTitleAttr}" onerror="this.onerror=null; this.src='https://nitishkashyapr.github.io/nitishkashyapr.com/' + this.getAttribute('src');" />
+          </div>
+          <div class="pc-meta">
+            <div class="pc-verified-chip">
+              <span class="pc-verified-dot" aria-hidden="true"></span>
+              <span>Verified</span>
+            </div>
+            <h3 class="pc-title">${badge.title}</h3>
+            <div class="pc-issuer">${badge.issuer}</div>
+          </div>
+          <a href="${safeUrl}" target="_blank" rel="noopener" class="pc-verify-btn">
+            Verify Badge ${icons.external}
+          </a>
+        </div>
+      </article>
     `;
   };
 
   const buildCardistryStageCardHTML = (badge, index) => {
-    const isLightBg = badge.badgeImg && badge.badgeImg.toLowerCase().includes("google");
-    const safeTitle = badge.title || "";
-    const safeIssuer = badge.issuer || "";
+    const { rank, suit, tone, imgMod } = getBadgePlayingCardMeta(badge, index);
+    const safeImgSrc = escapeBadgeAttr(badge.badgeImg);
+
     return `
-      <div class="cardistry-face" data-cardistry-card="${index}">
-        <div class="cardistry-face-top">
-          <span class="cardistry-issuer-pill">${safeIssuer}</span>
-          <span class="cardistry-verified-dot" aria-hidden="true"></span>
+      <div class="cardistry-face playing-card" data-cardistry-card="${index}" data-suit-tone="${tone}" aria-hidden="true">
+        <div class="playing-card-frame" aria-hidden="true"></div>
+        <div class="pc-corner pc-corner-tl" aria-hidden="true">
+          <span class="pc-rank">${rank}</span>
+          <span class="pc-suit">${suit}</span>
         </div>
-        <div class="cardistry-thumb ${isLightBg ? 'is-google' : ''}">
-          <img src="${badge.badgeImg}" alt="" decoding="async" loading="eager" />
+        <div class="pc-corner pc-corner-br" aria-hidden="true">
+          <span class="pc-rank">${rank}</span>
+          <span class="pc-suit">${suit}</span>
         </div>
-        <div class="cardistry-face-meta">
-          <div class="cardistry-face-title">${safeTitle}</div>
-          <div class="cardistry-face-sub">Verified Credential</div>
+        <div class="pc-body">
+          <div class="badge-img-frame pc-art ${imgMod}">
+            <img src="${safeImgSrc}" alt="" decoding="async" loading="eager" onerror="this.onerror=null; this.src='https://nitishkashyapr.github.io/nitishkashyapr.com/' + this.getAttribute('src');" />
+          </div>
+          <div class="pc-meta">
+            <div class="pc-verified-chip">
+              <span class="pc-verified-dot" aria-hidden="true"></span>
+              <span>Verified</span>
+            </div>
+            <div class="pc-title">${badge.title}</div>
+            <div class="pc-issuer">${badge.issuer}</div>
+          </div>
+          <div class="pc-verify-btn pc-verify-btn--static">
+            Verify Badge ${icons.external}
+          </div>
         </div>
       </div>
     `;
@@ -2839,28 +2869,14 @@ document.addEventListener("DOMContentLoaded", () => {
       </div>
     `;
 
-    if (window.innerWidth <= 768) {
-      let mobileHtml = `
-        <div class="badge-header-intro mobile-badge-intro is-revealed">
-          ${filterRowHtml}
-        </div>
-        <div class="mobile-ref-cards-container">
-      `;
-      filteredBadges.forEach((badge, index) => {
-        mobileHtml += buildSingleBadgeCardHTML(badge, index, true);
-      });
-      mobileHtml += `</div>`;
-      return mobileHtml;
-    }
-
     let badgesHtml = `
-      <div class="badge-header-intro is-revealed" style="margin-bottom: 2rem; text-align: center;">
+      <div class="badge-header-intro is-revealed">
         ${filterRowHtml}
       </div>
-      <div class="badges-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(285px, 1fr)); gap: 1.75rem;">
+      <div class="badges-grid">
     `;
     filteredBadges.forEach((badge, index) => {
-      badgesHtml += buildSingleBadgeCardHTML(badge, index, false);
+      badgesHtml += buildSingleBadgeCardHTML(badge, index);
     });
     badgesHtml += `</div>`;
     return badgesHtml;
@@ -2894,11 +2910,12 @@ document.addEventListener("DOMContentLoaded", () => {
         introHeader.style.transform = "";
       }
 
-      const targetCards = gridContainer.querySelectorAll(".badge-card, .mobile-ref-card");
+      const targetCards = gridContainer.querySelectorAll(".badge-card");
       targetCards.forEach(tc => {
         tc.style.opacity = "";
         tc.style.visibility = "";
         tc.style.transform = "";
+        tc.style.transformOrigin = "";
         tc.style.willChange = "";
       });
     }
@@ -2948,7 +2965,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const targetCards = Array.from(gridContainer.querySelectorAll(".badge-card, .mobile-ref-card"));
+    const targetCards = Array.from(gridContainer.querySelectorAll(".badge-card"));
     if (!targetCards.length) {
       finishBadgeAnimation();
       return;
@@ -2956,22 +2973,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const isMobile = window.innerWidth <= 768;
 
-    // Initially hide target cards so they pour in one by one
+    // Initially hide target cards so they pour in one by one at authentic card scale
     targetCards.forEach(tc => {
       tc.style.opacity = "0";
       tc.style.visibility = "hidden";
-      tc.style.transform = `translateY(${isMobile ? "-32px" : "-42px"}) scale(0.93)`;
+      tc.style.transform = `translateY(${isMobile ? "-22px" : "-30px"}) scale(0.96)`;
     });
 
-    // Make grid container visible
     gridContainer.classList.remove("is-hidden");
     gridContainer.classList.add("is-visible");
 
-    // Fade out and remove the shuffle stage smoothly
     if (stage) {
       gsap.to(stage, {
         opacity: 0,
-        duration: 0.28,
+        duration: 0.24,
         ease: "power2.inOut",
         onComplete: () => {
           if (stage) stage.remove();
@@ -2986,49 +3001,38 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     currentShuffleTimeline = dealTimeline;
 
-    // Reveal the header text smoothly as cards begin pouring into the grid
     const introHeader = gridContainer.querySelector(".badge-header-intro");
     if (introHeader) {
       dealTimeline.fromTo(introHeader, {
         opacity: 0,
-        y: -14
+        y: -12
       }, {
         opacity: 1,
         y: 0,
-        duration: 0.5,
+        duration: 0.42,
         ease: "power2.out",
         onStart: () => {
           introHeader.classList.add("is-revealed");
         }
-      }, 0.15);
+      }, 0.12);
     }
 
-    // Deal cards ONE BY ONE ("someone poured the card one by one like this")
-    // Especially first 3 cards are distinctly dealt one by one
     targetCards.forEach((targetCard, i) => {
       let delay;
-      if (i === 0) {
-        delay = 0.04;
-      } else if (i === 1) {
-        delay = 0.18;
-      } else if (i === 2) {
-        delay = 0.32;
-      } else if (i === 3) {
-        delay = 0.45;
-      } else if (i === 4) {
-        delay = 0.56;
+      if (i < 5) {
+        delay = 0.04 + i * 0.11;
       } else {
-        delay = 0.56 + Math.min(i - 4, 14) * 0.036;
+        delay = 0.48 + Math.min(i - 4, 16) * 0.032;
       }
 
       const slightTilt = isMobile
         ? (i % 2 === 0 ? -1.4 : 1.4)
-        : (i % 3 === 0 ? -1.8 : (i % 3 === 1 ? 0 : 1.8));
+        : (i % 3 === 0 ? -1.6 : (i % 3 === 1 ? 0 : 1.6));
 
       dealTimeline.fromTo(targetCard, {
         opacity: 0,
-        y: isMobile ? -24 : -32,
-        scale: 0.94,
+        y: isMobile ? -20 : -28,
+        scale: 0.96,
         rotate: slightTilt,
         force3D: true
       }, {
@@ -3036,7 +3040,7 @@ document.addEventListener("DOMContentLoaded", () => {
         y: 0,
         scale: 1,
         rotate: 0,
-        duration: 0.38,
+        duration: 0.34,
         ease: "power2.out",
         force3D: true,
         clearProps: "transform,willChange",
@@ -3050,21 +3054,20 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   };
 
-  // --- STYLE 1: The 360° Sunburst Wheel (Card Rounding Pinwheel & Spin) ---
-  // Inspired by the professional 360° circular card fan & wheel rotation trick
+  // --- STYLE 1: The 360° Sunburst Wheel (Full-Scale Pinwheel & Spin) ---
   const playStyle360Wheel = (stageCards, onFlourishDone) => {
     const tl = gsap.timeline({ onComplete: onFlourishDone });
     currentShuffleTimeline = tl;
     const total = stageCards.length;
     const isMobile = window.innerWidth <= 768;
 
-    const baseScale = isMobile ? 0.54 : 0.68;
-    const pivotOrigin = isMobile ? "50% 80%" : "50% 82%";
+    const baseScale = isMobile ? 0.94 : 0.98;
+    const liftScale = isMobile ? 0.99 : 1.03;
+    const pivotOrigin = isMobile ? "50% 54%" : "50% 58%";
 
-    // Initial stacked deck centered cleanly with physical layering
     gsap.set(stageCards, {
       x: 0,
-      y: (i) => -i * 0.4,
+      y: (i) => -i * 0.5,
       z: (i) => i * 2,
       rotate: 0,
       rotateX: 0,
@@ -3082,32 +3085,31 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
 
-    // BEAT 1: Pivot compression & tension build-up
+    // BEAT 1: Tactile hand settle before fanning out
     tl.to(stageCards, {
-      scale: baseScale * 0.96,
-      duration: 0.24,
+      scale: isMobile ? 0.92 : 0.96,
+      duration: 0.22,
       ease: "power2.in"
     });
 
-    // BEAT 2: 360° Circular Card Rounding Spread (Clockwise Sunburst Wheel)
+    // BEAT 2: 360° Full-Scale Circular Card Wheel Spread
     const angleStep = 360 / total;
     stageCards.forEach((card, i) => {
-      const targetAngle = i * angleStep;
       tl.to(card, {
-        rotate: targetAngle,
+        rotate: i * angleStep,
         z: i * 3,
         scale: baseScale,
-        duration: 0.78,
+        duration: 0.72,
         ease: "power3.out"
-      }, 0.24 + (i * 0.032));
+      }, 0.22 + (i * 0.032));
     });
 
-    // BEAT 3: 360° Wheel Rotation (Smooth, Buttery, Hypnotic Spin)
-    const spinStart = 0.24 + (total * 0.028) + 0.32;
+    // BEAT 3: Smooth 360° Wheel Rotation at full card size
+    const spinStart = 0.22 + (total * 0.028) + 0.3;
     if (arena) {
       tl.to(arena, {
         rotate: 360,
-        duration: 1.25,
+        duration: 1.2,
         ease: "power2.inOut",
         force3D: true
       }, spinStart);
@@ -3115,60 +3117,59 @@ document.addEventListener("DOMContentLoaded", () => {
       stageCards.forEach((card) => {
         tl.to(card, {
           rotate: "+=360",
-          duration: 1.25,
+          duration: 1.2,
           ease: "power2.inOut",
           force3D: true
         }, spinStart);
       });
     }
 
-    // Subtle breathing pulse during the spin
     tl.to(stageCards, {
-      scale: baseScale * 1.04,
-      duration: 0.62,
+      scale: liftScale,
+      duration: 0.6,
       ease: "sine.inOut"
     }, spinStart);
     tl.to(stageCards, {
       scale: baseScale,
-      duration: 0.62,
+      duration: 0.6,
       ease: "sine.inOut"
-    }, spinStart + 0.62);
+    }, spinStart + 0.6);
 
-    // BEAT 4: "Arrange Back" - Clockwise Aperture Collapse / Close
-    const collapseStart = spinStart + 1.28;
+    // BEAT 4: Clockwise aperture close back to crisp stacked deck
+    const collapseStart = spinStart + 1.24;
     stageCards.forEach((card, i) => {
       tl.to(card, {
         rotate: 0,
         x: 0,
         y: (total - 1 - i) * -0.5,
         z: i * 2,
-        scale: 1, // smoothly returns to 1.0 for the deal
-        duration: 0.46,
+        scale: 1,
+        duration: 0.44,
         ease: "power3.inOut"
       }, collapseStart + (i * 0.02));
     });
 
     if (arena) {
-      tl.set(arena, { rotate: 0, transformOrigin: "50% 50%" }, collapseStart + (total * 0.02) + 0.48);
+      tl.set(arena, { rotate: 0, transformOrigin: "50% 50%" }, collapseStart + (total * 0.02) + 0.46);
     }
 
-    // BEAT 5: Crisp Table Tap & Settle
-    const tapTime = collapseStart + (total * 0.02) + 0.5;
+    // BEAT 5: Crisp table tap & settle
+    const tapTime = collapseStart + (total * 0.02) + 0.48;
     tl.to(stageCards, {
-      y: "+=12",
+      y: "+=10",
       duration: 0.09,
       ease: "power1.in"
     }, tapTime);
     tl.to(stageCards, {
       y: (i) => (total - 1 - i) * -0.5,
-      duration: 0.12,
+      duration: 0.14,
       ease: "bounce.out"
     }, tapTime + 0.09);
 
-    tl.to({}, { duration: 0.22 });
+    tl.to({}, { duration: 0.18 });
   };
 
-  // --- STYLE 2: The Classic Real-Life Riffle Shuffle & Waterfall Cascade ---
+  // --- STYLE 2: Classic Real-Life Riffle Shuffle & Waterfall Cascade ---
   const playStyle1RiffleWaterfall = (stageCards, onFlourishDone) => {
     const tl = gsap.timeline({ onComplete: onFlourishDone });
     currentShuffleTimeline = tl;
@@ -3176,52 +3177,52 @@ document.addEventListener("DOMContentLoaded", () => {
     const half = Math.ceil(total / 2);
     const isMobile = window.innerWidth <= 768;
 
-    // Initial stacked deck with physical edge layering
     gsap.set(stageCards, {
       x: 0,
       y: (i) => -i * 0.5,
-      z: (i) => i * 2,
+      z: 0,
+      zIndex: (i) => i + 1,
       rotate: 0,
       rotateX: 0,
       rotateY: 0,
       scale: 1,
+      transformOrigin: "50% 50%",
       opacity: 1
     });
 
-    const splitDist = isMobile ? 85 : 155;
+    const splitDist = isMobile ? 72 : 175;
 
-    // STEP 1: Clean deck cut into two packets (Left & Right)
+    // STEP 1: Clean deck cut into two full-size packets (Left & Right)
     stageCards.forEach((card, i) => {
       const isLeft = i < half;
       const targetX = isLeft ? -splitDist : splitDist;
-      const rotZ = isLeft ? -7 : 7;
-      const rotY = isLeft ? 18 : -18;
+      const rotZ = isLeft ? -6 : 6;
+      const rotY = isLeft ? 14 : -14;
       const packetIdx = isLeft ? i : (i - half);
 
+      tl.set(card, { zIndex: packetIdx + 1 }, packetIdx * 0.025);
       tl.to(card, {
         x: targetX,
-        y: isMobile ? -10 : -16,
-        z: packetIdx * 3,
+        y: isMobile ? -8 : -14,
         rotate: rotZ,
         rotateY: rotY,
-        scale: 0.98,
-        duration: 0.44,
+        scale: isMobile ? 0.96 : 0.99,
+        duration: 0.42,
         ease: "power2.out"
       }, packetIdx * 0.025);
     });
 
-    // STEP 2: Alternating Riffle Zipper Interlace (Card-by-Card Thumb Peel)
-    const riffleStart = 0.48;
+    // STEP 2: Alternating Riffle Zipper Interlace (strict painter's zIndex — zero 3D slicing)
+    const riffleStart = 0.46;
     for (let k = 0; k < half; k++) {
-      const leftIdx = k;
-      const leftCard = stageCards[leftIdx];
-      const leftDelay = riffleStart + (k * 0.075);
+      const leftCard = stageCards[k];
+      const leftDelay = riffleStart + (k * 0.072);
 
       if (leftCard) {
+        tl.set(leftCard, { zIndex: k * 2 + 10 }, leftDelay);
         tl.to(leftCard, {
-          x: isMobile ? -6 : -10,
+          x: isMobile ? -6 : -12,
           y: -8,
-          z: (k * 2) * 3,
           rotate: -1.2,
           rotateY: 4,
           scale: 1,
@@ -3230,15 +3231,14 @@ document.addEventListener("DOMContentLoaded", () => {
         }, leftDelay);
       }
 
-      const rightIdx = k + half;
-      const rightCard = stageCards[rightIdx];
-      const rightDelay = leftDelay + 0.038;
+      const rightCard = stageCards[k + half];
+      const rightDelay = leftDelay + 0.036;
 
       if (rightCard) {
+        tl.set(rightCard, { zIndex: k * 2 + 11 }, rightDelay);
         tl.to(rightCard, {
-          x: isMobile ? 6 : 10,
+          x: isMobile ? 6 : 12,
           y: -8,
-          z: (k * 2 + 1) * 3,
           rotate: 1.2,
           rotateY: -4,
           scale: 1,
@@ -3248,32 +3248,32 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
-    // STEP 3: High-Tension Pressure Bridge Arch
-    const bridgeStart = riffleStart + (half * 0.075) + 0.16;
+    // STEP 3: High-Tension Pressure Bridge Arch (rigid width kept >= 0.94)
+    const bridgeStart = riffleStart + (half * 0.072) + 0.16;
     stageCards.forEach((card, i) => {
-      const centerFactor = 1 - Math.abs(i - (total - 1) / 2) / ((total - 1) / 2);
-      const archY = isMobile ? (-18 - (centerFactor * 24)) : (-24 - (centerFactor * 38));
+      const centerFactor = 1 - Math.abs(i - (total - 1) / 2) / Math.max(1, (total - 1) / 2);
+      const archY = isMobile ? (-16 - (centerFactor * 22)) : (-22 - (centerFactor * 36));
 
+      tl.set(card, { zIndex: i + 10 }, bridgeStart + (i * 0.01));
       tl.to(card, {
         x: 0,
         y: archY,
-        z: 35 + (i * 2),
         rotate: 0,
-        rotateX: 18,
+        rotateX: 14,
         rotateY: 0,
         scaleX: 0.95,
-        duration: 0.36,
+        duration: 0.34,
         ease: "power2.out"
       }, bridgeStart + (i * 0.01));
     });
 
-    // STEP 4: The Waterfall Release & Cascade
-    const waterfallStart = bridgeStart + 0.4;
+    // STEP 4: Waterfall Release & Cascade
+    const waterfallStart = bridgeStart + 0.38;
     stageCards.forEach((card, i) => {
-      const dropDelay = waterfallStart + (i * 0.042);
+      const dropDelay = waterfallStart + (i * 0.04);
+      tl.set(card, { zIndex: i + 1 }, dropDelay);
       tl.to(card, {
         y: (total - 1 - i) * -0.5,
-        z: i * 2,
         rotateX: 0,
         scaleX: 1,
         scale: 1,
@@ -3289,10 +3289,10 @@ document.addEventListener("DOMContentLoaded", () => {
       }, dropDelay + 0.22);
     });
 
-    tl.to({}, { duration: 0.22 });
+    tl.to({}, { duration: 0.18 });
   };
 
-  // --- STYLE 2: The Overhand Shuffle & Running Card Mix ---
+  // --- STYLE 3: Overhand Shuffle & Running Card Mix ---
   const playStyle2OverhandMix = (stageCards, onFlourishDone) => {
     const tl = gsap.timeline({ onComplete: onFlourishDone });
     currentShuffleTimeline = tl;
@@ -3305,105 +3305,90 @@ document.addEventListener("DOMContentLoaded", () => {
       z: (i) => i * 2,
       rotate: 0,
       scale: 1,
+      transformOrigin: "50% 50%",
       opacity: 1
     });
 
-    const handOffsetLeft = isMobile ? -60 : -105;
-    const handOffsetRight = isMobile ? 60 : 105;
+    const handOffsetLeft = isMobile ? -56 : -125;
+    const handOffsetRight = isMobile ? 56 : 125;
 
     // BEAT 1: Hold in Launch Hand
     tl.to(stageCards, {
       x: handOffsetLeft,
-      y: isMobile ? -10 : -16,
-      rotate: -10,
-      duration: 0.32,
+      y: isMobile ? -8 : -14,
+      rotate: isMobile ? -7 : -9,
+      duration: 0.3,
       ease: "power2.out"
     });
 
-    // BEAT 2: Chop 1 (First packet of cards) drops across to receiving hand
+    // BEAT 2: Chop 1 drops across to receiving hand
     const chop1 = stageCards.slice(0, Math.floor(total * 0.33));
     chop1.forEach((card, i) => {
+      tl.set(card, { zIndex: 20 + i }, 0.32 + (i * 0.02));
       tl.to(card, {
         x: handOffsetRight,
         y: isMobile ? 8 : 14,
-        z: 30 + (i * 3),
         rotate: 6,
-        duration: 0.3,
+        duration: 0.28,
         ease: "power2.inOut"
-      }, 0.34 + (i * 0.02));
+      }, 0.32 + (i * 0.02));
     });
 
-    // BEAT 3: Chop 2 (Middle packet) chops across in front
+    // BEAT 3: Chop 2 chops across in front
     const chop2StartIdx = Math.floor(total * 0.33);
     const chop2EndIdx = Math.floor(total * 0.66);
     const chop2 = stageCards.slice(chop2StartIdx, chop2EndIdx);
     chop2.forEach((card, i) => {
+      tl.set(card, { zIndex: 40 + i }, 0.64 + (i * 0.02));
       tl.to(card, {
         x: handOffsetRight,
         y: isMobile ? -5 : -8,
-        z: 50 + (i * 3),
         rotate: -3,
-        duration: 0.3,
+        duration: 0.28,
         ease: "power2.inOut"
-      }, 0.68 + (i * 0.02));
+      }, 0.64 + (i * 0.02));
     });
 
     // BEAT 4: Rapid Running Slip-Cuts for remaining cards
     const chop3 = stageCards.slice(chop2EndIdx);
     chop3.forEach((card, i) => {
       const isEven = i % 2 === 0;
+      tl.set(card, { zIndex: 60 + i }, 0.96 + (i * 0.05));
       tl.to(card, {
         x: handOffsetRight,
         y: isMobile ? (isEven ? 4 : -4) : (isEven ? 8 : -8),
-        z: 70 + (i * 3),
         rotate: isEven ? 4 : -4,
-        duration: 0.26,
+        duration: 0.25,
         ease: "power2.out"
-      }, 1.02 + (i * 0.055));
+      }, 0.96 + (i * 0.05));
     });
 
     // BEAT 5: Square Up at Center
-    const squareTime = 1.02 + (chop3.length * 0.055) + 0.3;
+    const squareTime = 0.96 + (chop3.length * 0.05) + 0.28;
     stageCards.forEach((card, i) => {
+      tl.set(card, { zIndex: i + 1 }, squareTime + (i * 0.01));
       tl.to(card, {
         x: 0,
         y: (total - 1 - i) * -0.5,
-        z: i * 2,
         rotate: 0,
-        duration: 0.34,
+        duration: 0.32,
         ease: "power3.inOut"
       }, squareTime + (i * 0.01));
     });
 
-    // Double Tap against felt table (dealer's signature square-up move)
-    const tap1Time = squareTime + 0.38;
-    tl.to(stageCards, {
-      y: "+=12",
-      duration: 0.09,
-      ease: "power1.in"
-    }, tap1Time);
-    tl.to(stageCards, {
-      y: "-=12",
-      duration: 0.09,
-      ease: "power1.out"
-    }, tap1Time + 0.09);
+    // Double dealer tap against felt
+    const tap1Time = squareTime + 0.36;
+    tl.to(stageCards, { y: "+=10", duration: 0.09, ease: "power1.in" }, tap1Time);
+    tl.to(stageCards, { y: "-=10", duration: 0.09, ease: "power1.out" }, tap1Time + 0.09);
 
-    const tap2Time = tap1Time + 0.2;
-    tl.to(stageCards, {
-      y: "+=8",
-      duration: 0.08,
-      ease: "power1.in"
-    }, tap2Time);
-    tl.to(stageCards, {
-      y: "-=8",
-      duration: 0.1,
-      ease: "bounce.out"
-    }, tap2Time + 0.08);
+    const tap2Time = tap1Time + 0.19;
+    tl.to(stageCards, { y: "+=7", duration: 0.08, ease: "power1.in" }, tap2Time);
+    tl.to(stageCards, { y: "-=7", duration: 0.1, ease: "bounce.out" }, tap2Time + 0.08);
 
-    tl.to({}, { duration: 0.22 });
+    tl.to({}, { duration: 0.18 });
   };
 
-  // --- STYLE 3: The Magician's High-Arc Card Spring ---
+  // --- STYLE 4: The Magician's High-Arc Card Spring ---
   const playStyle3CardSpring = (stageCards, onFlourishDone) => {
     const tl = gsap.timeline({ onComplete: onFlourishDone });
     currentShuffleTimeline = tl;
@@ -3416,57 +3401,56 @@ document.addEventListener("DOMContentLoaded", () => {
       z: (i) => i * 2,
       rotate: 0,
       scale: 1,
+      transformOrigin: "50% 50%",
       opacity: 1
     });
 
-    // BEAT 1: Squeeze & Bow tension in launch hand
+    // BEAT 1: Bow tension in launch hand
     tl.to(stageCards, {
-      y: isMobile ? 30 : 50,
-      scaleY: 0.93,
+      y: isMobile ? 24 : 38,
+      scaleY: 0.94,
       scaleX: 1.03,
       rotate: -3,
-      duration: 0.28,
+      duration: 0.26,
       ease: "power2.in"
     });
 
-    // BEAT 2: Rapid Parabolic Spring Stream
-    const apexHeight = isMobile ? -64 : -145;
+    // BEAT 2: Rapid parabolic spring stream at full card size
+    const apexHeight = isMobile ? -54 : -104;
     stageCards.forEach((card, i) => {
-      const launchDelay = 0.28 + (i * (isMobile ? 0.05 : 0.042));
-      const bankAngle = (i % 2 === 0 ? 1 : -1) * (5 + (i % 3) * 2);
-      const apexLateral = (i % 2 === 0 ? 1 : -1) * (isMobile ? 10 : 20);
+      const launchDelay = 0.26 + (i * (isMobile ? 0.05 : 0.042));
+      const bankAngle = (i % 2 === 0 ? 1 : -1) * (4 + (i % 3) * 2);
+      const apexLateral = (i % 2 === 0 ? 1 : -1) * (isMobile ? 12 : 26);
 
-      // Launch to apex
       tl.to(card, {
         x: apexLateral,
-        y: apexHeight - (Math.sin((i / total) * Math.PI) * (isMobile ? 12 : 24)),
+        y: apexHeight - (Math.sin((i / Math.max(1, total)) * Math.PI) * (isMobile ? 10 : 18)),
         z: 80 + (i * 4),
         rotate: bankAngle,
         scaleX: 1,
         scaleY: 1,
-        scale: 1.03,
-        duration: 0.36,
+        scale: 1.04,
+        duration: 0.34,
         ease: "power2.out"
       }, launchDelay);
 
-      // Descend into receiving hand
       tl.to(card, {
         x: 0,
         y: (total - 1 - i) * -0.5,
         z: i * 2,
         rotate: 0,
         scale: 1,
-        duration: 0.32,
+        duration: 0.3,
         ease: "power2.in"
-      }, launchDelay + 0.32);
+      }, launchDelay + 0.3);
     });
 
-    // BEAT 3: Elastic Settle & Square Up
-    const springEndTime = 0.28 + (total * (isMobile ? 0.05 : 0.042)) + 0.65;
+    // BEAT 3: Elastic settle & square up
+    const springEndTime = 0.26 + (total * (isMobile ? 0.05 : 0.042)) + 0.6;
     tl.to(stageCards, {
-      y: "+=12",
+      y: "+=10",
       scale: 0.97,
-      duration: 0.12,
+      duration: 0.11,
       ease: "power1.in"
     }, springEndTime);
 
@@ -3474,80 +3458,82 @@ document.addEventListener("DOMContentLoaded", () => {
       y: (i) => (total - 1 - i) * -0.5,
       scale: 1,
       duration: 0.22,
-      ease: "elastic.out(1.2, 0.4)"
-    }, springEndTime + 0.12);
+      ease: "elastic.out(1.2, 0.45)"
+    }, springEndTime + 0.11);
 
-    tl.to({}, { duration: 0.22 });
+    tl.to({}, { duration: 0.18 });
   };
 
-  // --- STYLE 4: The 180° Pressure Fan & Magician's Snap-Close ---
+  // --- STYLE 5: Classic Pressure Fan (Reference A-2-3-4-5 Fanned Hand!) ---
   const playStyle4PressureFan = (stageCards, onFlourishDone) => {
     const tl = gsap.timeline({ onComplete: onFlourishDone });
     currentShuffleTimeline = tl;
     const total = stageCards.length;
     const isMobile = window.innerWidth <= 768;
+    const baseScale = isMobile ? 0.93 : 1;
+    const halfSpan = Math.max(1, (total - 1) / 2);
 
     gsap.set(stageCards, {
       x: 0,
-      y: 10,
+      y: 8,
       z: (i) => i * 2,
       rotate: 0,
-      scale: 1,
-      transformOrigin: "50% 120%",
+      scale: baseScale,
+      transformOrigin: "50% 94%",
       opacity: 1
     });
 
-    // BEAT 1: Pivot Bevel
+    // BEAT 1: Pivot bevel right at the bottom-center thumb grip
     tl.to(stageCards, {
-      y: 16,
-      duration: 0.2,
+      y: isMobile ? 12 : 16,
+      duration: 0.18,
       ease: "power1.out"
     });
 
-    // BEAT 2: 180° Radial Peacock Fan Spread
-    const totalAngle = isMobile ? 52 : 128;
-    const xSpread = isMobile ? 10 : 32;
-    const yArch = isMobile ? 8 : 18;
+    // BEAT 2: Classic fanned hand spread (exposing every full 2-digit rank+suit corner!)
+    const totalAngle = isMobile ? 30 : 56;
+    const xSpread = isMobile ? 5 : 22;
+    const yArch = isMobile ? 8 : 16;
 
     stageCards.forEach((card, i) => {
-      const norm = (i - (total - 1) / 2) / ((total - 1) / 2);
+      const norm = (i - halfSpan) / halfSpan;
       const angle = norm * (totalAngle / 2);
-      const targetX = norm * ((total - 1) / 2) * xSpread;
-      const targetY = -Math.cos(norm * (Math.PI / 2.5)) * yArch;
+      const targetX = norm * halfSpan * xSpread;
+      const targetY = (1 - Math.cos(norm * (Math.PI / 2.6))) * yArch + 4;
 
+      tl.set(card, { zIndex: i + 1 }, 0.18 + (i * 0.036));
       tl.to(card, {
         rotate: angle,
         x: targetX,
         y: targetY,
-        z: i * 3,
-        scale: 0.98,
-        duration: 0.62,
+        scale: baseScale,
+        duration: 0.6,
         ease: "power3.out"
-      }, 0.2 + (i * 0.032));
+      }, 0.18 + (i * 0.036));
     });
 
-    // BEAT 3: Ripple Wave of Light / Shimmer across the fan
-    const waveStart = 0.2 + (total * 0.032) + 0.52;
+    // BEAT 3: Crisp left-to-right hand ripple showcase across the fanned deck
+    const waveStart = 0.18 + (total * 0.036) + 0.56;
     stageCards.forEach((card, i) => {
-      const waveDelay = waveStart + (i * 0.032);
+      const waveDelay = waveStart + (i * 0.036);
       tl.to(card, {
         y: "-=16",
         z: "+=24",
-        scale: 1.02,
+        scale: isMobile ? 0.97 : 1.03,
         duration: 0.16,
         ease: "power1.out"
       }, waveDelay);
       tl.to(card, {
         y: "+=16",
         z: "-=24",
-        scale: 0.98,
-        duration: 0.16,
+        scale: baseScale,
+        duration: 0.18,
         ease: "power1.in"
       }, waveDelay + 0.16);
     });
 
-    // BEAT 4: Snappy One-Handed Fan Collapse (Snap-Close)
-    const snapStart = waveStart + (total * 0.032) + 0.38;
+    // BEAT 4: Snappy one-handed fan collapse back into a squared deck
+    const snapStart = waveStart + (total * 0.036) + 0.42;
     stageCards.forEach((card, i) => {
       tl.to(card, {
         rotate: 0,
@@ -3557,13 +3543,13 @@ document.addEventListener("DOMContentLoaded", () => {
         scale: 1,
         duration: 0.36,
         ease: "power3.inOut"
-      }, snapStart + (i * 0.014));
+      }, snapStart + (i * 0.015));
     });
 
-    tl.to({}, { duration: 0.22 });
+    tl.to({}, { duration: 0.18 });
   };
 
-  // --- STYLE 5: The Professional Casino Felt Table Wash & Gather ---
+  // --- STYLE 6: Casino Felt Table Wash & Gather ---
   const playStyle5TableWash = (stageCards, onFlourishDone) => {
     const tl = gsap.timeline({ onComplete: onFlourishDone });
     currentShuffleTimeline = tl;
@@ -3573,175 +3559,174 @@ document.addEventListener("DOMContentLoaded", () => {
     gsap.set(stageCards, {
       x: 0,
       y: (i) => -i * 0.5,
-      z: (i) => i * 2,
+      z: 0,
+      zIndex: (i) => i + 1,
       rotate: 0,
       scale: 1,
+      transformOrigin: "50% 50%",
       opacity: 1
     });
 
-    const rx = isMobile ? 80 : 160;
-    const ry = isMobile ? 50 : 95;
+    const rx = isMobile ? 62 : 185;
+    const ry = isMobile ? 42 : 74;
 
-    // BEAT 1: Cut & Spread to 4 quadrants
+    // BEAT 1: Spread to 4 table quadrants at full card scale
     stageCards.forEach((card, i) => {
       const quadrant = i % 4;
       let targetX = 0, targetY = 0, rot = 0;
       if (quadrant === 0) {
-        targetX = -rx * 0.85; targetY = -ry * 0.8; rot = -14;
+        targetX = -rx * 0.85; targetY = -ry * 0.8; rot = -12;
       } else if (quadrant === 1) {
-        targetX = rx * 0.85; targetY = -ry * 0.75; rot = 12;
+        targetX = rx * 0.85; targetY = -ry * 0.75; rot = 11;
       } else if (quadrant === 2) {
-        targetX = -rx * 0.75; targetY = ry * 0.75; rot = 9;
+        targetX = -rx * 0.75; targetY = ry * 0.75; rot = 8;
       } else {
-        targetX = rx * 0.8; targetY = ry * 0.85; rot = -11;
+        targetX = rx * 0.8; targetY = ry * 0.85; rot = -10;
       }
 
+      tl.set(card, { zIndex: quadrant * 4 + i + 1 }, i * 0.026);
       tl.to(card, {
         x: targetX,
         y: targetY,
-        z: i * 2,
         rotate: rot,
-        scale: 0.96,
-        duration: 0.42,
+        scale: isMobile ? 0.94 : 0.98,
+        duration: 0.4,
         ease: "power2.out"
-      }, i * 0.028);
+      }, i * 0.026);
     });
 
-    // BEAT 2: Mixing Vortex Swirl across table felt
-    const swirlStart = 0.45;
+    // BEAT 2: Mixing vortex swirl across felt (painter's zIndex ordered front-to-back)
+    const swirlStart = 0.42;
     stageCards.forEach((card, i) => {
       const angle = (i / total) * 2 * Math.PI;
       const swirlX = Math.cos(angle + 1.2) * rx;
       const swirlY = Math.sin(angle + 1.2) * ry;
-      const swirlRot = Math.sin(angle) * 16;
+      const swirlRot = Math.sin(angle) * 14;
 
+      tl.set(card, { zIndex: Math.round(30 + Math.sin(angle + 1.2) * 15 + i * 0.5) }, swirlStart + (i * 0.024));
       tl.to(card, {
         x: swirlX,
         y: swirlY,
         rotate: swirlRot,
-        duration: 0.72,
+        duration: 0.68,
         ease: "sine.inOut"
       }, swirlStart + (i * 0.024));
     });
 
-    // BEAT 3: Two-Handed Sweep & Gather back to center
-    const gatherStart = swirlStart + 0.8;
+    // BEAT 3: Two-handed sweep & gather back to center
+    const gatherStart = swirlStart + 0.76;
     stageCards.forEach((card, i) => {
+      tl.set(card, { zIndex: i + 1 }, gatherStart + (i * 0.016));
       tl.to(card, {
         x: 0,
         y: (total - 1 - i) * -0.5,
-        z: i * 2,
         rotate: 0,
         scale: 1,
-        duration: 0.4,
+        duration: 0.38,
         ease: "power3.inOut"
       }, gatherStart + (i * 0.016));
     });
 
-    // Final dealer tap
-    const tapTime = gatherStart + (total * 0.016) + 0.42;
-    tl.to(stageCards, {
-      y: "+=12",
-      duration: 0.09,
-      ease: "power1.in"
-    }, tapTime);
+    const tapTime = gatherStart + (total * 0.016) + 0.4;
+    tl.to(stageCards, { y: "+=10", duration: 0.09, ease: "power1.in" }, tapTime);
     tl.to(stageCards, {
       y: (i) => (total - 1 - i) * -0.5,
       duration: 0.12,
       ease: "bounce.out"
     }, tapTime + 0.09);
 
-    tl.to({}, { duration: 0.22 });
+    tl.to({}, { duration: 0.18 });
   };
 
-  // --- STYLE 7: 3D Double-Helix Ribbon Wave & Lock ---
+  // --- STYLE 7: 3D Double-Helix Ribbon Wave & Lock (Full-Scale 0.92-1.04) ---
   const playStyle6HelixRibbon = (stageCards, onFlourishDone) => {
     const tl = gsap.timeline({ onComplete: onFlourishDone });
     currentShuffleTimeline = tl;
     const total = stageCards.length;
     const isMobile = window.innerWidth <= 768;
-    const ampX = isMobile ? 74 : 210;
-    const ampY = isMobile ? 28 : 44;
+    const ampX = isMobile ? 68 : 285;
+    const ampY = isMobile ? 26 : 44;
 
     gsap.set(stageCards, {
       x: 0,
       y: (i) => -i * 0.5,
-      z: (i) => i * 2,
+      z: 0,
+      zIndex: (i) => i + 1,
       rotate: 0,
       rotateY: 0,
-      scale: isMobile ? 0.8 : 0.88,
+      scale: 0.98,
+      transformOrigin: "50% 50%",
       opacity: 1,
       force3D: true
     });
 
-    // BEAT 1: Unfurl smoothly into alternating double-helix strands
+    // BEAT 1: Unfurl into alternating double-helix strands (100% opaque cardstock + strict zIndex stacking)
     stageCards.forEach((card, i) => {
       const strand = i % 2 === 0 ? 1 : -1;
       const frac = i / Math.max(1, total - 1);
       const x = (frac * 2 - 1) * ampX;
       const y = Math.sin(frac * Math.PI * 2) * ampY * strand;
       const depthWave = Math.cos(frac * Math.PI * 2) * strand;
-      const z = (strand > 0 ? 40 : 0) + depthWave * (isMobile ? 22 : 44);
-      const scale = (isMobile ? 0.72 : 0.8) + depthWave * 0.12;
-      card.style.zIndex = String(Math.round(50 + depthWave * 30 + (strand > 0 ? 10 : -10)));
+      const zIdx = Math.round(50 + depthWave * 28 + (strand > 0 ? 14 : -14));
+      const scale = 0.975 + depthWave * (isMobile ? 0.045 : 0.055); // strictly 0.92..1.03
 
+      tl.set(card, { zIndex: zIdx }, i * 0.03);
       tl.to(card, {
         x,
         y,
-        z,
-        rotate: strand * (9 - frac * 18),
+        rotate: strand * (8 - frac * 16),
         rotateY: Math.sin(frac * Math.PI * 2) * 14 * strand,
         scale,
-        duration: 0.54,
+        opacity: 1,
+        duration: 0.52,
         ease: "power3.out"
-      }, i * 0.032);
+      }, i * 0.03);
     });
 
-    // BEAT 2: Continuous helix phase twist (front strand glides behind, back sweeps forward)
-    const twistStart = 0.58 + total * 0.028;
+    // BEAT 2: Continuous helix phase twist (clean painter's zIndex swap, zero translucency)
+    const twistStart = 0.56 + total * 0.028;
     stageCards.forEach((card, i) => {
       const strand = i % 2 === 0 ? -1 : 1;
       const frac = i / Math.max(1, total - 1);
       const x = (frac * 2 - 1) * ampX * 0.92;
       const y = Math.sin(frac * Math.PI * 2 + Math.PI) * ampY * -strand;
       const depthWave = Math.cos(frac * Math.PI * 2 + Math.PI) * -strand;
-      const z = (strand > 0 ? 40 : 0) + depthWave * (isMobile ? 24 : 48);
-      const scale = (isMobile ? 0.74 : 0.82) + depthWave * 0.12;
+      const zIdx = Math.round(50 + depthWave * 28 + (strand > 0 ? 14 : -14));
+      const scale = 0.975 + depthWave * (isMobile ? 0.045 : 0.055); // strictly 0.92..1.03
 
+      tl.set(card, { zIndex: zIdx }, twistStart + i * 0.018);
       tl.to(card, {
         x,
         y,
-        z,
-        rotate: -strand * 8,
+        rotate: -strand * 7,
         rotateY: -Math.sin(frac * Math.PI * 2) * 14 * strand,
         scale,
-        duration: 0.68,
-        ease: "sine.inOut",
-        onStart: () => {
-          card.style.zIndex = String(Math.round(50 + depthWave * 30 + (strand > 0 ? 10 : -10)));
-        }
+        opacity: 1,
+        duration: 0.66,
+        ease: "sine.inOut"
       }, twistStart + i * 0.018);
     });
 
-    // BEAT 3: Magnetic snap-lock back into center stack + crisp dealer tap
-    const lockStart = twistStart + 0.72 + total * 0.015;
+    // BEAT 3: Magnetic snap-lock back into center stack
+    const lockStart = twistStart + 0.7 + total * 0.015;
     stageCards.forEach((card, i) => {
+      tl.set(card, { zIndex: i + 1 }, lockStart + i * 0.014);
       tl.to(card, {
         x: 0,
         y: (total - 1 - i) * -0.5,
-        z: i * 2,
         rotate: 0,
         rotateY: 0,
         scale: 1,
-        duration: 0.42,
+        opacity: 1,
+        duration: 0.4,
         ease: "power3.inOut"
       }, lockStart + i * 0.014);
     });
 
-    tl.to({}, { duration: 0.18 });
+    tl.to({}, { duration: 0.16 });
   };
 
-  // --- STYLE 8: Origami Starburst (Counter-Rotating Compass Mandala) ---
+  // --- STYLE 8: Origami Starburst (Full-Scale Counter-Rotating Compass) ---
   const playStyle7OrigamiStarburst = (stageCards, onFlourishDone) => {
     const tl = gsap.timeline({ onComplete: onFlourishDone });
     currentShuffleTimeline = tl;
@@ -3749,74 +3734,99 @@ document.addEventListener("DOMContentLoaded", () => {
     const isMobile = window.innerWidth <= 768;
     const innerCount = Math.ceil(total / 2);
     const outerCount = total - innerCount;
-    const rInner = isMobile ? 46 : 84;
-    const rOuter = isMobile ? 84 : 158;
-    const baseScale = isMobile ? 0.56 : 0.68;
+    const rInner = isMobile ? 24 : 88;
+    const rOuter = isMobile ? 44 : 186;
+    const xRatio = isMobile ? 0.72 : 1;
+    const yRatio = isMobile ? 0.62 : 0.54;
+    const innerScale = isMobile ? 0.97 : 1.01;
+    const outerScale = isMobile ? 0.92 : 0.93;
 
     gsap.set(stageCards, {
       x: 0,
       y: 0,
-      z: (i) => i * 2,
+      z: 0,
+      zIndex: (i) => i + 1,
       rotate: 0,
-      scale: baseScale * 0.9,
+      scale: 0.96,
       opacity: 1,
       transformOrigin: "50% 50%",
       force3D: true
     });
 
-    // BEAT 1: Symmetrical compass expansion into inner & outer mandala rings
+    // BEAT 1: Symmetrical compass expansion at full rigid card size
     stageCards.forEach((card, i) => {
       const isInner = i < innerCount;
       const idx = isInner ? i : i - innerCount;
       const count = isInner ? innerCount : outerCount;
-      const angle = (idx / Math.max(1, count)) * Math.PI * 2 + (isInner ? 0 : Math.PI / count);
+      const angle = (idx / Math.max(1, count)) * Math.PI * 2 + (isInner ? 0 : Math.PI / Math.max(1, count));
       const radius = isInner ? rInner : rOuter;
 
+      tl.set(card, { zIndex: isInner ? 30 + idx : 10 + idx }, i * 0.024);
       tl.to(card, {
-        x: Math.cos(angle) * radius,
-        y: Math.sin(angle) * radius * (isMobile ? 0.72 : 0.68),
-        z: isInner ? 28 + idx * 2 : idx * 2,
+        x: Math.cos(angle) * radius * xRatio,
+        y: Math.sin(angle) * radius * yRatio,
         rotate: (angle * 180) / Math.PI + 90,
-        scale: isInner ? baseScale * 0.92 : baseScale * 0.82,
-        duration: 0.56,
-        ease: "back.out(1.25)"
+        scale: isInner ? innerScale : outerScale,
+        duration: 0.54,
+        ease: "back.out(1.2)"
       }, i * 0.024);
     });
 
     // BEAT 2: Counter-rotating origami orbit (inner clockwise, outer counter-clockwise)
-    const spinStart = 0.58 + total * 0.02;
+    const spinStart = 0.56 + total * 0.02;
     stageCards.forEach((card, i) => {
       const isInner = i < innerCount;
       const idx = isInner ? i : i - innerCount;
       const count = isInner ? innerCount : outerCount;
       const dir = isInner ? 1 : -1;
-      const nextAngle = (idx / Math.max(1, count)) * Math.PI * 2 + (isInner ? 0 : Math.PI / count) + dir * (Math.PI * 0.62);
-      const radius = (isInner ? rInner : rOuter) * 1.04;
+      const nextAngle = (idx / Math.max(1, count)) * Math.PI * 2 + (isInner ? 0 : Math.PI / Math.max(1, count)) + dir * (Math.PI * 0.6);
+      const radius = (isInner ? rInner : rOuter) * 1.03;
 
       tl.to(card, {
-        x: Math.cos(nextAngle) * radius,
-        y: Math.sin(nextAngle) * radius * (isMobile ? 0.72 : 0.68),
+        x: Math.cos(nextAngle) * radius * xRatio,
+        y: Math.sin(nextAngle) * radius * yRatio,
         rotate: (nextAngle * 180) / Math.PI + 90,
-        duration: 0.92,
+        duration: 0.88,
         ease: "power2.inOut"
       }, spinStart);
     });
 
     // BEAT 3: Precision origami fold straight back into squared deck
-    const foldStart = spinStart + 0.95;
+    const foldStart = spinStart + 0.92;
     stageCards.forEach((card, i) => {
+      tl.set(card, { zIndex: i + 1 }, foldStart + i * 0.016);
       tl.to(card, {
         x: 0,
         y: (total - 1 - i) * -0.5,
-        z: i * 2,
         rotate: 0,
         scale: 1,
-        duration: 0.44,
+        duration: 0.42,
         ease: "power3.inOut"
       }, foldStart + i * 0.016);
     });
 
-    tl.to({}, { duration: 0.18 });
+    tl.to({}, { duration: 0.16 });
+  };
+
+  const getCardistryShowcaseBadges = (limit) => {
+    // Showcase alternating suits (♦ ♥ ♣ ♠) across Google Credly, HRCI, IBM & Google Cloud Skills Boost
+    const curatedOrder = [0, 3, 4, 20, 1, 18, 2, 21, 5, 19, 22, 9];
+    const picked = [];
+    const used = new Set();
+    for (const idx of curatedOrder) {
+      if (picked.length >= limit) break;
+      if (idx >= 0 && idx < badgesData.length && !used.has(idx)) {
+        used.add(idx);
+        picked.push(badgesData[idx]);
+      }
+    }
+    for (let i = 0; i < badgesData.length && picked.length < limit; i++) {
+      if (!used.has(i)) {
+        used.add(i);
+        picked.push(badgesData[i]);
+      }
+    }
+    return picked;
   };
 
   const startBadgeShuffleAnimation = (forcedVariant = null, userInitiated = false) => {
@@ -3845,8 +3855,8 @@ document.addEventListener("DOMContentLoaded", () => {
     badgeAnimationPhase = 'SHUFFLING';
 
     const isMobile = window.innerWidth <= 768;
-    const flourishLimit = isMobile ? 10 : 12;
-    const stageBadges = badgesData.slice(0, flourishLimit);
+    const flourishLimit = isMobile ? 6 : 12;
+    const stageBadges = getCardistryShowcaseBadges(flourishLimit);
 
     let stageCardsHtml = "";
     stageBadges.forEach((b, i) => {

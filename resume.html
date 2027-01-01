@@ -14,7 +14,6 @@
   <link rel="canonical" href="https://nitishkashyapr.github.io/nitishkashyapr.com/resume.html" />
   <meta name="robots" content="noindex, nofollow" />
 
-  <!-- Google Fonts: Inter for ultra-clean modern typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -57,9 +56,7 @@
   </script>
 
   <style>
-    /* =========================================================
-       CSS RESET & CSS VARIABLES (WARM TERRACOTTA / SLATE PALETTE)
-       ========================================================= */
+    /* Classic Monochrome Print-First Design — Crisp on Screen, PDF, and B&W Photocopy */
     *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
@@ -67,41 +64,34 @@
     }
 
     :root {
-      --bg: #f1f5f9;
+      --screen-bg: #f3f4f6;
       --sheet-bg: #ffffff;
-      --text: #334155;
-      --heading: #0f172a;
-      --muted: #475569;
-      --light: #64748b;
-      --accent: #a33b20;
-      --accent-hover: #882f17;
-      --accent-light: #fbeee9;
-      --banner-bg: #fff7ed;
-      --banner-border: #fed7aa;
-      --banner-text: #9a3412;
-      --rule: #e2e8f0;
+      --ink: #111111;
+      --body: #1f2937;
+      --muted: #374151;
+      --rule: #111111;
+      --rule-light: #9ca3af;
       --link: #0b57d0;
       --link-hover: #0842a0;
     }
 
     html, body {
-      background: var(--bg);
+      background: var(--screen-bg);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      color: var(--text);
-      line-height: 1.34;
+      color: var(--body);
+      line-height: 1.38;
       font-size: 10pt;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
     }
 
-    /* Screen Container */
     .page {
       max-width: 210mm;
-      margin: 20px auto 40px;
-      padding: 0 10px;
+      margin: 22px auto 44px;
+      padding: 0 12px;
     }
 
-    /* Toolbar */
+    /* Screen-only toolbar */
     .toolbar {
       display: flex;
       align-items: center;
@@ -111,17 +101,16 @@
       flex-wrap: wrap;
     }
     .back-link a {
-      color: var(--light);
+      color: var(--muted);
       text-decoration: none;
       font-weight: 600;
       font-size: 0.85rem;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: color 0.2s ease;
     }
     .back-link a:hover {
-      color: var(--accent);
+      color: var(--ink);
       text-decoration: underline;
     }
     .print-btn {
@@ -133,176 +122,115 @@
       font-weight: 700;
       letter-spacing: 0.03em;
       text-transform: uppercase;
-      color: #fff;
-      background: linear-gradient(135deg, var(--accent), #c2410c);
-      border: none;
-      border-radius: 8px;
-      padding: 0.55rem 1.15rem;
+      color: #ffffff;
+      background: #111111;
+      border: 1px solid #111111;
+      border-radius: 6px;
+      padding: 0.52rem 1.1rem;
       cursor: pointer;
-      box-shadow: 0 4px 14px rgba(163, 59, 32, 0.28);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
     .print-btn:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 18px rgba(163, 59, 32, 0.38);
+      background: #27272a;
     }
 
-    /* =========================================================
-       A4 SHEET CONTAINER (LINEAR ZERO-INTERLEAVING ARCHITECTURE)
-       ========================================================= */
+    /* A4 Sheet */
     .sheet {
       background: var(--sheet-bg);
-      border: 1px solid var(--rule);
-      border-radius: 12px;
-      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
-      padding: 7mm 12mm 6mm 12mm;
+      border: 1px solid #d1d5db;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.06);
+      padding: 13mm 15mm 11mm 15mm;
       width: 100%;
       min-height: 297mm;
-      box-sizing: border-box;
       display: flex;
       flex-direction: column;
-      gap: 1.6mm;
+      gap: 4.2mm;
     }
 
-    /* Links */
     a {
       color: var(--link);
       text-decoration: underline;
       text-underline-offset: 2px;
-      transition: color 0.15s ease;
     }
     a:hover {
       color: var(--link-hover);
     }
 
-    /* =========================================================
-       HEADER BLOCK: CANDIDATE INFO & CONTACT ROW
-       ========================================================= */
+    /* Header */
     .header-block {
-      display: flex;
-      flex-direction: column;
-      gap: 1.2mm;
-      padding-bottom: 1.5mm;
-      border-bottom: 1.5px solid var(--accent);
+      text-align: center;
+      padding-bottom: 3.2mm;
+      border-bottom: 1.5pt solid var(--rule);
     }
     h1.candidate-name {
-      font-size: 21pt;
+      font-size: 22pt;
       font-weight: 800;
-      letter-spacing: 0.035em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: var(--heading);
-      line-height: 1.1;
-      margin-bottom: 0.4mm;
+      color: var(--ink);
+      line-height: 1.08;
+      margin-bottom: 1.2mm;
     }
-    .role-banner {
-      display: inline-block;
-      align-self: flex-start;
-      background: var(--banner-bg);
-      border: 1px solid var(--banner-border);
-      border-radius: 4px;
-      padding: 1.2mm 2.8mm;
-      font-size: 8.8pt;
-      font-weight: 800;
-      letter-spacing: 0.05em;
+    .role-subtitle {
+      font-size: 9.0pt;
+      font-weight: 600;
+      letter-spacing: 0.10em;
       text-transform: uppercase;
-      color: var(--banner-text);
-      line-height: 1.3;
-    }
-
-    /* Contact Row */
-    .contact-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 1.2mm 4.2mm;
-      font-size: 8.8pt;
       color: var(--muted);
-      line-height: 1.32;
+      margin-bottom: 2.2mm;
     }
-    .contact-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      white-space: nowrap;
+    .contact-line {
+      font-size: 8.8pt;
+      color: var(--body);
+      line-height: 1.48;
     }
-    .contact-item svg {
-      width: 12px;
-      height: 12px;
-      color: var(--accent);
-      flex-shrink: 0;
+    .sep {
+      color: var(--rule-light);
+      margin: 0 6px;
     }
 
-    /* =========================================================
-       SECTION ARCHITECTURE
-       ========================================================= */
+    /* Sections */
     .section-block {
       display: flex;
       flex-direction: column;
-      gap: 1.0mm;
-      margin-top: 2.2mm;
+      gap: 1.8mm;
     }
     .section-header {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11pt;
+      font-size: 10.6pt;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--accent);
+      letter-spacing: 0.09em;
+      color: var(--ink);
       line-height: 1.15;
-      padding-bottom: 0.6mm;
-      border-bottom: 1px solid var(--rule);
-      margin-bottom: 0.8mm;
-    }
-    .section-header svg {
-      width: 13.5px;
-      height: 13.5px;
-      color: var(--accent);
-      flex-shrink: 0;
+      padding-bottom: 0.9mm;
+      border-bottom: 0.9pt solid var(--rule);
     }
 
-    /* Professional Summary */
+    /* Summary */
     .summary-text {
-      font-size: 9.5pt;
-      line-height: 1.36;
-      color: var(--muted);
-      text-align: justify;
-      margin-bottom: 1.6mm;
+      font-size: 9.6pt;
+      line-height: 1.44;
+      color: var(--body);
     }
 
-    /* Skills Grid */
-    .skills-matrix {
+    /* Skills */
+    .skills-list {
       display: flex;
       flex-direction: column;
-      gap: 1.6mm;
-      font-size: 9.3pt;
-      line-height: 1.32;
-      color: var(--muted);
-      margin-bottom: 1.6mm;
+      gap: 1.3mm;
+      font-size: 9.4pt;
+      line-height: 1.38;
+      color: var(--body);
     }
-    .skill-row {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0.2mm;
-    }
-    .skill-cat {
+    .skills-list strong {
+      color: var(--ink);
       font-weight: 700;
-      color: var(--heading);
-      margin-bottom: 0;
-      font-size: 9.5pt;
-    }
-    .skill-vals {
-      color: var(--muted);
-      font-size: 9.2pt;
     }
 
-    /* Experience / Projects Entries */
+    /* Entries */
     .entries-list {
       display: flex;
       flex-direction: column;
-      gap: 2.2mm;
+      gap: 3.0mm;
     }
     .entry-card {
       break-inside: avoid;
@@ -311,207 +239,132 @@
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 0.2mm;
-    }
-    .entry-title-wrap {
-      display: flex;
-      align-items: baseline;
-      gap: 5px;
-      flex-wrap: wrap;
+      gap: 10px;
     }
     .entry-title {
       font-size: 10.2pt;
       font-weight: 700;
-      color: var(--heading);
-    }
-    .entry-badge {
-      font-size: 7.8pt;
-      font-weight: 600;
-      color: var(--accent);
-      background: var(--accent-light);
-      padding: 0.2mm 1.5mm;
-      border-radius: 3px;
+      color: var(--ink);
     }
     .entry-date {
-      font-size: 8.6pt;
+      font-size: 8.8pt;
       font-weight: 600;
-      color: var(--light);
+      color: var(--muted);
       white-space: nowrap;
-      margin-left: auto;
+      flex-shrink: 0;
     }
-    .entry-subhead {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 8.6pt;
-      color: var(--light);
-      margin-bottom: 0.4mm;
-    }
-    .entry-role {
+    .entry-meta {
+      font-size: 8.9pt;
       font-style: italic;
       color: var(--muted);
-      font-weight: 500;
-    }
-    .entry-context {
-      font-weight: 500;
-      margin-left: auto;
+      margin-top: 0.2mm;
+      margin-bottom: 0.9mm;
     }
     .entry-bullets {
-      list-style-type: disc;
-      margin-left: 14px;
-      padding-left: 0;
+      list-style: disc;
+      margin-left: 15px;
     }
     .entry-bullets li {
-      font-size: 9.3pt;
-      color: var(--muted);
-      line-height: 1.30;
+      font-size: 9.4pt;
+      color: var(--body);
+      line-height: 1.38;
       margin-bottom: 0.6mm;
     }
+    .entry-bullets li:last-child {
+      margin-bottom: 0;
+    }
     .entry-bullets li::marker {
-      color: var(--accent);
-      font-size: 9.0pt;
+      color: var(--ink);
     }
 
     /* Education */
     .edu-list {
       display: flex;
       flex-direction: column;
-      gap: 0.7mm;
+      gap: 2.2mm;
     }
     .edu-row {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      gap: 8px;
-      font-size: 9.5pt;
+      gap: 10px;
     }
-    .edu-left {
-      display: flex;
-      align-items: baseline;
-      gap: 5px;
-      flex-wrap: wrap;
+    .edu-title {
+      font-size: 10.0pt;
+      color: var(--body);
     }
-    .edu-inst {
+    .edu-title strong {
+      color: var(--ink);
       font-weight: 700;
-      color: var(--heading);
-      font-size: 10.2pt;
     }
-    .edu-deg {
-      color: var(--accent);
+    .edu-date {
+      font-size: 8.8pt;
       font-weight: 600;
-      font-size: 9.6pt;
-    }
-    .edu-right {
-      font-size: 8.6pt;
-      color: var(--light);
-      font-weight: 600;
-      white-space: nowrap;
-      margin-left: auto;
-    }
-    .edu-desc {
-      font-size: 9.0pt;
       color: var(--muted);
-      line-height: 1.25;
-      margin-top: 0.1mm;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .edu-focus {
+      font-size: 9.1pt;
+      color: var(--muted);
+      margin-top: 0.3mm;
     }
 
-    /* Certifications Grid */
+    /* Certifications */
     .cert-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 0.6mm 4.5mm;
-      font-size: 9.2pt;
-      line-height: 1.28;
+      gap: 1.8mm 7mm;
     }
     .cert-item {
-      display: flex;
-      flex-direction: column;
+      font-size: 9.3pt;
+      line-height: 1.32;
     }
     .cert-name {
+      display: block;
       font-weight: 700;
-      color: var(--heading);
-      font-size: 9.5pt;
+      color: var(--ink);
     }
     .cert-issuer {
+      display: block;
       font-size: 8.6pt;
-      color: var(--light);
-    }
-
-    /* Languages & Interests Strip */
-    .meta-strip {
-      display: flex;
-      flex-direction: column;
-      gap: 1.0mm;
-      font-size: 9.2pt;
-      line-height: 1.28;
       color: var(--muted);
     }
-    .meta-row {
+
+    /* Additional */
+    .meta-lines {
       display: flex;
-      align-items: baseline;
-      gap: 6px;
+      flex-direction: column;
+      gap: 1.2mm;
+      font-size: 9.3pt;
+      line-height: 1.38;
+      color: var(--body);
     }
-    .meta-row-interests {
-      align-items: flex-start;
-    }
-    .meta-label {
+    .meta-lines strong {
+      color: var(--ink);
       font-weight: 700;
-      color: var(--heading);
-      font-size: 9.5pt;
-      min-width: 78px;
-      flex-shrink: 0;
-    }
-    .meta-vals {
-      font-size: 9.2pt;
-      color: var(--muted);
-    }
-    .interests-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.3mm;
-      flex: 1;
-    }
-    .interest-item {
-      display: flex;
-      align-items: baseline;
-      gap: 5px;
-      line-height: 1.26;
-      font-size: 9.0pt;
-    }
-    .interest-bullet {
-      color: var(--accent);
-      font-size: 8.5pt;
-      flex-shrink: 0;
     }
 
-    /* =========================================================
-       PRINT & RESPONSIVE CSS
-       ========================================================= */
-    @media screen and (max-width: 768px) {
-      body {
-        padding: 12px 8px 30px;
+    /* Mobile Screen */
+    @media screen and (max-width: 700px) {
+      .page {
+        margin: 12px auto 28px;
       }
       .sheet {
-        padding: 8mm 6mm;
-        border-radius: 10px;
+        padding: 9mm 6mm;
         min-height: auto;
+        gap: 4mm;
+      }
+      .entry-head, .edu-row {
+        flex-direction: column;
+        gap: 0.4mm;
       }
       .cert-grid {
         grid-template-columns: 1fr;
       }
-      .skill-row, .meta-row {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.15mm;
-      }
-      .skill-cat, .meta-label {
-        min-width: auto;
-        margin-bottom: 0;
-      }
     }
 
+    /* Exact 1-Page A4 Print / Xerox Hygiene */
     @media print {
       @page {
         size: A4;
@@ -526,7 +379,7 @@
         max-height: 297mm !important;
         overflow: hidden !important;
       }
-      .toolbar {
+      .toolbar, .print-btn {
         display: none !important;
       }
       .page {
@@ -539,161 +392,32 @@
         overflow: hidden !important;
       }
       .sheet {
-        box-shadow: none !important;
         border: none !important;
+        box-shadow: none !important;
         border-radius: 0 !important;
-        padding: 3.5mm 12mm 3.0mm 12mm !important;
         background: #ffffff !important;
+        padding: 11mm 15mm 10mm 15mm !important;
         width: 210mm !important;
         height: 297mm !important;
         max-height: 297mm !important;
-        box-sizing: border-box !important;
+        gap: 4.0mm !important;
         overflow: hidden !important;
-        gap: 0 !important;
       }
       .header-block {
-        gap: 0.5mm !important;
-        padding-bottom: 0.6mm !important;
-        margin-bottom: 1.0mm !important;
-      }
-      h1.candidate-name {
-        font-size: 20pt !important;
-        margin-bottom: 0.3mm !important;
-      }
-      .role-banner {
-        padding: 0.7mm 2.2mm !important;
-        font-size: 8.4pt !important;
-      }
-      .contact-row {
-        gap: 0.5mm 4.0mm !important;
-        font-size: 8.6pt !important;
-      }
-      .section-block {
-        gap: 0 !important;
-        margin-top: 1.0mm !important;
+        border-bottom: 1.5pt solid #000000 !important;
       }
       .section-header {
-        font-size: 10.6pt !important;
-        letter-spacing: 0.05em !important;
-        padding-bottom: 0.3mm !important;
-        margin-bottom: 0.6mm !important;
+        border-bottom: 0.9pt solid #000000 !important;
+        color: #000000 !important;
       }
-      .summary-text {
-        font-size: 9.3pt !important;
-        line-height: 1.25 !important;
-        margin-bottom: 1.2mm !important;
+      h1.candidate-name, .entry-title, .edu-title strong, .cert-name, .skills-list strong, .meta-lines strong {
+        color: #000000 !important;
       }
-      .skills-matrix {
-        gap: 0.7mm !important;
-        font-size: 8.9pt !important;
-        line-height: 1.22 !important;
-        margin-bottom: 1.2mm !important;
+      .summary-text, .skills-list, .entry-bullets li, .edu-title, .meta-lines, .contact-line {
+        color: #111111 !important;
       }
-      .skill-row {
-        flex-direction: column !important;
-        align-items: flex-start !important;
-        gap: 0.10mm !important;
-      }
-      .skill-cat {
-        min-width: auto !important;
-        margin-bottom: 0 !important;
-        font-size: 9.1pt !important;
-        line-height: 1.18 !important;
-      }
-      .skill-vals {
-        margin-top: 0 !important;
-        font-size: 8.9pt !important;
-        line-height: 1.22 !important;
-      }
-      .entries-list {
-        gap: 1.0mm !important;
-      }
-      .entry-head {
-        margin-bottom: 0.10mm !important;
-      }
-      .entry-title {
-        font-size: 10.0pt !important;
-      }
-      .entry-badge {
-        font-size: 7.6pt !important;
-        padding: 0.2mm 1.4mm !important;
-      }
-      .entry-date {
-        font-size: 8.4pt !important;
-      }
-      .entry-subhead {
-        margin-bottom: 0.20mm !important;
-        font-size: 8.4pt !important;
-      }
-      .entry-bullets {
-        margin-left: 13px !important;
-      }
-      .entry-bullets li {
-        font-size: 8.9pt !important;
-        line-height: 1.22 !important;
-        margin-bottom: 0.25mm !important;
-      }
-      .edu-list {
-        gap: 0.8mm !important;
-      }
-      .edu-row {
-        font-size: 9.1pt !important;
-      }
-      .edu-inst {
-        font-size: 10.0pt !important;
-      }
-      .edu-deg {
-        font-size: 9.3pt !important;
-      }
-      .edu-right {
-        font-size: 8.4pt !important;
-      }
-      .edu-desc {
-        font-size: 8.7pt !important;
-        line-height: 1.18 !important;
-        margin-top: 0.12mm !important;
-      }
-      .cert-grid {
-        display: grid !important;
-        grid-template-columns: 1fr 1fr !important;
-        gap: 1.0mm 6.0mm !important;
-        font-size: 9.0pt !important;
-      }
-      .cert-name {
-        font-size: 9.3pt !important;
-      }
-      .cert-issuer {
-        font-size: 8.4pt !important;
-      }
-      .meta-strip {
-        gap: 0.7mm !important;
-        font-size: 8.9pt !important;
-        line-height: 1.20 !important;
-      }
-      .meta-row {
-        display: flex !important;
-        flex-direction: row !important;
-        align-items: baseline !important;
-        gap: 6px !important;
-      }
-      .meta-label {
-        min-width: 76px !important;
-        margin-bottom: 0 !important;
-        font-size: 9.1pt !important;
-        line-height: 1.18 !important;
-      }
-      .meta-vals {
-        font-size: 8.9pt !important;
-      }
-      .interests-list {
-        gap: 0.2mm !important;
-      }
-      .interest-item {
-        font-size: 8.6pt !important;
-        line-height: 1.20 !important;
-      }
-      .interest-bullet {
-        font-size: 8.0pt !important;
+      .role-subtitle, .entry-date, .entry-meta, .edu-date, .edu-focus, .cert-issuer {
+        color: #333333 !important;
       }
       a {
         color: #0b57d0 !important;
@@ -702,10 +426,7 @@
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
-      .print-btn {
-        display: none !important;
-      }
-      .entry-card, .edu-row {
+      .entry-card, .edu-card {
         break-inside: avoid !important;
       }
     }
@@ -714,7 +435,6 @@
 <body>
 
 <div class="page">
-  <!-- Interactive Screen Toolbar -->
   <div class="toolbar">
     <div class="back-link">
       <a href="./" rel="home">
@@ -723,215 +443,134 @@
       </a>
     </div>
     <button class="print-btn" onclick="window.print()" aria-label="Print or save this resume as PDF">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
       Print / Save as PDF
     </button>
   </div>
 
-  <!-- A4 Printable Sheet Container (Zero-Interleaving Linear Architecture) -->
-  <div class="sheet" itemscope itemtype="https://schema.org/Person">
+  <main class="sheet" itemscope itemtype="https://schema.org/Person">
 
-    <!-- Candidate Header Block -->
     <header class="header-block">
       <h1 class="candidate-name" itemprop="name">NITISH KASHYAP R</h1>
-      <div class="role-banner" itemprop="jobTitle">
-        MBA CANDIDATE IN HUMAN RESOURCES &middot; ASPIRING HR PROFESSIONAL
+      <div class="role-subtitle" itemprop="jobTitle">MBA Candidate in Human Resources &middot; Aspiring HR Professional</div>
+      <div class="contact-line">
+        <a href="mailto:nitishkashyapr4@gmail.com" itemprop="email">nitishkashyapr4@gmail.com</a>
+        <span class="sep">|</span>
+        <span itemprop="address" itemscope itemtype="https://schema.org/PostalAddress">Tumkur, Karnataka, India</span>
+        <span class="sep">|</span>
+        <a href="https://www.linkedin.com/in/nitishkashyapr" target="_blank" rel="noopener noreferrer" itemprop="sameAs">linkedin.com/in/nitishkashyapr</a>
       </div>
-
-      <!-- Linear Contact Row (First 6 lines of extracted text) -->
-      <div class="contact-row">
-        <div class="contact-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-          <a href="mailto:nitishkashyapr4@gmail.com" itemprop="email">nitishkashyapr4@gmail.com</a>
-        </div>
-        <div class="contact-item">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
-          <a href="https://www.linkedin.com/in/nitishkashyapr" target="_blank" rel="noopener noreferrer" itemprop="sameAs">linkedin.com/in/nitishkashyapr</a>
-        </div>
-        <div class="contact-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-          <span itemprop="address" itemscope itemtype="https://schema.org/PostalAddress">Tumkur, Karnataka, India</span>
-        </div>
-        <div class="contact-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-          <a href="https://nitishkashyapr.github.io/nitishkashyapr.com/" target="_blank" rel="noopener noreferrer" itemprop="url">https://nitishkashyapr.github.io/nitishkashyapr.com/</a>
-        </div>
-        <div class="contact-item">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>
-          <a href="https://github.com/NitishKashyapR" target="_blank" rel="noopener noreferrer">github.com/NitishKashyapR</a>
-        </div>
+      <div class="contact-line">
+        <a href="https://github.com/NitishKashyapR" target="_blank" rel="noopener noreferrer">github.com/NitishKashyapR</a>
+        <span class="sep">|</span>
+        <a href="https://nitishkashyapr.github.io/nitishkashyapr.com/" target="_blank" rel="noopener noreferrer" itemprop="url">https://nitishkashyapr.github.io/nitishkashyapr.com/</a>
       </div>
     </header>
 
-    <!-- SECTION 1: PROFESSIONAL SUMMARY (STANDARD ATS HEADER) -->
     <section class="section-block" aria-label="Professional Summary">
-      <div class="section-header">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-        PROFESSIONAL SUMMARY
-      </div>
+      <h2 class="section-header">Professional Summary</h2>
       <p class="summary-text" itemprop="description">
-        Proactive and articulate MBA candidate in Human Resources at VIMTECH, Tumkur, built upon a strong commercial foundation from a Bachelor of Commerce degree. Demonstrates strong organizational discipline, clear interpersonal communication skills, and professional confidence. Combines practical proficiency in Microsoft Excel and Google Workspace with solid academic grounding across recruitment workflows, onboarding coordination, workplace compliance, and workforce analytics. Dedicated to delivering dependable coordination support, structured problem-solving, and continuous learning across collaborative team environments.
+        MBA candidate in Human Resources at VIMTECH, Tumkur with a Bachelor of Commerce foundation. Clear communicator and dependable coordinator with practical skills in Microsoft Excel, documentation, and core HR concepts, focused on structured execution and continuous learning.
       </p>
     </section>
 
-    <!-- SECTION 2: CORE COMPETENCIES & TECHNICAL SKILLS -->
-    <section class="section-block" aria-label="Core Competencies and Skills">
-      <div class="section-header">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/><path d="m9.6 15.6-2.6 2.6"/><path d="m14.4 15.6 2.6 2.6"/><path d="M12 2v4"/><path d="M12 18v4"/></svg>
-        CORE COMPETENCIES &amp; TECHNICAL SKILLS
-      </div>
-      <div class="skills-matrix">
-        <div class="skill-row">
-          <span class="skill-cat">General &amp; Interpersonal:</span>
-          <span class="skill-vals">Verbal &amp; Written Communication, Active Listening, Teamwork &amp; Cross-Functional Collaboration, Time Management, Task Prioritization, Attention to Detail, Structured Problem Solving, Adaptability, Professional Work Ethic.</span>
-        </div>
-        <div class="skill-row">
-          <span class="skill-cat">Office &amp; Digital Tools:</span>
-          <span class="skill-vals">Microsoft Excel, Spreadsheets, Formulas, Dashboards, Data-Driven Reporting, Google Workspace, Google Sheets, Google Docs, Google Forms, Notion, Records Management, HR Documentation, Generative AI, Prompt Engineering, Process Automation.</span>
-        </div>
-        <div class="skill-row">
-          <span class="skill-cat">Academic HR Knowledge:</span>
-          <span class="skill-vals">Core HR Principles, Talent Acquisition, Recruiting &amp; Hiring, Candidate Screening, Shortlisting, Job Description Drafting, Applicant Coordination, New Hire Onboarding Checklists, Training, Learning and Development, Employee Relations, Engagement, Retention, Workplace Compliance, Compensation &amp; Benefits, Performance Management, Constructive Feedback, HR Operations, HRIS, Human Resource Information Systems, People Processes, Workforce Planning, People Analytics.</span>
-        </div>
+    <section class="section-block" aria-label="Skills">
+      <h2 class="section-header">Skills</h2>
+      <div class="skills-list">
+        <p><strong>Core &amp; Interpersonal:</strong> Verbal and Written Communication, Teamwork, Time Management, Organization, Attention to Detail, Problem Solving</p>
+        <p><strong>Office &amp; Digital Tools:</strong> Microsoft Excel, Word, PowerPoint, Google Workspace, Google Forms, Notion, Documentation, Generative AI Prompting</p>
+        <p><strong>HR Foundations:</strong> Talent Acquisition, Recruitment Coordination, Onboarding, Learning and Development, Employee Relations, Compliance, People Analytics, HRIS</p>
       </div>
     </section>
 
-    <!-- SECTION 3: KEY PROJECTS & APPLIED HR INITIATIVES (WORK & PROJECT EXPERIENCE) -->
-    <section class="section-block" aria-label="Key Projects and Applied Initiatives">
-      <div class="section-header">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-        KEY PROJECTS &amp; APPLIED HR INITIATIVES
-      </div>
+    <section class="section-block" aria-label="Projects and Academic Initiatives">
+      <h2 class="section-header">Projects &amp; Academic Initiatives</h2>
       <div class="entries-list">
 
-        <!-- Entry 1: HR Documentation & Onboarding Starter Kit -->
-        <div class="entry-card">
+        <article class="entry-card">
           <div class="entry-head">
-            <div class="entry-title-wrap">
-              <span class="entry-title">Talent Acquisition Starter Kit &amp; Onboarding Framework</span>
-              <span class="entry-badge">Academic Project</span>
-            </div>
+            <h3 class="entry-title">Talent Acquisition Starter Kit &amp; Onboarding Framework</h3>
             <span class="entry-date">Oct 2024 – Present</span>
           </div>
-          <div class="entry-subhead">
-            <span class="entry-role">Student Project Designer</span>
-            <span class="entry-context">Self-Initiated MBA Practical Toolkit</span>
-          </div>
+          <div class="entry-meta">Student Project Designer &middot; Self-Initiated MBA Practical Toolkit</div>
           <ul class="entry-bullets">
-            <li>Researched recruiting templates across 10+ evaluation criteria, structuring candidate screening rubrics, scorecards, and telephone interview protocols.</li>
-            <li>Standardized a 4-stage new hire onboarding checklist with automated Excel tracker spreadsheets to monitor 100% documentation completion and people metrics.</li>
+            <li>Built screening rubrics, scorecards, and interview guides covering 10+ candidate evaluation criteria.</li>
+            <li>Created a 4-stage onboarding checklist with Excel trackers monitoring 100% document completion.</li>
           </ul>
-        </div>
+        </article>
 
-        <!-- Entry 2: DigiColibri -->
-        <div class="entry-card">
+        <article class="entry-card">
           <div class="entry-head">
-            <div class="entry-title-wrap">
-              <span class="entry-title">DigiColibri — Digital Workplace &amp; Business Promotion Platform</span>
-              <span class="entry-badge">Academic · 1st Place Winner</span>
-            </div>
+            <h3 class="entry-title">DigiColibri — Business Promotion Platform</h3>
             <span class="entry-date">Jul 2024 – Present</span>
           </div>
-          <div class="entry-subhead">
-            <span class="entry-role">Team Web Designer &amp; Prototyper &middot; Team of 12</span>
-            <span class="entry-context">Shark Tank Competition Showcase</span>
-          </div>
+          <div class="entry-meta">Team Web Designer &middot; 12-Member Student Team &middot; 1st Place, Shark Tank Showcase</div>
           <ul class="entry-bullets">
-            <li>Collaborated in a 12-member student team to design an interactive business promotion prototype for a Shark Tank showcase, securing 1st place among cohorts.</li>
-            <li>Coordinated sprint milestones and wireframe designs across 5 user flows, delivering the functional prototype under strict competition deadlines.</li>
+            <li>Built an interactive platform prototype with a 12-member team, winning 1st place among cohorts.</li>
+            <li>Coordinated sprint tasks and wireframes across 5 user flows to deliver ahead of competition deadline.</li>
           </ul>
-        </div>
+        </article>
 
-        <!-- Entry 3: Market Research Studies -->
-        <div class="entry-card">
+        <article class="entry-card">
           <div class="entry-head">
-            <div class="entry-title-wrap">
-              <span class="entry-title">Academic Research — Banking &amp; Semiconductor Industry</span>
-              <span class="entry-badge">VIMTECH, Tumkur</span>
-            </div>
+            <h3 class="entry-title">Academic Research — Banking &amp; Semiconductor Industry</h3>
             <span class="entry-date">Jan 2024 – Oct 2024</span>
           </div>
-          <div class="entry-subhead">
-            <span class="entry-role">Lead Student Researcher</span>
-            <span class="entry-context">MBA Sem 1 &amp; 2 Research Initiatives</span>
-          </div>
+          <div class="entry-meta">Lead Student Researcher &middot; VIMTECH, Tumkur</div>
           <ul class="entry-bullets">
-            <li>Conducted secondary research on Union Bank of India, evaluating retail banking service delivery, customer perception gaps, and turnaround times via spreadsheets.</li>
-            <li>Authored a comprehensive 58-page strategic study analyzing India's semiconductor supply chain dynamics, fab infrastructure, and national PLI policy incentives.</li>
+            <li>Analyzed Union Bank of India service delivery and turnaround times using secondary data in Excel.</li>
+            <li>Authored a 58-page study on India's semiconductor supply chain, fab infrastructure, and PLI policy.</li>
           </ul>
-        </div>
+        </article>
 
-        <!-- Entry 4: Seva Setu -->
-        <div class="entry-card">
+        <article class="entry-card">
           <div class="entry-head">
-            <div class="entry-title-wrap">
-              <span class="entry-title">Seva Setu — Public Services Platform Proposal</span>
-              <span class="entry-badge">Civic Tech Concept</span>
-            </div>
+            <h3 class="entry-title">Seva Setu — Public Services Platform Proposal</h3>
             <span class="entry-date">Feb 2024 – May 2024</span>
           </div>
-          <div class="entry-subhead">
-            <span class="entry-role">Student Contributor &middot; Team of 4</span>
-            <span class="entry-context">Academic Proposal &amp; Workflow Model</span>
-          </div>
+          <div class="entry-meta">Student Contributor &middot; 4-Member Academic Proposal</div>
           <ul class="entry-bullets">
-            <li>Collaborated in a 4-member student team to propose a conceptual digital platform connecting citizens with municipal administration for public grievance tracking.</li>
-            <li>Structured organizational workflow blueprints across 3 administrative tiers, defining role responsibilities and drafting escalation guidelines to reduce issue turnaround.</li>
+            <li>Designed a municipal grievance-tracking workflow across 3 administrative tiers with escalation rules.</li>
           </ul>
-        </div>
+        </article>
 
       </div>
     </section>
 
-    <!-- SECTION 4: FORMAL EDUCATION -->
     <section class="section-block" aria-label="Education">
-      <div class="section-header">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-        EDUCATION
-      </div>
+      <h2 class="section-header">Education</h2>
       <div class="edu-list">
         <div class="edu-card">
           <div class="edu-row">
-            <div class="edu-left">
-              <span class="edu-inst">VIMTECH</span>
-              <span class="edu-deg">— Master of Business Administration in HR</span>
-            </div>
-            <span class="edu-right">2025 – Present · Tumkur, Karnataka</span>
+            <div class="edu-title"><strong>Master of Business Administration in HR</strong> &mdash; VIMTECH, Tumkur</div>
+            <span class="edu-date">2025 – Present</span>
           </div>
-          <p class="edu-desc">Focus: Strategic HRM, Talent Acquisition, People Analytics, Compensation, and Workforce Planning.</p>
+          <p class="edu-focus">Strategic HRM, Talent Acquisition, People Analytics, Compensation, Workforce Planning.</p>
         </div>
-
         <div class="edu-card">
           <div class="edu-row">
-            <div class="edu-left">
-              <span class="edu-inst">Vidyavahini First Grade College</span>
-              <span class="edu-deg">— Bachelor of Commerce</span>
-            </div>
-            <span class="edu-right">2022 – 2025 · Tumkur, Karnataka</span>
+            <div class="edu-title"><strong>Bachelor of Commerce</strong> &mdash; Vidyavahini First Grade College, Tumkur</div>
+            <span class="edu-date">2022 – 2025</span>
           </div>
-          <p class="edu-desc">Focus: Accounting &amp; Finance; commercial foundation in financial management, corporate law, and business operations.</p>
+          <p class="edu-focus">Accounting and Finance, Corporate Law, Business Operations.</p>
         </div>
       </div>
     </section>
 
-    <!-- SECTION 5: CERTIFICATIONS & CREDENTIALS -->
-    <section class="section-block" aria-label="Certifications and Credentials">
-      <div class="section-header">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        CERTIFICATIONS &amp; CREDENTIALS
-      </div>
+    <section class="section-block" aria-label="Certifications">
+      <h2 class="section-header">Certifications</h2>
       <div class="cert-grid">
         <div class="cert-item">
           <span class="cert-name">Microsoft HR Manager Professional</span>
-          <span class="cert-issuer">Microsoft &amp; Coursera — 5-Course Program</span>
+          <span class="cert-issuer">Microsoft &amp; Coursera &middot; 5 Courses</span>
         </div>
         <div class="cert-item">
           <span class="cert-name">HRCI Human Resource Associate</span>
-          <span class="cert-issuer">HRCI &amp; Coursera — 5-Course Program</span>
+          <span class="cert-issuer">HRCI &amp; Coursera &middot; 5 Courses</span>
         </div>
         <div class="cert-item">
           <span class="cert-name">Managing Organizational Change</span>
-          <span class="cert-issuer">SHRM Certified HR Professional Program</span>
+          <span class="cert-issuer">SHRM Certified HR Program</span>
         </div>
         <div class="cert-item">
           <span class="cert-name">Google AI &amp; Prompting Essentials</span>
@@ -940,25 +579,15 @@
       </div>
     </section>
 
-    <!-- SECTION 6: LANGUAGES & AREAS OF INTEREST -->
     <section class="section-block" aria-label="Languages and Interests">
-      <div class="section-header">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/></svg>
-        LANGUAGES &amp; AREAS OF INTEREST
-      </div>
-      <div class="meta-strip">
-        <div class="meta-row">
-          <span class="meta-label">Languages:</span>
-          <span class="meta-vals"><b>English</b>: Fluent &nbsp;&middot;&nbsp; <b>Hindi</b>: Working Proficiency &nbsp;&middot;&nbsp; <b>Kannada</b>: Native</span>
-        </div>
-        <div class="meta-row">
-          <span class="meta-label">Interests:</span>
-          <span class="meta-vals"><b>Local AI Models</b> &nbsp;&middot;&nbsp; <b>Open-Source Software</b> &nbsp;&middot;&nbsp; <b>Continuous Learning</b></span>
-        </div>
+      <h2 class="section-header">Languages &amp; Interests</h2>
+      <div class="meta-lines">
+        <p><strong>Languages:</strong> English &middot; Fluent &nbsp;|&nbsp; Hindi &middot; Working Proficiency &nbsp;|&nbsp; Kannada &middot; Native</p>
+        <p><strong>Interests:</strong> Local AI Models &nbsp;|&nbsp; Open-Source Software &nbsp;|&nbsp; Continuous Learning</p>
       </div>
     </section>
 
-  </div>
+  </main>
 </div>
 
 <script>

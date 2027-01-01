@@ -15,7 +15,6 @@
   <meta name="keywords" content="Nitish Kashyap R CV, Nitish Kashyap CV, Nitish Kashyap, Nitish, NitishKashyapR, Nitish Kashyap curriculum vitae, Nitish Kashyap HR, Nitish Kashyap MBA, Nitish Kashyap Tumkur" />
   <meta name="robots" content="noindex, nofollow" />
 
-  <!-- Google Fonts: Inter for ultra-clean modern typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -36,11 +35,8 @@
       "name": "Nitish Kashyap R",
       "givenName": "Nitish",
       "familyName": "Kashyap",
-      "alternateName": [
-        "Nitish Kashyap",
-        "Nitish",
-        "NitishKashyapR"
-      ],
+      "additionalName": "R",
+      "alternateName": ["Nitish Kashyap", "Nitish", "NitishKashyapR"],
       "jobTitle": "MBA Candidate in Human Resources | Aspiring HR Professional",
       "url": "https://nitishkashyapr.github.io/nitishkashyapr.com/",
       "image": "https://nitishkashyapr.github.io/nitishkashyapr.com/assets/hero-photo.png?v=73e8aaa_1798641800",
@@ -68,29 +64,23 @@
   </script>
 
   <style>
-    :root {
-      --accent: #a33b20;
-      --accent-hover: #892e16;
-      --accent-tint: #fcf1eb;
-      --banner-bg: #fdeee6;
-      --banner-border: #f8d5c2;
-      --banner-text: #8e2f17;
-      --ink: #1e293b;
-      --heading-color: #0f172a;
-      --muted: #475569;
-      --light: #64748b;
-      --faint: #94a3b8;
-      --rule: #e2e8f0;
-      --bg: #f1f5f9;
-      --sheet-bg: #ffffff;
-      --dot-active: #a33b20;
-      --dot-muted: #e2e8f0;
-    }
-
-    * {
+    /* Classic Monochrome Print-First 3-Page CV — Crisp on Screen, PDF, and B&W Photocopy */
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+    }
+
+    :root {
+      --screen-bg: #f3f4f6;
+      --sheet-bg: #ffffff;
+      --ink: #111111;
+      --body: #1f2937;
+      --muted: #374151;
+      --rule: #111111;
+      --rule-light: #9ca3af;
+      --link: #0b57d0;
+      --link-hover: #0842a0;
     }
 
     html {
@@ -99,42 +89,39 @@
 
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.48;
-      padding: 24px 16px 48px;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
+      background: var(--screen-bg);
+      color: var(--body);
+      line-height: 1.42;
+      padding: 22px 14px 44px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
     .page {
-      max-width: 860px;
+      max-width: 210mm;
       margin: 0 auto;
     }
 
-    /* ---------- Toolbar ---------- */
+    /* Screen-only toolbar */
     .toolbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       flex-wrap: wrap;
     }
-    .back-link {
-      font-size: 0.85rem;
-    }
     .back-link a {
-      color: var(--light);
+      color: var(--muted);
       text-decoration: none;
       font-weight: 600;
+      font-size: 0.85rem;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: color 0.2s ease;
     }
     .back-link a:hover {
-      color: var(--accent);
+      color: var(--ink);
       text-decoration: underline;
     }
     .print-btn {
@@ -146,21 +133,18 @@
       font-weight: 700;
       letter-spacing: 0.03em;
       text-transform: uppercase;
-      color: #fff;
-      background: linear-gradient(135deg, var(--accent), #c2410c);
-      border: none;
-      border-radius: 8px;
-      padding: 0.55rem 1.15rem;
+      color: #ffffff;
+      background: #111111;
+      border: 1px solid #111111;
+      border-radius: 6px;
+      padding: 0.52rem 1.1rem;
       cursor: pointer;
-      box-shadow: 0 4px 14px rgba(163, 59, 32, 0.28);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
     .print-btn:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 18px rgba(163, 59, 32, 0.38);
+      background: #27272a;
     }
 
-    /* ---------- Sheet Frame ---------- */
+    /* Sheet wrapper */
     .sheet-wrapper {
       display: flex;
       flex-direction: column;
@@ -168,454 +152,303 @@
     }
     .cv-sheet {
       background: var(--sheet-bg);
-      border: 1px solid var(--rule);
-      border-radius: 12px;
-      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
-      padding: 7.0mm 14mm 7.0mm 14mm;
+      border: 1px solid #d1d5db;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.06);
+      padding: 12mm 15mm 11mm 15mm;
       width: 100%;
       min-height: 297mm;
-      box-sizing: border-box;
       display: flex;
       flex-direction: column;
     }
 
-    /* ---------- Header Architecture (Page 1) ---------- */
+    a {
+      color: var(--link);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    a:hover {
+      color: var(--link-hover);
+    }
+
+    /* Page 1 Header */
     .cv-header {
-      display: flex;
-      align-items: center;
-      gap: 6mm;
-      border-bottom: 1.5px solid var(--banner-border);
-      padding-bottom: 2.0mm;
-      margin-bottom: 1.4mm;
-    }
-    .avatar-wrapper {
-      position: relative;
-      width: 84px;
-      height: 84px;
-      flex-shrink: 0;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-    .blob-bg-1 {
-      position: absolute;
-      width: 80px;
-      height: 80px;
-      background: #fce4d6;
-      border-radius: 46% 54% 63% 37% / 40% 44% 56% 60%;
-      z-index: 1;
-      transform: rotate(-8deg);
-    }
-    .blob-bg-2 {
-      position: absolute;
-      width: 24px;
-      height: 24px;
-      background: #f7c3ad;
-      border-radius: 50%;
-      bottom: 2px;
-      left: 6px;
-      z-index: 1;
-    }
-    .avatar-img {
-      position: relative;
-      z-index: 2;
-      width: 74px;
-      height: 74px;
-      border-radius: 50%;
-      object-fit: cover;
-      object-position: 50% 12%;
-      border: 3px solid #ffffff;
-      box-shadow: 0 5px 16px rgba(163, 59, 32, 0.2);
-    }
-    .header-details {
-      flex: 1;
+      text-align: center;
+      padding-bottom: 3.4mm;
+      margin-bottom: 4.5mm;
+      border-bottom: 1.5pt solid var(--rule);
     }
     h1.candidate-name {
-      font-size: 21pt;
-      font-weight: 800;
-      letter-spacing: 0.035em;
-      text-transform: uppercase;
-      color: var(--heading-color);
-      line-height: 1.1;
-      margin-bottom: 0.8mm;
-    }
-    .role-banner {
-      display: inline-block;
-      background: var(--banner-bg);
-      border: 1px solid var(--banner-border);
-      border-radius: 6px;
-      padding: 1.5mm 3.2mm;
-      font-size: 8.5pt;
+      font-size: 22pt;
       font-weight: 800;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: var(--banner-text);
-      line-height: 1.32;
-      margin-bottom: 1.2mm;
+      color: var(--ink);
+      line-height: 1.08;
+      margin-bottom: 1.1mm;
+    }
+    .role-subtitle {
+      font-size: 8.8pt;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1.8mm;
     }
     .header-contacts {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.2mm 6mm;
-      font-size: 8.8pt;
+      font-size: 8.6pt;
+      color: var(--body);
+      line-height: 1.48;
     }
-    .contact-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 8.8pt;
-      color: var(--light);
-    }
-    .contact-item svg {
-      width: 12.5px;
-      height: 12.5px;
-      color: var(--accent);
-      flex-shrink: 0;
-    }
-    .contact-item a {
-      color: #0b57d0;
-      text-decoration: underline;
-      text-underline-offset: 2px;
-      transition: color 0.15s ease;
-    }
-    .contact-item a:hover {
-      color: #0842a0;
-      text-decoration: underline;
+    .sep {
+      color: var(--rule-light);
+      margin: 0 5px;
     }
 
-    /* Page Header Banner (Pages 2 & 3) */
+    /* Pages 2 & 3 Running Header */
     .page-subhead {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      border-bottom: 1px solid var(--rule);
-      padding-bottom: 1.2mm;
-      margin-bottom: 1.8mm;
-      font-size: 8.5pt;
-      color: var(--light);
+      border-bottom: 1pt solid var(--rule);
+      padding-bottom: 1.5mm;
+      margin-bottom: 4.2mm;
+      font-size: 8.4pt;
+      color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.08em;
     }
     .page-subhead strong {
-      color: var(--accent);
+      color: var(--ink);
       font-weight: 800;
     }
 
-    /* ---------- Sections ---------- */
+    /* Sections */
     .cv-section {
-      margin-bottom: 1.6mm;
+      margin-bottom: 4.8mm;
     }
     .section-title {
-      display: flex;
-      align-items: center;
-      gap: 6.5px;
-      font-size: 10.8pt;
+      font-size: 10.6pt;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.09em;
-      color: var(--accent);
-      margin-bottom: 0.7mm;
-      padding-bottom: 0.3mm;
-      border-bottom: 1px solid var(--rule);
-      line-height: 1.1;
-    }
-    .section-title svg {
-      width: 14px;
-      height: 14px;
-      color: var(--accent);
-      flex-shrink: 0;
+      color: var(--ink);
+      padding-bottom: 0.9mm;
+      border-bottom: 0.9pt solid var(--rule);
+      margin-bottom: 2.2mm;
+      line-height: 1.15;
     }
 
-    /* Summary */
     .summary-text {
-      font-size: 9.2pt;
-      line-height: 1.38;
-      color: var(--muted);
-      text-align: justify;
+      font-size: 9.5pt;
+      line-height: 1.46;
+      color: var(--body);
     }
 
-    /* Core Skills */
+    /* Skills */
     .skills-block {
       display: flex;
       flex-direction: column;
-      gap: 1.2mm;
+      gap: 1.5mm;
+      font-size: 9.2pt;
+      line-height: 1.40;
+      color: var(--body);
     }
-    .skill-category {
-      font-size: 9.0pt;
-      line-height: 1.34;
-      color: var(--muted);
-    }
-    .skill-category b {
-      color: var(--heading-color);
+    .skills-block strong {
+      color: var(--ink);
       font-weight: 700;
     }
 
-    /* Entries Wrap */
+    /* Entries */
     .entries-wrap {
       display: flex;
       flex-direction: column;
-      gap: 1.3mm;
+      gap: 3.4mm;
     }
     .entry-card {
-      margin-bottom: 0;
+      break-inside: avoid;
     }
     .entry-top {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 0.15mm;
+      gap: 10px;
     }
     .entry-title {
-      font-size: 10.0pt;
+      font-size: 10.1pt;
       font-weight: 700;
-      color: var(--heading-color);
-    }
-    .entry-badge-tag {
-      font-size: 8.0pt;
-      font-weight: 600;
-      color: var(--accent);
-      white-space: nowrap;
-      margin-left: auto;
-    }
-    .entry-sub {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 8.5pt;
-      color: var(--light);
-      margin-bottom: 0.25mm;
-    }
-    .entry-role {
-      font-style: italic;
+      color: var(--ink);
     }
     .entry-date {
+      font-size: 8.7pt;
       font-weight: 600;
+      color: var(--muted);
       white-space: nowrap;
-      margin-left: auto;
+      flex-shrink: 0;
+    }
+    .entry-meta {
+      font-size: 8.8pt;
+      font-style: italic;
+      color: var(--muted);
+      margin-top: 0.2mm;
+      margin-bottom: 0.9mm;
     }
     .entry-bullets {
-      list-style: none;
-      padding-left: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 0.35mm;
+      list-style: disc;
+      margin-left: 15px;
     }
     .entry-bullets li {
-      position: relative;
-      padding-left: 12px;
-      font-size: 8.8pt;
-      color: var(--muted);
-      line-height: 1.28;
+      font-size: 9.2pt;
+      color: var(--body);
+      line-height: 1.38;
+      margin-bottom: 0.65mm;
     }
-    .entry-bullets li::before {
-      content: "•";
-      position: absolute;
-      left: 2px;
-      top: 0;
-      color: var(--accent);
-      font-weight: bold;
+    .entry-bullets li:last-child {
+      margin-bottom: 0;
+    }
+    .entry-bullets li::marker {
+      color: var(--ink);
     }
 
-    /* Certifications Block */
+    /* Certifications */
     .cert-group {
-      margin-bottom: 2.0mm;
+      margin-bottom: 3.4mm;
     }
     .cert-group:last-child {
       margin-bottom: 0;
     }
     .cert-group-title {
-      font-size: 9.4pt;
+      font-size: 9.1pt;
       font-weight: 800;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: var(--heading-color);
-      margin-bottom: 1.0mm;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .cert-group-title::before {
-      content: "";
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: var(--accent);
-      display: inline-block;
+      color: var(--ink);
+      margin-bottom: 1.4mm;
+      padding-bottom: 0.5mm;
+      border-bottom: 0.5pt solid var(--rule-light);
     }
     .cert-list {
       display: flex;
       flex-direction: column;
-      gap: 0.9mm;
+      gap: 1.5mm;
     }
     .cert-item {
       font-size: 9.0pt;
-      line-height: 1.30;
+      line-height: 1.34;
+      break-inside: avoid;
     }
     .cert-name {
       font-weight: 700;
-      color: var(--heading-color);
-      line-height: 1.26;
-      font-size: 9.2pt;
+      color: var(--ink);
     }
     .cert-meta {
-      font-size: 8.4pt;
-      color: var(--light);
+      font-size: 8.5pt;
+      color: var(--muted);
       font-weight: 500;
     }
     .cert-desc {
-      font-size: 8.7pt;
-      color: var(--muted);
-      line-height: 1.26;
+      font-size: 8.8pt;
+      color: var(--body);
       margin-top: 0.15mm;
     }
 
-    /* Digital Badges */
-    .badge-group {
-      margin-bottom: 2.4mm;
-    }
-    .badge-group:last-child {
-      margin-bottom: 0;
-    }
-    .badge-group-title {
-      font-size: 9.2pt;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      color: var(--heading-color);
-      margin-bottom: 0.5mm;
-      text-transform: uppercase;
-    }
-    .badge-issuer-count {
-      color: var(--accent);
-      font-weight: 800;
-    }
-    .badge-group-line {
-      font-size: 8.8pt;
-      color: var(--muted);
-      line-height: 1.32;
-    }
-
-    /* Tooling Matrix */
-    .tools-matrix {
+    /* Badges & Tooling */
+    .plain-list {
       display: flex;
       flex-direction: column;
-      gap: 1.2mm;
-      font-size: 8.8pt;
-      color: var(--muted);
-      line-height: 1.32;
+      gap: 2.0mm;
+      font-size: 9.0pt;
+      line-height: 1.40;
+      color: var(--body);
     }
-    .tools-matrix b {
-      color: var(--heading-color);
+    .plain-list strong {
+      color: var(--ink);
+      font-weight: 700;
     }
 
-    /* Languages */
-    .lang-grid {
+    /* Languages — high-contrast monochrome dots (never fade in B&W Xerox) */
+    .lang-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 4mm 10mm;
+      gap: 4mm 12mm;
     }
     .lang-item {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: 9.0pt;
+      font-size: 9.2pt;
     }
     .lang-name {
       font-weight: 700;
-      color: var(--heading-color);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+      color: var(--ink);
     }
     .lang-level {
-      font-size: 8.2pt;
-      color: var(--light);
+      font-size: 8.5pt;
+      color: var(--muted);
     }
     .dots {
-      display: flex;
-      align-items: center;
+      display: inline-flex;
       gap: 3px;
     }
     .dot {
-      width: 5px;
-      height: 5px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
-      background: var(--dot-muted);
+      border: 1pt solid #111111;
+      background: #ffffff;
     }
     .dot.active {
-      background: var(--dot-active);
+      background: #111111;
     }
 
-    /* Interests & Hobbies */
-    .interests-matrix {
+    /* Interests */
+    .interests-list {
+      list-style: disc;
+      margin-left: 15px;
       display: flex;
       flex-direction: column;
-      gap: 1.1mm;
-      font-size: 8.8pt;
-      line-height: 1.32;
-      color: var(--muted);
+      gap: 1.4mm;
+      font-size: 9.1pt;
+      line-height: 1.38;
+      color: var(--body);
     }
-    .interests-matrix p {
-      margin: 0;
-    }
-    .interests-matrix b {
-      color: var(--heading-color);
+    .interests-list strong {
+      color: var(--ink);
       font-weight: 700;
     }
+    .interests-list li::marker {
+      color: var(--ink);
+    }
 
-
-    /* Page Footer Marker */
+    /* Footer */
     .page-footer {
       margin-top: auto;
-      padding-top: 1.4mm;
-      border-top: 1px solid var(--rule);
+      padding-top: 2mm;
+      border-top: 0.6pt solid var(--rule-light);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 8.0pt;
-      color: var(--light);
-    }
-    .page-footer a {
-      color: #0b57d0;
-      text-decoration: underline;
-      text-underline-offset: 2px;
-      font-weight: 600;
-    }
-    .page-footer a:hover {
-      color: #0842a0;
-      text-decoration: underline;
+      font-size: 8.1pt;
+      color: var(--muted);
     }
 
-    /* Responsive & Print */
-    @media (max-width: 768px) {
+    @media screen and (max-width: 720px) {
       body {
-        padding: 16px 12px 36px;
+        padding: 12px 8px 30px;
       }
       .cv-sheet {
-        padding: 8mm 7mm;
-        border-radius: 10px;
+        padding: 8mm 6mm;
         min-height: auto;
       }
       .cv-header {
+        text-align: center;
+      }
+      .entry-top {
         flex-direction: column;
-        align-items: flex-start;
-        gap: 4mm;
-      }
-      h1.candidate-name {
-        font-size: 18pt;
-      }
-      .header-contacts {
-        flex-direction: column;
-        gap: 2mm;
-      }
-      .entry-top, .entry-sub {
-        flex-wrap: wrap;
-      }
-      .entry-badge-tag, .entry-date {
-        margin-left: 0;
+        gap: 0.3mm;
       }
     }
 
+    /* Exact 3-Page A4 Print / Xerox Hygiene */
     @media print {
       @page {
         size: A4;
@@ -627,7 +460,7 @@
         margin: 0 !important;
         width: 210mm !important;
       }
-      .toolbar {
+      .toolbar, .print-btn {
         display: none !important;
       }
       .page {
@@ -643,12 +476,11 @@
         box-shadow: none !important;
         border: none !important;
         border-radius: 0 !important;
-        padding: 7.0mm 14mm 7.0mm 14mm !important;
+        padding: 11mm 15mm 10mm 15mm !important;
         background: #ffffff !important;
         width: 210mm !important;
         height: 297mm !important;
         max-height: 297mm !important;
-        box-sizing: border-box !important;
         overflow: hidden !important;
         page-break-after: always !important;
         break-after: page !important;
@@ -657,10 +489,32 @@
         page-break-after: avoid !important;
         break-after: avoid !important;
       }
-      .interests-matrix {
-        gap: 0.8mm !important;
-        font-size: 7.7pt !important;
-        line-height: 1.32 !important;
+      .cv-header {
+        border-bottom: 1.5pt solid #000000 !important;
+      }
+      .page-subhead {
+        border-bottom: 1pt solid #000000 !important;
+      }
+      .section-title {
+        border-bottom: 0.9pt solid #000000 !important;
+        color: #000000 !important;
+      }
+      h1.candidate-name, .entry-title, .cert-name, .cert-group-title, .skills-block strong, .plain-list strong, .lang-name, .interests-list strong, .page-subhead strong {
+        color: #000000 !important;
+      }
+      .summary-text, .skills-block, .entry-bullets li, .cert-desc, .plain-list, .interests-list, .header-contacts {
+        color: #111111 !important;
+      }
+      .role-subtitle, .entry-date, .entry-meta, .cert-meta, .lang-level, .page-footer, .page-subhead {
+        color: #333333 !important;
+      }
+      .dot {
+        border: 1pt solid #000000 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .dot.active {
+        background: #000000 !important;
       }
       a {
         color: #0b57d0 !important;
@@ -669,91 +523,12 @@
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
-      .print-btn {
-        display: none !important;
-      }
     }
-  
-    /* Verified Digital Badges (Page 3) */
-    .badges-block {
-      display: flex;
-      flex-direction: column;
-      gap: 1.4mm;
-      margin-top: 0.6mm;
-      margin-bottom: 0.6mm;
-    }
-    .badge-issuer-row {
-      font-size: 8.8pt;
-      line-height: 1.32;
-      color: var(--muted);
-    }
-    .badge-issuer-title {
-      font-weight: 700;
-      color: var(--heading-color);
-    }
-    .badge-issuer-list {
-      color: var(--muted);
-    }
-
-    /* Technical & Methodological Tooling (Page 3) */
-    .tools-block {
-      display: flex;
-      flex-direction: column;
-      gap: 1.2mm;
-      margin-top: 0.6mm;
-      margin-bottom: 0.6mm;
-    }
-    .tool-row {
-      font-size: 8.8pt;
-      line-height: 1.32;
-      color: var(--muted);
-    }
-    .tool-title {
-      font-weight: 700;
-      color: var(--heading-color);
-    }
-    .tool-list {
-      color: var(--muted);
-    }
-
-    /* Areas of Interest & Hobbies (Page 3) */
-    .interests-block {
-      display: flex;
-      flex-direction: column;
-      gap: 1.2mm;
-      margin-top: 0.6mm;
-    }
-    .interest-item {
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
-      font-size: 8.8pt;
-      line-height: 1.32;
-      color: var(--muted);
-    }
-    .interest-bullet {
-      color: var(--accent);
-      font-weight: bold;
-      font-size: 9.0pt;
-      flex-shrink: 0;
-    }
-    .interest-content {
-      flex: 1;
-    }
-    .interest-title {
-      font-weight: 700;
-      color: var(--heading-color);
-    }
-    .interest-desc {
-      color: var(--muted);
-    }
-
   </style>
 </head>
 <body>
 
 <div class="page">
-  <!-- Interactive Screen Toolbar -->
   <div class="toolbar">
     <div class="back-link">
       <a href="./" rel="home">
@@ -762,540 +537,360 @@
       </a>
     </div>
     <button class="print-btn" onclick="window.print()" aria-label="Print or save this CV as PDF">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
       Print / Save as PDF
     </button>
   </div>
 
   <div class="sheet-wrapper" itemscope itemtype="https://schema.org/Person">
 
-    <!-- =========================================================
-         PAGE 1: Profile Header, Summary, Core Skills, Education, DigiColibri
-         ========================================================= -->
+    <!-- PAGE 1 -->
     <div class="cv-sheet" id="cv-page-1">
 
-      <!-- Document Header -->
       <header class="cv-header">
-        <div class="avatar-wrapper">
-          <div class="blob-bg-1"></div>
-          <div class="blob-bg-2"></div>
-          <img src="assets/hero-photo.png?v=73e8aaa_1798641800" alt="Nitish Kashyap R" class="avatar-img" itemprop="image">
+        <h1 class="candidate-name" itemprop="name">NITISH KASHYAP R</h1>
+        <div class="role-subtitle" itemprop="jobTitle">MBA Candidate in Human Resources &middot; Aspiring HR Professional</div>
+        <div class="header-contacts">
+          <a href="mailto:nitishkashyapr4@gmail.com" itemprop="email">nitishkashyapr4@gmail.com</a>
+          <span class="sep">|</span>
+          <span itemprop="address" itemscope itemtype="https://schema.org/PostalAddress">Tumkur, Karnataka, India</span>
+          <span class="sep">|</span>
+          <a href="https://www.linkedin.com/in/nitishkashyapr" target="_blank" rel="noopener noreferrer" itemprop="sameAs">linkedin.com/in/nitishkashyapr</a>
         </div>
-        <div class="header-details">
-          <h1 class="candidate-name" itemprop="name">NITISH KASHYAP R</h1>
-          <div class="role-banner" itemprop="jobTitle">
-            MBA CANDIDATE IN HUMAN RESOURCES &middot; ASPIRING HR PROFESSIONAL
-          </div>
-          <div class="header-contacts">
-            <div class="contact-item">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-              <a href="mailto:nitishkashyapr4@gmail.com" itemprop="email">nitishkashyapr4@gmail.com</a>
-            </div>
-            <div class="contact-item">
-              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
-              <a href="https://www.linkedin.com/in/nitishkashyapr" target="_blank" itemprop="sameAs">linkedin.com/in/nitishkashyapr</a>
-            </div>
-            <div class="contact-item">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-              <span itemprop="address" itemscope itemtype="https://schema.org/PostalAddress">Tumkur, Karnataka, India</span>
-            </div>
-            <div class="contact-item">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-              <a href="https://nitishkashyapr.github.io/nitishkashyapr.com/" target="_blank" rel="noopener noreferrer" itemprop="url">https://nitishkashyapr.github.io/nitishkashyapr.com/</a>
-            </div>
-            <div class="contact-item">
-              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>
-              <a href="https://github.com/NitishKashyapR" target="_blank" rel="noopener noreferrer">github.com/NitishKashyapR</a>
-            </div>
-          </div>
+        <div class="header-contacts">
+          <a href="https://github.com/NitishKashyapR" target="_blank" rel="noopener noreferrer">github.com/NitishKashyapR</a>
+          <span class="sep">|</span>
+          <a href="https://nitishkashyapr.github.io/nitishkashyapr.com/" target="_blank" rel="noopener noreferrer" itemprop="url">https://nitishkashyapr.github.io/nitishkashyapr.com/</a>
         </div>
       </header>
 
-      <!-- Professional Summary -->
       <section class="cv-section" aria-label="Professional Summary">
-        <div class="section-title">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-          PROFESSIONAL SUMMARY
-        </div>
+        <h2 class="section-title">Professional Summary</h2>
         <p class="summary-text" itemprop="description">
-          Proactive and articulate MBA candidate in Human Resources at VIMTECH, Tumkur, built upon a strong commercial foundation from a Bachelor of Commerce degree. Demonstrates strong organizational discipline, clear interpersonal communication skills, and professional confidence. Combines practical proficiency in Microsoft Excel and Google Workspace with solid academic grounding across recruitment workflows, onboarding coordination, workplace compliance, and workforce analytics. Dedicated to delivering dependable coordination support, structured problem-solving, and continuous learning across collaborative team environments.
+          MBA candidate in Human Resources at VIMTECH, Tumkur with a Bachelor of Commerce foundation. Clear communicator and dependable coordinator skilled in Microsoft Excel, Google Workspace, and core HR concepts, focused on structured execution and continuous learning.
         </p>
       </section>
 
-      <!-- Core Competencies & Skills -->
       <section class="cv-section" aria-label="Core Competencies and Skills">
-        <div class="section-title">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/><path d="m9.6 15.6-2.6 2.6"/><path d="m14.4 15.6 2.6 2.6"/><path d="M12 2v4"/><path d="M12 18v4"/></svg>
-          CORE COMPETENCIES &amp; GENERAL SKILLS
-        </div>
+        <h2 class="section-title">Core Competencies &amp; Skills</h2>
         <div class="skills-block">
-          <p class="skill-category">
-            <b>General &amp; Interpersonal Skills:</b> Clear Verbal &amp; Written Communication &middot; Active Listening &middot; Teamwork &amp; Cross-Functional Collaboration &middot; Time Management &amp; Punctuality &middot; Task Prioritization &middot; Organization &amp; Record Keeping &middot; Attention to Detail &middot; Structured Problem Solving &middot; Adaptability &amp; Fast Learning &middot; Professional Work Ethic.
-          </p>
-          <p class="skill-category">
-            <b>Office &amp; Digital Productivity:</b> Microsoft Excel, Spreadsheets, Formulas, Pivot Tables &middot; Microsoft Word &middot; PowerPoint &middot; Google Workspace, Google Sheets, Google Docs, Google Forms &middot; Document Management &middot; Internet &amp; Secondary Research &middot; Notion &middot; Responsible AI Drafting Assistance.
-          </p>
-          <p class="skill-category">
-            <b>Academic HR &amp; Business Foundations:</b> Theoretical Foundations of Human Resource Management &middot; Overview of Recruitment &amp; Onboarding Workflows &middot; Learning &amp; Development Concepts &middot; Employee Relations &amp; Engagement Fundamentals &middot; Workplace Compliance Awareness &middot; Compensation &amp; Benefits Overview &middot; Commercial Accounting Principles &middot; HRCI and SHRM Coursework.
-          </p>
+          <p><strong>General &amp; Interpersonal:</strong> Verbal and Written Communication, Active Listening, Teamwork, Time Management, Organization, Attention to Detail, Structured Problem Solving, Adaptability.</p>
+          <p><strong>Office &amp; Digital Tools:</strong> Microsoft Excel, Word, PowerPoint, Google Workspace, Google Sheets, Google Docs, Google Forms, Notion, Record Keeping, Generative AI Prompting.</p>
+          <p><strong>HR &amp; Business Foundations:</strong> Recruitment Coordination, Onboarding, Learning and Development, Employee Relations, Compliance Awareness, Compensation Overview, People Analytics, HRIS.</p>
         </div>
       </section>
 
-      <!-- Formal Education -->
-      <section class="cv-section" aria-label="Formal Education">
-        <div class="section-title">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-          FORMAL EDUCATION
-        </div>
+      <section class="cv-section" aria-label="Education">
+        <h2 class="section-title">Education</h2>
         <div class="entries-wrap">
-
-          <div class="entry-card">
+          <article class="entry-card">
             <div class="entry-top">
-              <span class="entry-title">Master of Business Administration — HR Specialization</span>
-              <span class="entry-badge-tag">Pursuing</span>
+              <h3 class="entry-title">Master of Business Administration — HR Specialization</h3>
+              <span class="entry-date">2025 – Present</span>
             </div>
-            <div class="entry-sub">
-              <span class="entry-role">VIMTECH, Tumkur</span>
-              <span class="entry-date">2025 — Present</span>
-            </div>
+            <div class="entry-meta">VIMTECH, Tumkur &middot; Pursuing</div>
             <ul class="entry-bullets">
-              <li>Specialization in Human Resource Management, Strategic People Operations, and Organizational Dynamics.</li>
-              <li>Key coursework: Human Resource Management, Organizational Behavior, Employee Engagement &amp; Retention, Compensation &amp; Benefits, Managerial Economics.</li>
-              <li>Active team lead in group case studies, management showcases, and academic research seminars.</li>
+              <li>Coursework: Human Resource Management, Organizational Behavior, Employee Engagement, Compensation, Managerial Economics.</li>
+              <li>Active coordinator in group case studies, management showcases, and research seminars.</li>
             </ul>
-          </div>
+          </article>
 
-          <div class="entry-card">
+          <article class="entry-card">
             <div class="entry-top">
-              <span class="entry-title">Bachelor of Commerce — Accounting &amp; Finance</span>
-              <span class="entry-badge-tag">Graduated</span>
+              <h3 class="entry-title">Bachelor of Commerce — Accounting &amp; Finance</h3>
+              <span class="entry-date">2022 – 2025</span>
             </div>
-            <div class="entry-sub">
-              <span class="entry-role">Vidyavahini First Grade College, Tumkur</span>
-              <span class="entry-date">2022 — 2025</span>
-            </div>
+            <div class="entry-meta">Vidyavahini First Grade College, Tumkur &middot; Graduated</div>
             <ul class="entry-bullets">
-              <li>Core focus: Financial Accounting, Commercial Law, Corporate Management, Taxation, Principles of Management.</li>
-              <li>Built a 3-year analytical foundation in organizational accounting, corporate governance, and business operations.</li>
+              <li>Core subjects: Financial Accounting, Commercial Law, Corporate Management, Taxation, Principles of Management.</li>
             </ul>
-          </div>
-
+          </article>
         </div>
       </section>
 
-      <!-- Key Projects: DigiColibri (Page 1 Anchor) -->
       <section class="cv-section" aria-label="Featured Projects">
-        <div class="section-title">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-          KEY APPLIED INITIATIVES &amp; RESEARCH — FEATURED
-        </div>
+        <h2 class="section-title">Projects &amp; Academic Research</h2>
         <div class="entries-wrap">
-          <div class="entry-card">
+          <article class="entry-card">
             <div class="entry-top">
-              <span class="entry-title">DigiColibri — Business Promotion Platform</span>
-              <span class="entry-badge-tag">Academic · 1st Place Winner</span>
+              <h3 class="entry-title">DigiColibri — Business Promotion Platform</h3>
+              <span class="entry-date">Jul 2024 – Present</span>
             </div>
-            <div class="entry-sub">
-              <span class="entry-role">Lead Web Designer &amp; Prototyper &middot; Team of 12</span>
-              <span class="entry-date">Jul 2024 — Present</span>
-            </div>
+            <div class="entry-meta">Lead Web Designer &middot; 12-Member Student Team &middot; 1st Place, Shark Tank Showcase</div>
             <ul class="entry-bullets">
-              <li>Led design and prototyping in a 12-member team for a college Shark Tank-style competition; coordinated workflows, prepared the pitch, and delivered a live prototype under deadline. Result: 1st place.</li>
-              <li>Engineered 5 interactive UI workflows connecting local vendors with customers to drive community digital adoption and business visibility.</li>
+              <li>Led prototype design and team coordination for a college Shark Tank showcase, winning 1st place.</li>
+              <li>Built 5 interactive user flows connecting local vendors with customers for business discovery.</li>
             </ul>
-          </div>
+          </article>
 
-          <div class="entry-card">
+          <article class="entry-card">
             <div class="entry-top">
-              <span class="entry-title">Academic Research Study — Union Bank of India</span>
-              <span class="entry-badge-tag">MBA Sem 1</span>
+              <h3 class="entry-title">Academic Research — Union Bank of India</h3>
+              <span class="entry-date">Jan 2024 – Oct 2024</span>
             </div>
-            <div class="entry-sub">
-              <span class="entry-role">Lead Researcher &amp; Secondary Data Analyst</span>
-              <span class="entry-date">Jan 2024 — Oct 2024</span>
-            </div>
+            <div class="entry-meta">Lead Researcher &middot; MBA 1st Semester Secondary Data Study</div>
             <ul class="entry-bullets">
-              <li>Led structured secondary research in MBA 1st Semester, assessing retail banking service delivery, customer perception, and satisfaction gaps for Union&nbsp;Bank of India.</li>
-              <li>Analyzed published banking performance reports and service touchpoints, evaluating staff responsiveness, transaction turnaround times, and digital banking uptake.</li>
-              <li>Synthesized secondary benchmark data and qualitative findings to formulate practical recommendations for branch service quality and customer satisfaction optimization.</li>
+              <li>Evaluated retail banking service delivery, satisfaction gaps, and turnaround times using published reports.</li>
+              <li>Summarized secondary benchmarks into practical recommendations for branch service quality.</li>
             </ul>
-          </div>
+          </article>
+
+          <article class="entry-card">
+            <div class="entry-top">
+              <h3 class="entry-title">Industry Analysis — India Semiconductor Ecosystem</h3>
+              <span class="entry-date">Jan 2024 – Oct 2024</span>
+            </div>
+            <div class="entry-meta">Lead Researcher &middot; MBA 2nd Semester Secondary Research</div>
+            <ul class="entry-bullets">
+              <li>Authored a 58-page study covering cleanroom fab infrastructure, OSAT capacity, and PLI policy incentives.</li>
+              <li>Mapped supply chain bottlenecks and workforce readiness across 4 semiconductor tiers.</li>
+            </ul>
+          </article>
+
+          <article class="entry-card">
+            <div class="entry-top">
+              <h3 class="entry-title">Talent Acquisition Starter Kit &amp; Onboarding Framework</h3>
+              <span class="entry-date">Oct 2024 – Present</span>
+            </div>
+            <div class="entry-meta">Student Project Designer &middot; Self-Initiated Academic HR Toolkit</div>
+            <ul class="entry-bullets">
+              <li>Built a 5-part starter kit: job description templates, screening criteria, shortlisting sheet, interview guide, and email templates.</li>
+              <li>Created a 4-stage onboarding checklist with Excel trackers for pre-joining through 30-60-90 days.</li>
+            </ul>
+          </article>
         </div>
       </section>
 
-      <!-- Page 1 Footer -->
       <footer class="page-footer">
-        <span>Nitish Kashyap R · Curriculum Vitae | <a href="https://nitishkashyapr.github.io/nitishkashyapr.com/" target="_blank" rel="noopener noreferrer">https://nitishkashyapr.github.io/nitishkashyapr.com/</a></span>
+        <span>Nitish Kashyap R &middot; Curriculum Vitae &nbsp;|&nbsp; <a href="https://nitishkashyapr.github.io/nitishkashyapr.com/" target="_blank" rel="noopener noreferrer">https://nitishkashyapr.github.io/nitishkashyapr.com/</a></span>
         <span>Page 1 of 3</span>
       </footer>
-
     </div>
 
-    <!-- =========================================================
-         PAGE 2: Key Projects Continued & Certifications Part 1 (HR & Management)
-         ========================================================= -->
+    <!-- PAGE 2 -->
     <div class="cv-sheet" id="cv-page-2">
 
       <div class="page-subhead">
         <span><strong>Nitish Kashyap R</strong> — Curriculum Vitae</span>
-        <span>Applied Deliverables &amp; Core Certifications</span>
+        <span>Projects &amp; Certifications</span>
       </div>
 
-      <!-- Applied Research & Projects (Continued) -->
-      <section class="cv-section" aria-label="Applied Research and Projects">
-        <div class="section-title">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-          APPLIED INITIATIVES &amp; DELIVERABLES — CONTINUED
-        </div>
+      <section class="cv-section" aria-label="Additional Projects">
+        <h2 class="section-title">Additional Academic &amp; Personal Projects</h2>
         <div class="entries-wrap">
-
-          <div class="entry-card">
+          <article class="entry-card">
             <div class="entry-top">
-              <span class="entry-title">Comprehensive Industry Analysis — Semiconductor Ecosystem</span>
-              <span class="entry-badge-tag">MBA Sem 2</span>
+              <h3 class="entry-title">Seva Setu — Public Services Platform Proposal</h3>
+              <span class="entry-date">Feb 2024 – May 2024</span>
             </div>
-            <div class="entry-sub">
-              <span class="entry-role">Lead Researcher &amp; Strategic Policy Analyst</span>
-              <span class="entry-date">Jan 2024 — Oct 2024</span>
-            </div>
+            <div class="entry-meta">Student Contributor &middot; 4-Member Civic Tech Proposal</div>
             <ul class="entry-bullets">
-              <li>Authored a comprehensive 58-page strategic study analyzing India's semiconductor ecosystem, cleanroom fab/OSAT infrastructure, and PLI incentives under the India Semiconductor Mission.</li>
-              <li>Evaluated supply chain bottlenecks, capital allocation models, and talent workforce readiness across 4 microelectronics tiers in the value chain.</li>
+              <li>Outlined a municipal grievance-tracking workflow across 3 administrative tiers with clear escalation rules.</li>
             </ul>
-          </div>
+          </article>
 
-          <div class="entry-card">
+          <article class="entry-card">
             <div class="entry-top">
-              <span class="entry-title">Seva Setu — Digital Public Services App Proposal</span>
-              <span class="entry-badge-tag">Civic Tech Concept</span>
+              <h3 class="entry-title">Personal Portfolio &amp; Career Documentation Website</h3>
+              <span class="entry-date">Live Production</span>
             </div>
-            <div class="entry-sub">
-              <span class="entry-role">Digital Civic Platform Architecture &middot; Team of 4</span>
-              <span class="entry-date">Feb 2024 — May 2024</span>
-            </div>
+            <div class="entry-meta">Designer &amp; Maintainer &middot; Static HTML, CSS, JavaScript</div>
             <ul class="entry-bullets">
-              <li>Proposed a digital channel for a 4-member team connecting citizens with local administration for issue reporting and follow-up, with clear process flow, role clarity, and practical escalation steps across 3 administrative tiers.</li>
+              <li>Built a responsive personal website featuring 13 themes, organized project pages, and verified credential listings.</li>
             </ul>
-          </div>
-
-          <div class="entry-card">
-            <div class="entry-top">
-              <span class="entry-title">Personal Interactive Portfolio &amp; Career Architecture</span>
-              <span class="entry-badge-tag">Live Production</span>
-            </div>
-            <div class="entry-sub">
-              <span class="entry-role">Personal Professional Website &amp; Career Architecture</span>
-            </div>
-            <ul class="entry-bullets">
-              <li>Built a personal professional website with 13 dynamic themes and structured data to present education, credentials, and work samples in a clear, accessible format.</li>
-            </ul>
-          </div>
-
-          <div class="entry-card">
-            <div class="entry-top">
-              <span class="entry-title">Talent Acquisition Starter Kit &amp; Onboarding Framework</span>
-              <span class="entry-badge-tag">Academic HR Toolkit &middot; Completed</span>
-            </div>
-            <ul class="entry-bullets">
-              <li>Built a 5-part Talent Acquisition Starter Kit as an academic practical project for entry-level hiring support: sample job description, screening criteria, shortlisting format, interview questions, and candidate email templates.</li>
-              <li>Created a 4-stage New Joiner Onboarding Checklist covering pre-joining, Day 1, first week, and 30-60-90 checkpoints.</li>
-              <li>Compiled a Mini People Metrics Snapshot with 5 plain-language insights, example trackers, and recommendations.</li>
-            </ul>
-          </div>
-
+          </article>
         </div>
       </section>
 
-      <!-- Professional Certifications (Part 1) -->
       <section class="cv-section" aria-label="Professional Certifications Part 1">
-        <div class="section-title">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
-          PROFESSIONAL CERTIFICATIONS — HR, MANAGEMENT &amp; BEHAVIORAL
-        </div>
+        <h2 class="section-title">Certifications — HR, Management &amp; Psychology</h2>
 
-        <!-- Human Resources -->
         <div class="cert-group">
-          <div class="cert-group-title">Human Resources — 7 Main Programs</div>
+          <div class="cert-group-title">Human Resources &mdash; 7 Programs</div>
           <div class="cert-list">
             <div class="cert-item">
-              <p class="cert-name">Microsoft HR Manager Professional Certificate <span class="cert-meta">— Microsoft / Coursera</span></p>
-              <p class="cert-desc">5-course professional program: HR Data &amp; Technology, Process &amp; Policy Execution, Employee Development &amp; Well-Being, AI-Driven HR Operations, Strategic HR Leadership.</p>
+              <span class="cert-name">Microsoft HR Manager Professional Certificate</span> <span class="cert-meta">&mdash; Microsoft / Coursera</span>
+              <p class="cert-desc">5 courses: HR Data, Policy Execution, Employee Development, AI-Driven HR Operations, Strategic Leadership.</p>
             </div>
             <div class="cert-item">
-              <p class="cert-name">HRCI Human Resource Associate Professional Certificate <span class="cert-meta">— HRCI / Coursera</span></p>
-              <p class="cert-desc">5-course specialization: Talent Acquisition, Learning &amp; Development, Compensation &amp; Benefits, Employee Relations, Compliance &amp; Risk Management.</p>
+              <span class="cert-name">HRCI Human Resource Associate Professional Certificate</span> <span class="cert-meta">&mdash; HRCI / Coursera</span>
+              <p class="cert-desc">5 courses: Talent Acquisition, L&amp;D, Compensation and Benefits, Employee Relations, Compliance.</p>
             </div>
             <div class="cert-item">
-              <p class="cert-name">Managing Organizational Change for HR Professionals <span class="cert-meta">— SHRM / LinkedIn Learning</span></p>
-              <p class="cert-desc">Frameworks for change leadership, stakeholder alignment, reducing employee resistance, and change communication.</p>
+              <span class="cert-name">Managing Organizational Change for HR Professionals</span> <span class="cert-meta">&mdash; SHRM / LinkedIn Learning</span>
+              <p class="cert-desc">Change leadership, stakeholder alignment, and employee communication.</p>
             </div>
             <div class="cert-item">
-              <p class="cert-name">Generative AI in HR <span class="cert-meta">— SHRM / LinkedIn Learning</span></p>
-              <p class="cert-desc">Generative AI use cases across core HR operations, job description drafting, employee communications, and HR workflow automation.</p>
+              <span class="cert-name">Generative AI in HR</span> <span class="cert-meta">&mdash; SHRM / LinkedIn Learning</span>
+              <p class="cert-desc">AI drafting for job descriptions, internal communication, and workflow support.</p>
             </div>
             <div class="cert-item">
-              <p class="cert-name">Generative AI: Recruiting and Talent Acquisition <span class="cert-meta">— NASBA / LinkedIn Learning</span></p>
-              <p class="cert-desc">AI-driven recruitment coordination, candidate screening rubrics, structured interview design, and applicant experience enhancement.</p>
+              <span class="cert-name">Generative AI: Recruiting and Talent Acquisition</span> <span class="cert-meta">&mdash; NASBA / LinkedIn Learning</span>
+              <p class="cert-desc">Structured interview design, screening rubrics, and candidate experience.</p>
             </div>
             <div class="cert-item">
-              <p class="cert-name">Leveraging Agentic AI in HR <span class="cert-meta">— SHRM / LinkedIn Learning</span></p>
-              <p class="cert-desc">Autonomous AI agent workflows for multi-step HR processes, policy assistance, and decision support.</p>
+              <span class="cert-name">Leveraging Agentic AI in HR</span> <span class="cert-meta">&mdash; SHRM / LinkedIn Learning</span>
+              <p class="cert-desc">Multi-step AI assistance for policy lookup and HR process coordination.</p>
             </div>
             <div class="cert-item">
-              <p class="cert-name">Data-Driven HR: AI-Powered People Analytics for Workforce Planning <span class="cert-meta">— SHRM / LinkedIn Learning</span></p>
-              <p class="cert-desc">Predictive people analytics, talent forecasting, retention modeling, and workforce optimization metrics.</p>
+              <span class="cert-name">Data-Driven HR: AI-Powered People Analytics</span> <span class="cert-meta">&mdash; SHRM / LinkedIn Learning</span>
+              <p class="cert-desc">Workforce metrics, retention tracking, and talent forecasting fundamentals.</p>
             </div>
           </div>
         </div>
 
-        <!-- Advanced Management -->
         <div class="cert-group">
-          <div class="cert-group-title">Advanced Management &amp; Leadership — 3 Certifications</div>
+          <div class="cert-group-title">Management &amp; Leadership &mdash; 3 Programs</div>
           <div class="cert-list">
             <div class="cert-item">
-              <p class="cert-name">Google Project Management Professional Certificate <span class="cert-meta">— Google / Coursera</span></p>
-              <p class="cert-desc">Agile &amp; Scrum frameworks, project lifecycles, risk management, sprint planning, and cross-functional team leadership.</p>
+              <span class="cert-name">Google Project Management Professional Certificate</span> <span class="cert-meta">&mdash; Google / Coursera</span>
+              <p class="cert-desc">Project lifecycles, Agile and Scrum basics, sprint planning, and risk tracking.</p>
             </div>
             <div class="cert-item">
-              <p class="cert-name">Google People Management Specialization <span class="cert-meta">— Google / Coursera</span></p>
-              <p class="cert-desc">Effective team leadership, performance coaching, constructive feedback systems, and talent retention strategies.</p>
+              <span class="cert-name">Google People Management Specialization</span> <span class="cert-meta">&mdash; Google / Coursera</span>
+              <p class="cert-desc">Team coaching, constructive feedback, and retention fundamentals.</p>
             </div>
             <div class="cert-item">
-              <p class="cert-name">Introduction to Risk Management <span class="cert-meta">— NASBA / LinkedIn Learning</span></p>
-              <p class="cert-desc">Organizational risk assessment matrices, compliance structures, internal controls, and mitigation planning.</p>
+              <span class="cert-name">Introduction to Risk Management</span> <span class="cert-meta">&mdash; NASBA / LinkedIn Learning</span>
+              <p class="cert-desc">Risk assessment basics, internal controls, and compliance awareness.</p>
             </div>
           </div>
         </div>
 
-        <!-- Psychology & Human Behavior -->
         <div class="cert-group">
-          <div class="cert-group-title">Psychology &amp; Human Behavior — 5 Main Programs</div>
+          <div class="cert-group-title">Psychology &amp; Human Behavior &mdash; 5 Programs</div>
           <div class="cert-list">
             <div class="cert-item">
-              <p class="cert-name">Foundations of Positive Psychology Specialization <span class="cert-meta">— University of Pennsylvania / Coursera</span></p>
-              <p class="cert-desc">5-course program under Dr. Martin Seligman covering human flourishing, grit, character strengths, and resilience.</p>
+              <span class="cert-name">Foundations of Positive Psychology Specialization</span> <span class="cert-meta">&mdash; University of Pennsylvania / Coursera</span>
+              <p class="cert-desc">5-course program on resilience, strengths, grit, and well-being.</p>
             </div>
             <div class="cert-item">
-              <p class="cert-name">Introduction to Psychology <span class="cert-meta">— Yale University / Coursera</span></p>
-              <p class="cert-desc">Cognitive science, human perception, decision-making biases, motivation, and mental processes.</p>
+              <span class="cert-name">Introduction to Psychology</span> <span class="cert-meta">&mdash; Yale University / Coursera</span>
+              <p class="cert-desc">Perception, motivation, decision-making biases, and cognitive basics.</p>
             </div>
             <div class="cert-item">
-              <p class="cert-name">The Science of Well-Being <span class="cert-meta">— Yale University / Coursera</span></p>
-              <p class="cert-desc">Evidence-based positive behavioral interventions, habit building, and productivity psychology.</p>
+              <span class="cert-name">The Science of Well-Being</span> <span class="cert-meta">&mdash; Yale University / Coursera</span>
+              <p class="cert-desc">Habit formation and evidence-based well-being practices.</p>
             </div>
             <div class="cert-item">
-              <p class="cert-name">Moralities of Everyday Life <span class="cert-meta">— Yale University / Coursera</span></p>
-              <p class="cert-desc">Ethical decision-making, moral psychology, empathy, and social cooperation.</p>
+              <span class="cert-name">Moralities of Everyday Life</span> <span class="cert-meta">&mdash; Yale University / Coursera</span>
+              <p class="cert-desc">Ethical reasoning, empathy, and social cooperation.</p>
             </div>
             <div class="cert-item">
-              <p class="cert-name">Social Psychology <span class="cert-meta">— Wesleyan University / Coursera</span></p>
-              <p class="cert-desc">Social dynamics, group influence, cognitive biases, persuasion, and interpersonal conflict resolution.</p>
+              <span class="cert-name">Social Psychology</span> <span class="cert-meta">&mdash; Wesleyan University / Coursera</span>
+              <p class="cert-desc">Group dynamics, persuasion, bias awareness, and conflict resolution.</p>
             </div>
           </div>
         </div>
-
       </section>
 
-      <!-- Page 2 Footer -->
       <footer class="page-footer">
-        <span>Nitish Kashyap R · Curriculum Vitae | <a href="https://nitishkashyapr.github.io/nitishkashyapr.com/" target="_blank" rel="noopener noreferrer">https://nitishkashyapr.github.io/nitishkashyapr.com/</a></span>
+        <span>Nitish Kashyap R &middot; Curriculum Vitae &nbsp;|&nbsp; <a href="https://nitishkashyapr.github.io/nitishkashyapr.com/" target="_blank" rel="noopener noreferrer">https://nitishkashyapr.github.io/nitishkashyapr.com/</a></span>
         <span>Page 2 of 3</span>
       </footer>
-
     </div>
 
-    <!-- =========================================================
-         PAGE 3: Certifications Part 2 (AI & Psychology), Badges, Tools, Languages, Audit
-         ========================================================= -->
+    <!-- PAGE 3 -->
     <div class="cv-sheet" id="cv-page-3">
 
       <div class="page-subhead">
         <span><strong>Nitish Kashyap R</strong> — Curriculum Vitae</span>
-        <span>AI &amp; Tech Credentials · Badges · Tooling</span>
+        <span>AI Credentials &middot; Badges &middot; Additional</span>
       </div>
 
-      <!-- Professional Certifications (Part 2) -->
       <section class="cv-section" aria-label="Professional Certifications Part 2">
-        <div class="section-title">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
-          PROFESSIONAL CERTIFICATIONS — AI &amp; EMERGING TECH
-        </div>
-
-        <!-- AI & Technical Skills -->
+        <h2 class="section-title">Certifications — AI &amp; Technology</h2>
         <div class="cert-group">
-          <div class="cert-group-title">AI &amp; Technical Skills — 6 Certifications</div>
+          <div class="cert-group-title">AI &amp; Technical Skills &mdash; 6 Programs</div>
           <div class="cert-list">
             <div class="cert-item">
-              <p class="cert-name">Google AI Essentials <span class="cert-meta">— Google / Coursera</span></p>
-              <p class="cert-desc">Foundational artificial intelligence concepts, prompt engineering, productivity tools, and ethical AI deployment.</p>
+              <span class="cert-name">Google AI Essentials</span> <span class="cert-meta">&mdash; Google / Coursera</span>
+              <p class="cert-desc">Core AI concepts, practical prompting, and responsible workplace use.</p>
             </div>
             <div class="cert-item">
-              <p class="cert-name">Google Prompting Essentials <span class="cert-meta">— Google / Coursera</span></p>
-              <p class="cert-desc">Structured prompt architecture, chain-of-thought prompting, role-task-context frameworks, and output validation.</p>
+              <span class="cert-name">Google Prompting Essentials</span> <span class="cert-meta">&mdash; Google / Coursera</span>
+              <p class="cert-desc">Structured prompt design, iteration, and output verification.</p>
             </div>
             <div class="cert-item">
-              <p class="cert-name">Google AI Professional Certificate <span class="cert-meta">— Google / Coursera</span></p>
-              <p class="cert-desc">End-to-end AI workflow mastery, machine learning concepts, and business productivity transformation.</p>
+              <span class="cert-name">Google AI Professional Certificate</span> <span class="cert-meta">&mdash; Google / Coursera</span>
+              <p class="cert-desc">Applied AI productivity workflows and machine learning fundamentals.</p>
             </div>
             <div class="cert-item">
-              <p class="cert-name">Generative AI for Executives and Business Leaders <span class="cert-meta">— IBM / Coursera</span></p>
-              <p class="cert-desc">Executive AI strategy, governance models, change management, and technology adoption frameworks.</p>
+              <span class="cert-name">Generative AI for Executives and Business Leaders</span> <span class="cert-meta">&mdash; IBM / Coursera</span>
+              <p class="cert-desc">AI strategy, governance, and technology adoption basics.</p>
             </div>
             <div class="cert-item">
-              <p class="cert-name">Cyber Security Overview <span class="cert-meta">— Infosys Springboard</span></p>
-              <p class="cert-desc">Enterprise cybersecurity fundamentals, digital data privacy, threat landscape awareness, and employee hygiene.</p>
+              <span class="cert-name">Cyber Security Overview</span> <span class="cert-meta">&mdash; Infosys Springboard</span>
+              <p class="cert-desc">Data privacy, threat awareness, and workplace digital hygiene.</p>
             </div>
             <div class="cert-item">
-              <p class="cert-name">Claude 101 <span class="cert-meta">— Anthropic / Skilljar</span></p>
-              <p class="cert-desc">Anthropic's core training on Claude model architecture, system prompting, context optimization, and safety protocols.</p>
+              <span class="cert-name">Claude 101</span> <span class="cert-meta">&mdash; Anthropic / Skilljar</span>
+              <p class="cert-desc">Prompt structure, context clarity, and safe AI usage practices.</p>
             </div>
           </div>
         </div>
-
-
-
       </section>
 
-      <!-- Verified Digital Badges (27 Credentials) -->
       <section class="cv-section" aria-label="Digital Badges">
-        <div class="section-title">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-          VERIFIED DIGITAL BADGES — 27 CREDENTIALS
-        </div>
-
-        <div class="badges-block">
-          <div class="badge-issuer-row">
-            <span class="badge-issuer-title">Google &middot; 15 Badges &middot; Credly Transcript:</span>
-            <span class="badge-issuer-list">Prompting Essentials &middot; Project Management Professional &middot; People Management Essentials &middot; GenAI for Execs: Formulate Use Case &middot; GenAI for Execs: Integration Strategy &middot; GenAI for Execs: Introduction &middot; AI for App Building &middot; AI for App Deployment &middot; AI for Brainstorming &amp; Planning &middot; AI for Content Creation &middot; AI for Data Analysis &middot; AI for Research &amp; Insights &middot; AI for Writing &amp; Communicating &middot; AI Fundamentals &middot; AI Professional Certificate.</span>
-          </div>
-
-          <div class="badge-issuer-row">
-            <span class="badge-issuer-title">Google Cloud Skills Boost &middot; 7 Badges:</span>
-            <span class="badge-issuer-list">Gen AI: Foundational Concepts &middot; Attention Mechanism &middot; Gen AI: Beyond the Chatbot &middot; AI Boost Bites: Feedback Agent &middot; Gen AI: Navigate the Landscape &middot; Gen AI Apps: Transform Work &middot; Gen AI Agents: Transform Organization.</span>
-          </div>
-
-          <div class="badge-issuer-row">
-            <span class="badge-issuer-title">IBM &middot; 4 Badges &middot; Credly Transcript:</span>
-            <span class="badge-issuer-list">AI Fundamentals &middot; GenAI for Business Leaders Specialization &middot; Customer Engagement: Personality Dynamics &middot; Customer Engagement: Process Controls.</span>
-          </div>
-
-          <div class="badge-issuer-row">
-            <span class="badge-issuer-title">HRCI &middot; 1 Badge &middot; Credly Transcript:</span>
-            <span class="badge-issuer-list">Human Resource Associate Professional Certificate.</span>
-          </div>
+        <h2 class="section-title">Verified Digital Badges &mdash; 27 Credentials</h2>
+        <div class="plain-list">
+          <p><strong>Google &middot; 15 Badges &middot; Credly:</strong> Prompting Essentials &middot; Project Management Professional &middot; People Management Essentials &middot; GenAI for Execs: Formulate Use Case &middot; GenAI for Execs: Integration Strategy &middot; GenAI for Execs: Introduction &middot; AI for App Building &middot; AI for App Deployment &middot; AI for Brainstorming &amp; Planning &middot; AI for Content Creation &middot; AI for Data Analysis &middot; AI for Research &amp; Insights &middot; AI for Writing &amp; Communicating &middot; AI Fundamentals &middot; AI Professional Certificate.</p>
+          <p><strong>Google Cloud Skills Boost &middot; 7 Badges:</strong> Gen AI: Foundational Concepts &middot; Attention Mechanism &middot; Gen AI: Beyond the Chatbot &middot; AI Boost Bites: Feedback Agent &middot; Gen AI: Navigate the Landscape &middot; Gen AI Apps: Transform Work &middot; Gen AI Agents: Transform Organization.</p>
+          <p><strong>IBM &middot; 4 Badges &middot; Credly:</strong> AI Fundamentals &middot; GenAI for Business Leaders Specialization &middot; Customer Engagement: Personality Dynamics &middot; Customer Engagement: Process Controls.</p>
+          <p><strong>HRCI &middot; 1 Badge &middot; Credly:</strong> Human Resource Associate Professional Certificate.</p>
         </div>
       </section>
 
-      <!-- Technical & Methodological Tooling -->
-      <section class="cv-section" aria-label="Methodological Tooling">
-        <div class="section-title">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-          TECHNICAL &amp; METHODOLOGICAL TOOLING
-        </div>
-        <div class="tools-block">
-          <div class="tool-row">
-            <span class="tool-title">Office Systems &amp; Productivity Tools:</span>
-            <span class="tool-list">Microsoft Excel &middot; Microsoft Word &middot; PowerPoint &middot; Google Workspace &middot; Google Forms &middot; Notion &middot; Slack.</span>
-          </div>
-          <div class="tool-row">
-            <span class="tool-title">Spreadsheet &amp; Reporting Basics:</span>
-            <span class="tool-list">Spreadsheet Organization &middot; Basic Formulas &middot; Structured Summary Tables &middot; Survey Data Formatting &middot; Task Tracking Sheets.</span>
-          </div>
-          <div class="tool-row">
-            <span class="tool-title">Academic Research &amp; Learning Tools:</span>
-            <span class="tool-list">Online Academic Research &middot; Document Drafting &middot; Responsible AI Drafting &middot; Google Prompting Essentials &middot; Continuous Self-Study.</span>
-          </div>
+      <section class="cv-section" aria-label="Tools and Platforms">
+        <h2 class="section-title">Tools &amp; Platforms</h2>
+        <div class="plain-list">
+          <p><strong>Productivity:</strong> Microsoft Excel, Word, PowerPoint, Google Workspace, Google Forms, Notion, Slack.</p>
+          <p><strong>Reporting:</strong> Spreadsheet Organization, Formulas, Summary Tables, Pivot Tables, Tracking Sheets.</p>
+          <p><strong>Research &amp; AI:</strong> Secondary Research, Document Drafting, Responsible AI Prompting.</p>
         </div>
       </section>
 
-      <!-- Languages -->
       <section class="cv-section" aria-label="Languages">
-        <div class="section-title">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m10 15 5-3-5-3v6z"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-          LANGUAGES &amp; PROFICIENCY
-        </div>
-        <div class="lang-grid">
+        <h2 class="section-title">Languages</h2>
+        <div class="lang-row">
           <div class="lang-item">
             <span class="lang-name">English</span>
             <span class="lang-level">Fluent</span>
-            <div class="dots">
-              <span class="dot active"></span>
-              <span class="dot active"></span>
-              <span class="dot active"></span>
-              <span class="dot active"></span>
-              <span class="dot active"></span>
-            </div>
+            <span class="dots" aria-hidden="true">
+              <span class="dot active"></span><span class="dot active"></span><span class="dot active"></span><span class="dot active"></span><span class="dot active"></span>
+            </span>
           </div>
           <div class="lang-item">
             <span class="lang-name">Hindi</span>
-            <span class="lang-level">Professional Working</span>
-            <div class="dots">
-              <span class="dot active"></span>
-              <span class="dot active"></span>
-              <span class="dot active"></span>
-              <span class="dot active"></span>
-              <span class="dot"></span>
-            </div>
+            <span class="lang-level">Working</span>
+            <span class="dots" aria-hidden="true">
+              <span class="dot active"></span><span class="dot active"></span><span class="dot active"></span><span class="dot active"></span><span class="dot"></span>
+            </span>
           </div>
           <div class="lang-item">
             <span class="lang-name">Kannada</span>
             <span class="lang-level">Native</span>
-            <div class="dots">
-              <span class="dot active"></span>
-              <span class="dot active"></span>
-              <span class="dot active"></span>
-              <span class="dot active"></span>
-              <span class="dot active"></span>
-            </div>
+            <span class="dots" aria-hidden="true">
+              <span class="dot active"></span><span class="dot active"></span><span class="dot active"></span><span class="dot active"></span><span class="dot active"></span>
+            </span>
           </div>
         </div>
       </section>
 
-      <!-- Areas of Interest & Hobbies -->
-      <section class="cv-section" aria-label="Areas of Interest and Hobbies">
-        <div class="section-title">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/></svg>
-          AREAS OF INTEREST &amp; HOBBIES
-        </div>
-        <div class="interests-block">
-          <div class="interest-item">
-            <span class="interest-bullet">&bull;</span>
-            <div class="interest-content">
-              <strong class="interest-title">Local AI Models &amp; Offline Systems:</strong>
-              <span class="interest-desc">Experimenting with lightweight open-weights models for secure, privacy-first offline drafting, summarization, and task automation.</span>
-            </div>
-          </div>
-          <div class="interest-item">
-            <span class="interest-bullet">&bull;</span>
-            <div class="interest-content">
-              <strong class="interest-title">Open-Source Software &amp; Developer Tools:</strong>
-              <span class="interest-desc">Exploring and testing early-stage repositories, productivity utilities, and modern open-source collaboration platforms on GitHub.</span>
-            </div>
-          </div>
-          <div class="interest-item">
-            <span class="interest-bullet">&bull;</span>
-            <div class="interest-content">
-              <strong class="interest-title">Continuous Learning &amp; Independent Exploration:</strong>
-              <span class="interest-desc">Driven by curiosity to explore emerging subjects whenever an intriguing topic arises—conducting self-directed research across new technologies, psychology, productivity tools, and modern organizational systems.</span>
-            </div>
-          </div>
-          <div class="interest-item">
-            <span class="interest-bullet">&bull;</span>
-            <div class="interest-content">
-              <strong class="interest-title">Technology Analysis &amp; System Teardowns:</strong>
-              <span class="interest-desc">Analyzing semiconductor supply chain dynamics, hardware ecosystem architectures, and enterprise SaaS productivity teardowns.</span>
-            </div>
-          </div>
-        </div>
+      <section class="cv-section" aria-label="Interests">
+        <h2 class="section-title">Interests</h2>
+        <ul class="interests-list">
+          <li><strong>Local AI Models:</strong> Testing lightweight open-weights models for private offline drafting and automation.</li>
+          <li><strong>Open-Source Software:</strong> Exploring practical utilities and collaborative projects on GitHub.</li>
+          <li><strong>Continuous Learning:</strong> Independent study across emerging technology, psychology, and organizational tools.</li>
+          <li><strong>Technology Analysis:</strong> Following semiconductor supply chains and software product teardowns.</li>
+        </ul>
       </section>
 
-
-      <!-- Page 3 Footer -->
       <footer class="page-footer">
-        <span>Nitish Kashyap R · Curriculum Vitae | <a href="https://nitishkashyapr.github.io/nitishkashyapr.com/" target="_blank" rel="noopener noreferrer">https://nitishkashyapr.github.io/nitishkashyapr.com/</a></span>
+        <span>Nitish Kashyap R &middot; Curriculum Vitae &nbsp;|&nbsp; <a href="https://nitishkashyapr.github.io/nitishkashyapr.com/" target="_blank" rel="noopener noreferrer">https://nitishkashyapr.github.io/nitishkashyapr.com/</a></span>
         <span>Page 3 of 3</span>
       </footer>
-
     </div>
 
   </div>
